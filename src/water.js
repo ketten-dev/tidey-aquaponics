@@ -1,0 +1,138 @@
+// Waterverloop voor de 3D-kijker: de ruimtes waar water in kan staan, de berekende tijden en de peilen op elk moment.
+// Dit is een rekenmodel met peilen en debieten, geen stromingssimulatie. Er is nog niets met water gemeten.
+import * as bed from './bed.js';
+import { samenstelling } from './samenstelling.js';
+import { box, cyl, union, diff, hull, revolve, at } from './lib.js';
+import { G, BED, CREST, GEISER, GOOT, HULS, KAPJE, KLOK, KORF, KUBUS, PEIL_VOL, SIFON, SNORKEL, STIJG, UITLOOP_Z, bodemZ } from './params.js';
+
+// ---------------------------------------------------------------- aannames, allemaal bij 1 L/min lucht
+export const PORIE = 0.42;                                    // deel van de korrelruimte dat water is
+export const POMP = { 10: 0.12, 20: 0.17, 30: 0.22 };         // L/min, uit de berekening van de geiser (zie README)
+export const SLAG = 2.8;                                      // s per stoot van de geiser, idem
+const Q90 = 1.7;                                              // L/min door de standpijp bij 90 mm verval; loopt met de wortel van het verval
+export const sifonDebiet = (h) => Q90 * Math.sqrt((h - UITLOOP_Z) / 90);
+export const LAAG = SNORKEL.zPunt;                            // laagste bedpeil: daar komt de punt van de snorkel vrij
+export const BAK_VOL = PEIL_VOL - 6;                          // bakpeil met leeg bed: 50 mm onder de glasrand
+const bakZij = (liter) => KUBUS[liter] - 50 - 10.6;
+
+// ---------------------------------------------------------------- ruimtes: alles wat vrij is, verdeeld naar peil
+/** { bak, bed, goot, snorkel, klok, kap, pijp, straal, kamer, been, stijg } als solids op hun plek. */
+export function ruimtes(liter, maat) {
+  const C = CREST[maat], vast = union(samenstelling(liter, maat).map((d) => d.s)), z = (zt) => zt + bodemZ(liter);
+  const S = (s) => at(s, SIFON), P = (s) => at(s, GEISER);
+  // de grenzen tussen twee ruimtes liggen steeds midden in een wand; de wand zelf valt weg bij het aftrekken van `vast`
+  const rk = KLOK.ri + KLOK.wand / 2, rp = KAPJE.ri + KAPJE.wand / 2;
+  const pijp = S(union(cyl(4.4, C - 3.2 - UITLOOP_Z, UITLOOP_Z), cyl(6.0, 3.2, C - 3.2)));
+  const kap = S(cyl(rp, KAPJE.rok + KAPJE.spleet + 0.7, C - KAPJE.rok));
+  const klok = S(cyl(rk, KLOK.zDak + 0.5));
+  const snorkel = S(union(cyl(SNORKEL.ri + 0.6, KLOK.zDak + 0.1 - LAAG, LAAG, SNORKEL.rc), box(rk, -2.2, SNORKEL.zLos - 0.4, SNORKEL.rc, 2.2, KLOK.zDak + 0.1)));
+  const g = GOOT, r0 = (g.r0 + g.r1) / 2, r1 = (g.r2 + g.r3) / 2;
+  const goot = S(revolve([[r0, 0], [r1, 0], [r1, g.h], [r0, g.h]], g.a0 + 2, g.a1 - g.a0 - 4));
+  const as = -(G.kern + G.tussen + G.been), kamer = P(cyl(G.ch + G.wand / 2, G.plafond + 0.5 - G.rand, z(G.rand)));
+  const jz = z(G.kruin - G.doorH - 8), j = P(hull(cyl(G.kern + G.jwand / 2, z(G.plafond + 0.5) - jz, jz), cyl(G.been + G.jwand / 2, z(G.plafond + 0.5) - jz, jz, as)));
+  const midden = GEISER[0] - G.kern - G.tussen / 2, links = box(-50, -50, z(0), midden, 200, z(G.top)), rechts = box(midden, -50, z(0), 100, 200, z(G.top));
+  const stijg = union(j.intersect(rechts), P(cyl(4.8, STIJG.zTop - z(G.plafond), z(G.plafond))));
+  const grootst = (s) => s.decompose().sort((a, b) => b.volume() - a.volume())[0];   // zonder de restjes onder de J-buis: die horen bij de kamer
+  const been = grootst(diff(j.intersect(links), vast)), buis = grootst(diff(stijg, vast));
+  const k = bakZij(liter), bak = box(-0.2, -0.2, bodemZ(liter) + 0.2, k, k, BAK_VOL).intersect(bed.glas(liter).hull());
+  return {
+    bak: diff(bak, vast, kamer, P(cyl(4.8, STIJG.zTop - z(G.rand), z(G.rand)))),
+    bed: diff(bed.binnenruimte(0, BED.h - 10), vast, klok, snorkel, goot, P(cyl((HULS.ri + HULS.ro) / 2, BED.h))),
+    goot: diff(goot, vast, snorkel), snorkel: diff(snorkel, vast), klok: diff(klok, vast, kap, pijp), kap: diff(kap, vast, pijp), pijp: diff(pijp, vast),
+    straal: S(cyl(3.1, 60, UITLOOP_Z - 60)),
+    kamer: diff(kamer, vast, been, buis), been, stijg: buis,
+  };
+}
+
+// ---------------------------------------------------------------- tijden en peilen van een ronde
+const mlTussen = (s, a, b) => (b > a ? s.trimByPlane([0, 0, 1], a).trimByPlane([0, 0, -1], -b).volume() / 1000 : 0);
+const inhoudstabel = {};
+/** Water in het bed (ml) bij elk peil vanaf LAAG. De klok loopt mee tot de rok; daarboven blijft de luchtbel staan. */
+function tabel(maat, R) {
+  if (inhoudstabel[maat]) return inhoudstabel[maat];
+  const C = CREST[maat], rok = C - KAPJE.rok, hs = [], v = [], n = Math.round((C - LAAG) / 1.5), stap = (C - LAAG) / n;   // stappen van ca. 1,5 mm, precies tot de rand
+  const leca = bed.lecaRuimte(0, BED.h - 10), open = R.bed.intersect(at(cyl(KORF.ri, 100, -1), SIFON));
+  for (let i = 0, som = 0; i <= n; i++) {
+    const h = LAAG + i * stap;
+    if (i) som += mlTussen(leca, h - stap, h) * PORIE + mlTussen(open, h - stap, h) + mlTussen(R.klok, h - stap, Math.min(h, rok)) + mlTussen(R.kap, h - stap, h);
+    hs.push(h); v.push(som);
+  }
+  return (inhoudstabel[maat] = { hs, v, som: v.at(-1), klok: mlTussen(R.klok, LAAG, rok) + mlTussen(R.kap, rok, C) });
+}
+/** Rekent een ronde door. Tijden in s, peilen in mm (z), inhoud in ml. */
+export function cyclus(liter, maat, R = ruimtes(liter, maat)) {
+  const C = CREST[maat], rok = C - KAPJE.rok, qp = POMP[liter] * 1000 / 60, qs = (h) => sifonDebiet(h) * 1000 / 60;
+  const { hs, v, som, klok } = tabel(maat, R);               // klok: valt bij het stoppen terug in het bed
+  const lees = (xs, ys, x) => { let i = 1; while (i < xs.length - 1 && xs[i] < x) i++; const f = (x - xs[i - 1]) / (xs[i] - xs[i - 1] || 1); return ys[i - 1] + (ys[i] - ys[i - 1]) * Math.min(1, Math.max(0, f)); };
+  const start = lees(v, hs, klok), inhoud = som - klok, n = 24, rond = (w) => +w.toFixed(2);
+  const vul = inhoud / qp, stap = Array.from({ length: n + 1 }, (_, i) => i / n);
+  // leeglopen: van boven naar beneden, pomp loopt door
+  const tl = [0], hl = [C];
+  for (let i = hs.length - 1; i > 0; i--) { const h = (hs[i] + hs[i - 1]) / 2; tl.push(tl.at(-1) + (v[i] - v[i - 1]) / (qs(h) - qp)); hl.push(hs[i - 1]); }
+  const leeg = tl.at(-1), opp = (bakZij(liter) + 0.2) ** 2 / 1000;              // ml per mm bakpeil
+  const hv = stap.map((u) => lees(v, hs, klok + u * inhoud)), hz = stap.map((u) => lees(tl, hl, u * leeg));
+  const zak = (h) => rond(BAK_VOL - (lees(hs, v, h) - klok) / opp);
+  return {
+    C, rok, laag: LAAG, start: rond(start), goot: GOOT.h, spleet: KAPJE.spleet, uit: UITLOOP_Z, dak: KLOK.zDak, vul: rond(vul), leeg: rond(leeg), inhoud: Math.round(inhoud),
+    pomp: POMP[liter], sifon: [C, LAAG].map((h) => rond(sifonDebiet(h))),
+    hv: hv.map(rond), bv: hv.map(zak), hl: hz.map(rond), bl: hz.map((h) => rond(BAK_VOL - Math.max(0, lees(hs, v, h) - klok) / opp)),
+    geiser: { bz: bodemZ(liter), hoog: G.drempel + 6, laag: G.trip - 1, drempel: G.drempel, K: G.K, kruin: G.kruin, top: STIJG.zTop },
+  };
+}
+
+/** Alles voor de kijker: per bak en standpijp de ruimtes en de ronde. Wat gelijk is, wordt maar een keer uitgerekend. */
+export function alleRondes() {
+  const fijn = (r) => Object.fromEntries(Object.entries(r).map(([k, s]) => [k, s.simplify(0.03)]));   // scheelt driehoeken, je ziet er niets van
+  const R = Object.fromEntries(Object.keys(CREST).map((m) => [m, ruimtes(10, m)])), F = Object.fromEntries(Object.entries(R).map(([m, r]) => [m, fijn(r)])), uit = {};
+  const { bed: b, goot, snorkel, straal, kamer, been } = F.L;                   // hangen niet van de standpijp af
+  for (const l of Object.keys(KUBUS).map(Number)) {
+    const { bak, stijg } = l === 10 ? F.L : fijn(ruimtes(l, 'L')), dz = [0, 0, bodemZ(l) - bodemZ(10)];
+    const vast = { bak, bed: b, goot, snorkel, straal, kamer: kamer.translate(dz), been: been.translate(dz), stijg };
+    for (const m of Object.keys(CREST)) uit[l + m] = { ruimtes: { ...vast, klok: F[m].klok, kap: F[m].kap, pijp: F[m].pijp }, cyclus: cyclus(l, m, R[m]) };
+  }
+  return uit;
+}
+
+// ---------------------------------------------------------------- toestand op een moment
+/** Fasen met hun duur in de animatie (s). Samen 28 s, tien stoten van de geiser: zo loopt de lus naadloos rond. */
+export const FASEN = [['vul', 11.5], ['start', 4], ['leeg', 8.5], ['stop', 4]];
+/**
+ * Peilen op tijdstip t (s, animatietijd). Per ruimte [onderkant, bovenkant] van het water, of null als er geen water in staat.
+ * Deze functie gaat letterlijk mee naar de kijker en mag dus niets van buiten gebruiken behalve de argumenten.
+ */
+export function toestand(c, t, fasen, slag) {
+  const NUL = -1e4, klem = (w) => Math.min(1, Math.max(0, w)), van = (u, a, b) => klem((u - a) / (b - a)), mix = (a, b, u) => a + (b - a) * u;
+  const rij = (l, u) => { const x = klem(u) * (l.length - 1), i = Math.min(l.length - 2, Math.floor(x)); return mix(l[i], l[i + 1], x - i); };
+  const duur = fasen.reduce((s, f) => s + f[1], 0); let u = ((t % duur) + duur) % duur, i = 0;
+  const tg = u; while (i < fasen.length - 1 && u >= fasen[i][1]) u -= fasen[i++][1];
+  const fase = fasen[i][0]; u /= fasen[i][1];
+  const vol = c.C + c.spleet, w = {}, tot = (h) => [NUL, h];
+  let h, b, stroom = 0, echt;                                 // bedpeil, bakpeil, sifondebiet in L/min, tijd in s
+  if (fase === 'vul') {
+    h = rij(c.hv, u); b = rij(c.bv, u); echt = u * c.vul;
+    const g = van(h, c.goot, c.goot + 1);                     // het gootje loopt pas vol als het water over de rand komt
+    w.goot = tot(mix(c.laag, h, g)); w.snorkel = g ? tot(mix(c.laag, Math.min(h, c.rok), g)) : null;
+    w.klok = tot(Math.min(h, c.rok)); w.kap = h > c.rok ? tot(h) : null; w.pijp = null;
+  } else if (fase === 'start') {
+    h = c.C; b = c.bv.at(-1); echt = c.vul + 3 * u;
+    const val = van(u, 0.3, 0.85) ** 2;                       // de waterprop valt en vult de pijp
+    w.goot = tot(h); w.snorkel = w.klok = tot(c.rok); w.kap = tot(mix(c.C, vol, van(u, 0.15, 0.4)));
+    w.pijp = [mix(c.C - 4 * van(u, 0, 0.2), c.uit, val), mix(c.C, vol, van(u, 0.15, 0.4))]; stroom = u > 0.85 ? c.sifon[0] : 0;
+  } else if (fase === 'leeg') {
+    h = rij(c.hl, u); b = rij(c.bl, u); echt = c.vul + 3 + u * c.leeg; stroom = c.sifon[0] * Math.sqrt((h - c.uit) / (c.C - c.uit));
+    w.goot = tot(h); w.snorkel = w.klok = tot(c.rok); w.kap = w.pijp = tot(vol);
+  } else {
+    const val = van(u, 0.15, 0.5), los = van(u, 0.55, 0.9);   // eerst zakt de snorkel, dan de klok, dan loopt de pijp leeg
+    h = mix(c.laag, c.start, val); b = c.bl.at(-1); echt = c.vul + 3 + c.leeg + 3 * u; stroom = los < 1 ? c.sifon[1] * (1 - los) : 0;
+    w.goot = tot(c.laag); w.snorkel = u < 0.15 ? tot(mix(c.rok, c.laag, van(u, 0, 0.15))) : null; w.klok = tot(mix(c.rok, h, val));
+    w.kap = u < 0.6 ? tot(mix(vol, c.rok, van(u, 0.4, 0.6))) : null; w.pijp = los < 1 ? tot(mix(vol, c.uit, los)) : null;
+  }
+  w.bak = tot(b); w.bed = tot(h); w.straal = w.pijp && w.pijp[0] <= c.uit && b < c.uit ? [b, c.uit] : null;
+  // geiser: kamer loopt vol lucht, het water in het been zakt tot de doorgang, dan schiet de lucht door de stijgbuis
+  const q = c.geiser, p = (tg / slag) % 1, kr = q.bz + q.kruin, laden = van(p, 0, 0.7), hap = van(p, 0.7, 0.86), na = van(p, 0.88, 1);
+  const zk = hap ? mix(q.laag, q.hoog, hap) : mix(q.hoog, q.laag, laden), zb = zk > q.drempel ? zk : q.drempel - (q.drempel - zk) / q.K;
+  w.kamer = tot(q.bz + zk);
+  w.been = tot(p < 0.7 ? q.bz + zb : mix(kr - 5, q.bz + q.hoog, na));
+  w.stijg = p < 0.7 ? tot(b + zb - zk) : p < 0.88 ? [mix(kr, q.top, van(p, 0.7, 0.88) ** 1.5), mix(b + (q.drempel - q.laag) * (1 - 1 / q.K), q.top, van(p, 0.7, 0.77))] : tot(mix(kr, b, na));
+  return { fase, u, h, b, stroom, echt, water: w, sproei: p > 0.75 ? p - 0.75 : p + 0.25 };
+}

@@ -4,7 +4,8 @@ import * as geiser from './geiser.js';
 import * as bed from './bed.js';
 import { samenstelling } from './samenstelling.js';
 import { printstand, overhang, maat } from './lib.js';
-import { BEDPLAAT, KUBUS, CREST } from './params.js';
+import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z } from './params.js';
+import { alleRondes, toestand, FASEN, SLAG, sifonDebiet, LAAG } from './water.js';
 
 // paren die elkaar licht mogen raken (klempassing), met het maximale overlapvolume in mm3
 const KLEM = [['Kapje', 'Standpijp', 25], ['Sproeikap', 'Stijgbuis', 40], ['Voet', 'Kamer', 80], ['Klem', 'Stijgbuis', 40], ['Verlengstuk', 'Kamer', 40],
@@ -31,6 +32,17 @@ for (const liter of Object.keys(KUBUS).map(Number)) for (const st of Object.keys
     if (v > 0.5) meld(v <= mag(L[i].naam, L[j].naam), `${L[i].naam} x ${L[j].naam}: ${v.toFixed(1)} mm3`);
   }
   console.log(`  ${n} paren vergeleken`);
+}
+console.log('Waterverloop (berekend, 1 L/min lucht)');
+const DUUR = FASEN.reduce((s, f) => s + f[1], 0);
+meld(Math.abs(DUUR / SLAG - Math.round(DUUR / SLAG)) < 1e-9, `lus van ${DUUR} s is een heel aantal stoten van de geiser`);
+for (const [naam, { ruimtes, cyclus: c }] of Object.entries(alleRondes())) {
+  const stuk = Object.entries(ruimtes).filter(([, s]) => s.status() !== 'NoError' || s.volume() < 1).map(([k]) => k);
+  // peilen mogen nergens verspringen, ook niet van de ene fase naar de andere of aan het eind van de lus
+  let sprong = 0, top = -Infinity, vorig = toestand(c, DUUR - 0.01, FASEN, SLAG);
+  for (let t = 0; t < DUUR; t += 0.01) { const nu = toestand(c, t, FASEN, SLAG); sprong = Math.max(sprong, Math.abs(nu.h - vorig.h), Math.abs(nu.b - vorig.b)); top = Math.max(top, nu.h); vorig = nu; }
+  meld(!stuk.length && sprong < 0.2 && sifonDebiet(LAAG) > 2 * c.pomp && top < NOOD_Z && c.rok < KLOK.zDak - 5 && c.bv[0] < UITLOOP_Z,
+    `${naam.padEnd(3)} ${c.inhoud} ml, vullen ${(c.vul / 60).toFixed(1)} min, leeglopen ${c.leeg.toFixed(0)} s, bak zakt ${(c.bv[0] - c.bv.at(-1)).toFixed(0)} mm${stuk.length ? ', kapot: ' + stuk : ''}`);
 }
 console.log(fout ? `${fout} fout(en)` : 'Alles in orde');
 process.exitCode = fout ? 1 : 0;

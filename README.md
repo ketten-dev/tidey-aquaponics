@@ -8,7 +8,7 @@ Groeibed voor één plant op de hoek van een Dennerle Nano-Cube, met een zelfsta
 
 ## In 3D bekijken
 
-Kijk op [ketten.nl/pico-2](https://ketten.nl/pico-2), of download [Pico2_3D.html](Pico2_3D.html) en dubbelklik erop. Je ziet het geheel in de bak en de drie printplaten, met doorsnede en uit elkaar. Het gedownloade bestand werkt zonder internet.
+Kijk op [ketten.nl/pico-2](https://ketten.nl/pico-2), of download [Pico2_3D.html](Pico2_3D.html) en dubbelklik erop. Je ziet het geheel in de bak en de drie printplaten, met doorsnede en uit elkaar. Met **Afspelen** zie je een hele ronde: vullen, starten, leeglopen en stoppen. Dat waterverloop is berekend (`src/water.js`), niet gemeten. Het gedownloade bestand werkt zonder internet.
 
 ## Printen
 
@@ -68,7 +68,7 @@ Tot ongeveer 1 L/min spuit hij in stoten. Daarboven wordt het een doorlopende st
 
 1. Hang het lege bed met de haken over de achterhoek van de bak. De luchtslang loopt achter de schuine hoek langs.
 2. Plaats de standpijp, het kapje en de klok zoals in de testpot. De korf eromheen houdt de korrels weg.
-3. Vul de bak met leeg bed tot 45 à 50 mm onder de glasrand. Zit het bed vol, dan zakt het peil in een 10 L-bak ongeveer 17 mm.
+3. Vul de bak met leeg bed tot 45 à 50 mm onder de glasrand. Zit het bed vol, dan zakt het peil in een 10 L-bak ongeveer 15 mm.
 4. Vul het bed met gespoelde hydrokorrels (1,7 L). Leg zwaardere stenen in de achterhoek: dat maakt het bed stabieler.
 
 Standpijp S/M/L laat het bed vollopen tot 4, 5 of 6 cm. Per ronde gaat er bij L ongeveer 0,6 L doorheen.
