@@ -1,0 +1,17 @@
+{
+ "A_sifontest": {
+  "minuten": 212.81666666666666,
+  "gram": 100.31,
+  "lagen": 450
+ },
+ "B_geiser": {
+  "minuten": 201.43333333333334,
+  "gram": 66.56,
+  "lagen": 309
+ },
+ "C_groeibed": {
+  "minuten": 411.01666666666665,
+  "gram": 240.1,
+  "lagen": 452
+ }
+}

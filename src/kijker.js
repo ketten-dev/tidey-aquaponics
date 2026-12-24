@@ -1,0 +1,76 @@
+// 3D-kijker: node src/kijker.js [uitvoer.html]  ->  standaard Pico2_3D.html (een los bestand, werkt zonder internet).
+// "In de bak" komt uit samenstelling(); de platen worden uit de geschreven 3MF's gelezen, dus je ziet wat er geprint wordt.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { samenstelling } from './samenstelling.js';
+import { glas } from './bed.js';
+import { box, meshOf } from './lib.js';
+import { unzip } from './orca.js';
+import { KUBUS, CREST, SIFON, GEISER, PEIL_VOL, bodemZ, BEDPLAAT } from './params.js';
+
+const HIER = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HIER, '..');
+const PLATEN = { A: 'A_sifontest', B: 'B_geiser', C: 'C_groeibed' };
+
+// ---------------------------------------------------------------- meshes, elk maar een keer opgeslagen
+const meshes = [];
+/** Standen waarin een bestaande mesh hergebruikt mag worden: gewoon, of 180 graden om x of y gedraaid. */
+const DRAAI = [[1, 1, 1], [1, -1, -1], [-1, 1, -1]];
+function plaats(naam, { v, t }) {
+  const n = v.length / 3, min = [0, 1, 2].map((k) => { let m = Infinity; for (let i = k; i < v.length; i += 3) m = Math.min(m, v[i]); return m; });
+  const max = [0, 1, 2].map((k) => { let m = -Infinity; for (let i = k; i < v.length; i += 3) m = Math.max(m, v[i]); return m; });
+  const l = max.map((w, k) => w - min[k]);
+  for (let g = 0; g < meshes.length; g++) {
+    const m = meshes[g];
+    if (m.n !== n || m.t.length !== t.length || l.some((w, k) => Math.abs(w - m.l[k]) > 0.01)) continue;
+    for (let d = 0; d < DRAAI.length; d++) {
+      const s = DRAAI[d];
+      let zelfde = t.every((w, i) => w === m.t[i]);
+      for (let i = 0; zelfde && i < v.length; i++) { const k = i % 3, p = v[i] - min[k]; zelfde = Math.abs((s[k] > 0 ? p : l[k] - p) - m.v[i]) < 0.01; }
+      if (zelfde) return { naam, g, d, p: min.map((w) => +w.toFixed(3)) };
+    }
+  }
+  meshes.push({ n, l, t: Array.from(t), v: Array.from(v, (w, i) => w - min[i % 3]) });
+  return { naam, g: meshes.length - 1, d: 0, p: min.map((w) => +w.toFixed(3)) };
+}
+const b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64');
+const pak = ({ n, l, v, t }) => ({
+  l: l.map((w) => +w.toFixed(4)), groot: n > 65535 ? 1 : 0,
+  v: b64(Uint16Array.from(v, (w, i) => Math.round(w / (l[i % 3] || 1) * 65535))), t: b64(n > 65535 ? Uint32Array.from(t) : Uint16Array.from(t)),
+});
+
+// ---------------------------------------------------------------- scenes
+const scenes = {};
+const water = (liter) => { const k = KUBUS[liter] - 50; return box(-0.2, -0.2, bodemZ(liter) + 0.2, k - 10.6, k - 10.6, PEIL_VOL - 6).intersect(glas(liter).hull()); };
+for (const liter of [10, 20, 30]) {
+  const bak = [plaats('Water', meshOf(water(liter))), plaats('Glas', meshOf(glas(liter)))];
+  for (const maat of ['S', 'M', 'L'])
+    scenes[`${liter}${maat}`] = [...samenstelling(liter, maat).map(({ naam, s }) => plaats(naam, meshOf(s))), ...bak];
+}
+
+function lees3mf(pad) {
+  const z = unzip(fs.readFileSync(pad)), hoofd = z['3D/3dmodel.model'].toString(), conf = z['Metadata/model_settings.config'].toString();
+  const get = (s) => s.trim().split(/\s+/).map(Number);
+  return [...hoofd.matchAll(/<item objectid="(\d+)"[^>]*? transform="([^"]+)"/g)].map(([, id, tr]) => {
+    const [, bestand, ct] = hoofd.match(new RegExp(`<object id="${id}"[\\s\\S]*?p:path="/([^"]+)"[\\s\\S]*?transform="([^"]+)"`));
+    const naam = conf.match(new RegExp(`<object id="${id}">\\s*<metadata key="name" value="([^"]+)"`))[1];
+    const a = get(ct), b = get(tr), m = z[bestand].toString();
+    const zet = (q, p) => [0, 1, 2].map((k) => p[0] * q[k] + p[1] * q[3 + k] + p[2] * q[6 + k] + q[9 + k]);
+    const v = [...m.matchAll(/<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"/g)].flatMap((q) => zet(b, zet(a, [+q[1], +q[2], +q[3]])));
+    const t = [...m.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"/g)].flatMap((q) => [+q[1], +q[2], +q[3]]);
+    return plaats(naam, { v, t });
+  });
+}
+for (const [k, n] of Object.entries(PLATEN)) scenes[k] = lees3mf(path.join(ROOT, '3mf', `Pico2_plaat_${n}.3mf`));
+
+const slice = JSON.parse(fs.readFileSync(path.join(ROOT, '3mf', 'slice.json'), 'utf8'));
+const data = {
+  meshes: meshes.map(pak), scenes, plaat: BEDPLAAT, crest: CREST, sifon: SIFON, geiser: GEISER,
+  info: Object.fromEntries(Object.entries(PLATEN).map(([k, n]) => [k, slice[n] ?? null])),
+};
+const uit = path.resolve(ROOT, process.argv[2] ?? 'Pico2_3D.html');
+fs.mkdirSync(path.dirname(uit), { recursive: true });
+const html = fs.readFileSync(path.join(HIER, 'kijker.html'), 'utf8').replace('/*DATA*/null', () => JSON.stringify(data));
+fs.writeFileSync(uit, html);
+console.log(`geschreven ${path.basename(uit)}: ${(html.length / 1e6).toFixed(1)} MB, ${meshes.length} meshes, ${meshes.reduce((s, m) => s + m.t.length / 3, 0)} driehoeken`);
+for (const k of ['10L', 'A', 'B', 'C']) console.log(k, scenes[k].map((d) => `${d.naam}:${d.g}/${d.d}`).join(' '));

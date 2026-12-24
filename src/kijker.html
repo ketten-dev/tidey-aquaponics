@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pico 2 in 3D | Ketten</title>
+<meta name="description" content="Groeibed voor één plant op een nano-aquarium, met zelfstartende sifon en geiserpomp. Bekijk het 3D-geprinte ontwerp van alle kanten.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSItOCA4IDE2NiA4NCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4NCiAgPGcgc3Ryb2tlPSIjRDRBRjM3IiBmaWxsPSJub25lIj4NCiAgICA8cGF0aCBzdHJva2Utd2lkdGg9IjgiIGQ9Ik0gMzAsMTUgQSAzNSwzNSAwIDEsMCAzMCw4NSBDIDUwLDg1IDU1LDcwIDc1LDcwIEMgOTUsNzAgMTAwLDg1IDEyMCw4NSBBIDM1LDM1IDAgMSwwIDEyMCwxNSBDIDEwMCwxNSA5NSwzMCA3NSwzMCBDIDU1LDMwIDUwLDE1IDMwLDE1IFoiIC8+DQogICAgPGNpcmNsZSBzdHJva2Utd2lkdGg9IjgiIGN4PSIzMCIgY3k9IjUwIiByPSIxNiIgLz4NCiAgICA8Y2lyY2xlIHN0cm9rZS13aWR0aD0iOCIgY3g9IjEyMCIgY3k9IjUwIiByPSIxNiIgLz4NCiAgPC9nPg0KICA8Y2lyY2xlIGN4PSIzMCIgY3k9IjUwIiByPSI3IiBmaWxsPSIjRDRBRjM3IiAvPg0KICA8Y2lyY2xlIGN4PSIxMjAiIGN5PSI1MCIgcj0iNyIgZmlsbD0iI0Q0QUYzNyIgLz4NCjwvc3ZnPg0K">
+<style>
+:root { color-scheme: dark; --vlak: #0c0a09; --veld: #2a2420; --veld2: #080706; --tekst: #e5e5e5; --zacht: #a8a29e; --lijn: #2b2420; --knop: #211b17; --aan: #d4af37; --aan-tekst: #050505; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-columns: 300px minmax(0, 1fr); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; color: var(--tekst); background: var(--vlak); }
+aside { overflow-y: auto; padding: 20px 20px 24px; border-right: 1px solid var(--lijn); }
+h1 { font-size: 20px; margin: 0 0 16px; }
+h2, legend { font-size: 13px; font-weight: 600; color: var(--zacht); margin: 0 0 6px; padding: 0; }
+fieldset, section { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+.keuze { display: flex; flex-wrap: wrap; gap: 6px; }
+.keuze label { position: relative; }
+.keuze input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.keuze span { display: block; padding: 6px 11px; border-radius: 6px; background: var(--knop); white-space: nowrap; }
+.keuze input:checked + span { background: var(--aan); color: var(--aan-tekst); }
+.keuze input:focus-visible + span, button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px solid var(--aan); outline-offset: 2px; }
+input[type=range] { width: 100%; accent-color: var(--aan); margin: 8px 0 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; align-items: center; gap: 8px; border-radius: 6px; }
+li.gekozen { background: var(--knop); }
+li input { accent-color: var(--aan); margin: 0 0 0 6px; width: 16px; height: 16px; }
+li button { flex: 1; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 5px 6px 5px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.stip { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+a { color: var(--aan); }
+.hulp { color: var(--zacht); font-size: 13px; margin: 0; }
+main { position: relative; min-height: 0; background: radial-gradient(circle at 50% 40%, var(--veld), var(--veld2)); }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+canvas.bezig { cursor: grabbing; }
+#kaart { position: absolute; left: 16px; bottom: 16px; max-width: min(380px, calc(100% - 32px)); background: var(--vlak); border-radius: 8px; padding: 12px 14px; box-shadow: 0 2px 10px rgb(0 0 0 / .18); }
+#kaart strong { display: block; font-size: 16px; }
+#kaart p { margin: 2px 0 0; }
+#kaart .maat { color: var(--zacht); font-size: 13px; font-variant-numeric: tabular-nums; }
+.stand { position: absolute; right: 16px; top: 16px; display: flex; gap: 6px; }
+.stand button { font: inherit; color: var(--tekst); background: var(--vlak); border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
+[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 58vh auto; height: auto; }
+  main { grid-row: 1; }
+  aside { border-right: 0; border-top: 1px solid var(--lijn); padding: 16px; }
+}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Pico 2 in 3D</h1>
+  <fieldset><legend>Bekijk</legend><div class="keuze" id="beeld"></div></fieldset>
+  <div id="bakkeuze">
+    <fieldset><legend>Bak</legend><div class="keuze" id="liter"></div></fieldset>
+    <fieldset><legend>Standpijp</legend><div class="keuze" id="maat"></div></fieldset>
+    <section><h2><label for="uiteen">Uit elkaar</label></h2><input type="range" id="uiteen" min="0" max="100" value="0"></section>
+  </div>
+  <p class="hulp" id="plaatinfo" style="margin-bottom:18px" hidden></p>
+  <fieldset><legend>Doorsnede</legend><div class="keuze" id="snede"></div><input type="range" id="snedeplek" min="0" max="1000" aria-label="Plek van de doorsnede" hidden></fieldset>
+  <section><h2>Onderdelen</h2><ul id="delen"></ul></section>
+  <p class="hulp">Slepen draait, scrollen zoomt, slepen met de rechtermuisknop verschuift. Klik op een onderdeel voor uitleg.</p>
+  <p class="hulp" style="margin-top:12px">Proefmodel: nog niet geprint of met water getest. Een ontwerp van <a href="https://ketten.nl">Ketten</a>. De handleiding en printbestanden staan op <a href="https://github.com/ketten-dev/pico-2-aquaponics">GitHub</a>.</p>
+</aside>
+<main>
+  <canvas id="c" tabindex="0" aria-label="3D-beeld van de Pico 2. Pijltjestoetsen draaien, plus en min zoomen."></canvas>
+  <div class="stand"><button data-stand="schuin">Schuin</button><button data-stand="voor">Voor</button><button data-stand="zij">Zij</button><button data-stand="boven">Boven</button></div>
+  <div id="kaart" hidden></div>
+</main>
+<script>
+'use strict';
+const D = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------- onderdelen
+const SOORT = {
+  Groeibed: ['#4b7150', 'C', 'Hangt met de haken over de achterhoek van de bak. De korf in het midden houdt de korrels bij de sifon weg.'],
+  Standpijp: ['#e5cb95', 'A', 'Bepaalt hoe hoog het bed volloopt: S 4 cm, M 5 cm, L 6 cm. Klemt met een conus in het bed.'],
+  Kapje: ['#c8512c', 'A', 'Sluit de pijp af zodra het water de rand bereikt. Daardoor start de sifon.'],
+  Klok: ['#e08b36', 'A', 'Laat het bed in één keer leeglopen. Via de snorkel aan de zijkant komt er daarna lucht bij en stopt hij.'],
+  Testpot: ['#4b7150', 'A', 'Hiermee test je de sifon voordat je het groeibed print.'],
+  Kamer: ['#e08b36', 'B', 'Verzamelt lucht en laat die in één stoot los, zodat er water omhoog komt.'],
+  Voet: ['#5f6469', 'B', 'Zit onder de kamer en houdt hem vrij van de bodem.'],
+  Stijgbuis: ['#e5cb95', 'B', 'Brengt het water door het bed omhoog.'],
+  Verlengstuk: ['#8b9196', 'B', 'Past de hoogte aan de bak aan: één stuk bij 10 L, twee bij 20 L, drie bij 30 L.'],
+  Sproeikap: ['#e08b36', 'B', 'Verdeelt het water over het bed.'],
+  Klem: ['#5f6469', 'B', 'Houdt de stijgbuis onder het bed op zijn plaats en geleidt de luchtslang.'],
+  Glas: ['#bfe0dc', '', 'De bak zelf, niet om te printen.', 0.2],
+  Water: ['#4a9cc0', '', 'Het water als de bak gevuld is.', 0.3],
+};
+const soort = (naam) => Object.keys(SOORT).find((k) => naam.startsWith(k));
+const titel = (naam) => naam.replace(/^(Standpijp|Verlengstuk)(.)$/, '$1 $2');
+/** Verplaatsing in mm als alles uit elkaar staat. n = aantal verlengstukken. */
+function uiteen(naam, n) {
+  const i = +(naam.match(/^Verlengstuk(\d)$/)?.[1] ?? 1);
+  return { Klok: 245, Kapje: 160, Standpijp: 130, Sproeikap: 55, Klem: -55, Stijgbuis: -100, Verlengstuk: -100 - 28 * i, Kamer: -128 - 28 * n, Voet: -160 - 28 * n }[soort(naam)] ?? 0;
+}
+
+// ---------------------------------------------------------------- WebGL
+const canvas = $('c'), gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
+if (!gl) document.querySelector('main').innerHTML = '<p style="padding:24px">Deze browser kan geen 3D tonen (WebGL2 ontbreekt). Probeer Edge, Chrome of Firefox.</p>';
+const VS = `#version 300 es
+layout(location=0) in vec3 p; layout(location=1) in vec3 n;
+uniform mat4 VP; uniform vec3 S, T; out vec3 w, N;
+void main(){ w = p*S + T; N = n*S; gl_Position = VP*vec4(w,1.); }`;
+const FS = `#version 300 es
+precision highp float;
+in vec3 w, N; out vec4 uit;
+uniform vec4 kleur, snede; uniform vec3 oog, licht, id; uniform int soort; uniform float gloei;
+void main(){
+  if (dot(snede.xyz, w) > snede.w) discard;
+  if (soort == 2) { uit = vec4(id, 1.); return; }
+  if (soort == 1) { uit = vec4(kleur.rgb*kleur.a, kleur.a); return; }
+  vec3 c = pow(kleur.rgb, vec3(2.2));
+  if (!gl_FrontFacing) {                                   // binnenkant van het materiaal: het snijvlak
+    float s = dot(snede.xyz, snede.xyz) < .5 ? 0. : smoothstep(.35, .5, abs(fract((gl_FragCoord.x + gl_FragCoord.y)/11.) - .5));
+    c = mix(c, vec3(1.), .30)*mix(1., .66, s);
+  } else {
+    vec3 n = normalize(N), v = normalize(oog - w), h = normalize(licht + v);
+    float d = max(dot(n, licht), 0.), r = pow(1. - max(dot(n, v), 0.), 3.);
+    c = c*(.30 + .16*n.z + .80*d + .12*max(dot(n, v), 0.)) + .07*pow(max(dot(n, h), 0.), 40.) + .05*r;
+  }
+  c += gloei*(kleur.rgb*.5 + .12);                          // gekozen onderdeel licht op
+  uit = vec4(pow(c, vec3(1./2.2))*kleur.a, kleur.a);
+}`;
+const prog = gl.createProgram();
+for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+  const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h);
+  if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h));
+  gl.attachShader(prog, h);
+}
+gl.linkProgram(prog); gl.useProgram(prog);
+const U = Object.fromEntries(['VP', 'S', 'T', 'kleur', 'snede', 'oog', 'licht', 'id', 'soort', 'gloei'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+
+const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
+function vao(data, metNormaal) {
+  const a = gl.createVertexArray(); gl.bindVertexArray(a);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, metNormaal ? 24 : 12, 0);
+  if (metNormaal) { gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); }
+  return a;
+}
+const klaar = [];
+/** Mesh uitpakken: normalen glad binnen 25 graden, en lijnen op de scherpere randen. */
+function mesh(g) {
+  if (klaar[g]) return klaar[g];
+  const m = D.meshes[g], q = new Uint16Array(bytes(m.v)), T = m.groot ? new Uint32Array(bytes(m.t)) : new Uint16Array(bytes(m.t));
+  const n = q.length / 3, f = T.length / 3, V = Float32Array.from(q, (w, i) => w / 65535 * m.l[i % 3]), F = new Float32Array(3 * f), O = new Float32Array(f);
+  for (let i = 0; i < f; i++) {
+    const [a, b, c] = [3 * T[3 * i], 3 * T[3 * i + 1], 3 * T[3 * i + 2]];
+    const x1 = V[b] - V[a], y1 = V[b + 1] - V[a + 1], z1 = V[b + 2] - V[a + 2], x2 = V[c] - V[a], y2 = V[c + 1] - V[a + 1], z2 = V[c + 2] - V[a + 2];
+    const x = y1 * z2 - z1 * y2, y = z1 * x2 - x1 * z2, z = x1 * y2 - y1 * x2, l = Math.hypot(x, y, z) || 1e-9;
+    F[3 * i] = x / l; F[3 * i + 1] = y / l; F[3 * i + 2] = z / l; O[i] = l;
+  }
+  const start = new Uint32Array(n + 1), rij = new Uint32Array(3 * f);
+  for (const t of T) start[t + 1]++;
+  for (let i = 0; i < n; i++) start[i + 1] += start[i];
+  const vul = start.slice();
+  for (let i = 0; i < 3 * f; i++) rij[vul[T[i]]++] = (i / 3) | 0;
+  const uit = new Float32Array(18 * f), COS = Math.cos(25 * Math.PI / 180), rand = new Map(), lijn = [];
+  const punt = (a, b) => F[3 * a] * F[3 * b] + F[3 * a + 1] * F[3 * b + 1] + F[3 * a + 2] * F[3 * b + 2];
+  for (let i = 0; i < 3 * f; i++) {
+    const v = T[i], a = (i / 3) | 0; let x = 0, y = 0, z = 0;
+    for (let k = start[v]; k < start[v + 1]; k++) { const b = rij[k]; if (b === a || punt(a, b) > COS) { x += F[3 * b] * O[b]; y += F[3 * b + 1] * O[b]; z += F[3 * b + 2] * O[b]; } }
+    const l = Math.hypot(x, y, z) || 1;
+    uit.set([V[3 * v], V[3 * v + 1], V[3 * v + 2], x / l, y / l, z / l], 6 * i);
+    const w = T[i % 3 === 2 ? i - 2 : i + 1], sleutel = v < w ? v * n + w : w * n + v, b = rand.get(sleutel);
+    if (b === undefined) rand.set(sleutel, a);
+    else if (O[a] > 1e-6 && O[b] > 1e-6 && punt(a, b) < COS) for (const e of [v, w]) lijn.push(V[3 * e], V[3 * e + 1], V[3 * e + 2]);
+  }
+  return klaar[g] = { vlak: vao(uit, true), aantal: 3 * f, lijn: vao(new Float32Array(lijn), false), lijnen: lijn.length / 3, l: m.l };
+}
+const raster = (() => {
+  const p = [], b = D.plaat;
+  for (let i = 0; i <= b; i += 32) p.push(i, 0, 0, i, b, 0, 0, i, 0, b, i, 0);
+  return { lijn: vao(new Float32Array(p), false), lijnen: p.length / 3 };
+})();
+
+// ---------------------------------------------------------------- toestand
+const st = { beeld: 'bak', liter: '10', maat: 'L', uiteen: 0, snede: 'geen', plek: 0, uit: new Set(), gekozen: null };
+const cam = { yaw: 0, pitch: 0, r: 1, doel: [0, 0, 0] };
+const inBak = () => st.beeld === 'bak';
+const scene = () => D.scenes[inBak() ? st.liter + st.maat : st.beeld];
+let delen = [];
+function maakDelen() {
+  const lijst = scene(), n = lijst.filter((d) => d.naam.startsWith('Verlengstuk')).length;
+  delen = lijst.map((d) => {
+    const [kleur, plaat, uitleg, alpha = 1] = SOORT[soort(d.naam)], l = D.meshes[d.g].l, s = [[1, 1, 1], [1, -1, -1], [-1, 1, -1]][d.d];
+    return { ...d, kleur: [1, 3, 5].map((k) => parseInt(kleur.slice(k, k + 2), 16) / 255), css: kleur, plaat, uitleg, alpha, l, s, dz: inBak() ? uiteen(d.naam, n) : 0 };
+  });
+}
+const zicht = (d) => !st.uit.has(d.naam) && !(d.alpha < 1 && st.uiteen > 0);
+const plekVan = (d) => [d.p[0], d.p[1], d.p[2] + d.dz * st.uiteen];
+function kader(lijst = delen.filter(zicht)) {
+  const a = [Infinity, Infinity, Infinity], b = a.map((w) => -w);
+  for (const d of lijst) plekVan(d).forEach((w, k) => { a[k] = Math.min(a[k], w); b[k] = Math.max(b[k], w + d.l[k]); });
+  return lijst.length ? [a, b] : [[0, 0, 0], [100, 100, 100]];
+}
+
+// ---------------------------------------------------------------- camera
+const FOV = 26 * Math.PI / 180;
+const kijk = () => { const c = Math.cos(cam.pitch); return [c * Math.cos(cam.yaw), c * Math.sin(cam.yaw), Math.sin(cam.pitch)]; };
+function assen() {
+  const v = kijk(), x = [-Math.sin(cam.yaw), Math.cos(cam.yaw), 0];
+  return [x, [v[1] * x[2] - v[2] * x[1], v[2] * x[0] - v[0] * x[2], v[0] * x[1] - v[1] * x[0]], v];
+}
+function pas() {                                             // alles in beeld, met marge
+  const [a, b] = kader(), [x, y, v] = assen(), th = Math.tan(FOV / 2), as = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  cam.doel = a.map((w, k) => (w + b[k]) / 2);
+  let r = 1;
+  for (let i = 0; i < 8; i++) {
+    const p = [0, 1, 2].map((k) => (i >> k & 1 ? b[k] : a[k]) - cam.doel[k]), d = (q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    r = Math.max(r, d(v) + Math.abs(d(y)) / th, d(v) + Math.abs(d(x)) / (th * as));
+  }
+  cam.r = r * 1.08;
+}
+function stand(naam) {
+  const voor = inBak() ? 90 : -90;                           // de voorkant van de bak ligt aan +y, die van de printer aan -y
+  const [y, p] = { schuin: [inBak() ? 52 : -62, inBak() ? 24 : 38], voor: [voor, 4], zij: [0, 4], boven: [voor, 89.5] }[naam];
+  cam.yaw = y * Math.PI / 180; cam.pitch = p * Math.PI / 180;
+  pas(); teken();
+}
+function matrix() {
+  const [x, y, v] = assen(), o = v.map((w, k) => cam.doel[k] + w * cam.r), f = 1 / Math.tan(FOV / 2), as = canvas.width / canvas.height;
+  const na = Math.max(1, cam.r - 900), ver = cam.r + 1500, d = (a) => -(a[0] * o[0] + a[1] * o[1] + a[2] * o[2]);
+  const A = f / as, C = (ver + na) / (na - ver), E = 2 * ver * na / (na - ver), dv = d(v);
+  return { oog: o, m: [A * x[0], f * y[0], C * v[0], -v[0], A * x[1], f * y[1], C * v[1], -v[1], A * x[2], f * y[2], C * v[2], -v[2], A * d(x), f * d(y), C * dv + E, -dv] };
+}
+
+// ---------------------------------------------------------------- doorsnede
+const SNEDE = { geen: 'Geen', voor: 'Van voren', zij: 'Van opzij', boven: 'Van boven' };
+const snedeAs = () => ({ voor: 1, zij: 0, boven: 2 })[st.snede];
+const snedeTeken = () => (st.snede === 'voor' && !inBak() ? -1 : 1);
+function snedeVlak() {
+  if (st.snede === 'geen') return [0, 0, 0, 1];
+  const n = [0, 0, 0], s = snedeTeken(); n[snedeAs()] = s;
+  return [...n, s * st.plek];
+}
+const snedeBereik = () => { const [a, b] = kader(delen.filter((d) => d.alpha === 1)); return [a[snedeAs()], b[snedeAs()]]; };
+function snedeStart() {                                      // begin door de hartlijn van sifon of geiser
+  if (st.snede === 'geen') return;
+  const [a, b] = snedeBereik(), k = snedeAs();
+  const begin = inBak() ? [D.sifon[0], D.sifon[1], 30][k] : { A: [128, 128, 30], B: [84, 118, 6], C: [128, 128, 40] }[st.beeld][k];
+  st.plek = Math.min(b, Math.max(a, begin));
+}
+
+// ---------------------------------------------------------------- tekenen
+let wacht = false;
+const teken = () => { if (!wacht) { wacht = true; requestAnimationFrame(() => { wacht = false; schets(); }); } };
+function zet(d, i) {
+  const m = mesh(d.g), p = plekVan(d);
+  gl.uniform3fv(U.S, d.s); gl.uniform3fv(U.T, p.map((w, k) => (d.s[k] < 0 ? w + d.l[k] : w)));
+  gl.uniform3f(U.id, (i + 1) / 255, 0, 0);
+  return m;
+}
+function schets(alleenId = false) {
+  const dpr = Math.min(2, devicePixelRatio || 1), b = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+  if (!alleenId && (canvas.width !== b || canvas.height !== h)) { canvas.width = b; canvas.height = h; }
+  const { m, oog } = matrix(), [x, y, v] = assen(), L = [0, 1, 2].map((k) => -0.42 * x[k] + 0.62 * y[k] + 0.66 * v[k]), l = Math.hypot(...L);
+  gl.depthMask(true);                                        // moet voor clear(), anders blijft de diepte van het vorige beeld staan
+  gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+  gl.uniformMatrix4fv(U.VP, false, m); gl.uniform3fv(U.oog, oog); gl.uniform3fv(U.licht, L.map((w) => w / l));
+  gl.uniform4fv(U.snede, snedeVlak()); gl.uniform1f(U.gloei, 0);
+  const vast = delen.map((d, i) => [d, i]).filter(([d]) => zicht(d) && d.alpha === 1);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+  for (const [d, i] of vast) {
+    const q = zet(d, i);
+    gl.uniform1i(U.soort, alleenId ? 2 : 0); gl.uniform4f(U.kleur, ...d.kleur, 1); gl.uniform1f(U.gloei, st.gekozen === d.naam ? 0.6 : 0);
+    gl.bindVertexArray(q.vlak); gl.drawArrays(gl.TRIANGLES, 0, q.aantal);
+  }
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  if (alleenId) return;
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U.gloei, 0); gl.uniform1i(U.soort, 1);
+  gl.uniform4f(U.kleur, 0.05, 0.07, 0.05, 0.42);
+  for (const [d, i] of vast) { const q = zet(d, i); gl.bindVertexArray(q.lijn); gl.drawArrays(gl.LINES, 0, q.lijnen); }
+  if (!inBak()) {
+    gl.uniform4f(U.snede, 0, 0, 0, 1); gl.uniform3f(U.S, 1, 1, 1); gl.uniform3f(U.T, 0, 0, -0.05); gl.uniform4f(U.kleur, 0.45, 0.5, 0.45, 0.55);
+    gl.bindVertexArray(raster.lijn); gl.drawArrays(gl.LINES, 0, raster.lijnen);
+    gl.uniform4fv(U.snede, snedeVlak());
+  }
+  gl.depthMask(false); gl.enable(gl.CULL_FACE);
+  delen.forEach((d, i) => {
+    if (!zicht(d) || d.alpha === 1) return;
+    const q = zet(d, i);
+    gl.uniform1i(U.soort, 0); gl.uniform4f(U.kleur, ...d.kleur, d.alpha); gl.bindVertexArray(q.vlak);
+    if (st.snede !== 'geen' || d.naam === 'Glas') { gl.cullFace(gl.FRONT); gl.uniform4f(U.kleur, ...d.kleur, d.alpha * (st.snede === 'geen' ? 0.4 : 1)); gl.drawArrays(gl.TRIANGLES, 0, q.aantal); gl.uniform4f(U.kleur, ...d.kleur, d.alpha); }
+    gl.cullFace(gl.BACK); gl.drawArrays(gl.TRIANGLES, 0, q.aantal);
+    if (d.naam === 'Glas') { gl.uniform1i(U.soort, 1); gl.uniform4f(U.kleur, 0.2, 0.35, 0.34, 0.45); gl.bindVertexArray(q.lijn); gl.drawArrays(gl.LINES, 0, q.lijnen); }
+  });
+}
+function onderdeelOp(px, py) {
+  // buiten beeld tekenen met een eigen kleur per onderdeel, zonder afgevlakte randen
+  const s = canvas.width / canvas.clientWidth, p = new Uint8Array(4), fb = gl.createFramebuffer(), rb = [gl.createRenderbuffer(), gl.createRenderbuffer()];
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([soort, plek], i) => {
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rb[i]); gl.renderbufferStorage(gl.RENDERBUFFER, soort, canvas.width, canvas.height);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, plek, gl.RENDERBUFFER, rb[i]);
+  });
+  schets(true);
+  gl.readPixels(Math.floor(px * s), canvas.height - 1 - Math.floor(py * s), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); rb.forEach((q) => gl.deleteRenderbuffer(q));
+  return p[3] === 255 && p[1] === 0 && p[2] === 0 && p[0] ? delen[p[0] - 1]?.naam ?? null : null;
+}
+
+// ---------------------------------------------------------------- bediening
+function keuze(id, opties, sleutel, na) {
+  $(id).replaceChildren(...Object.entries(opties).map(([w, t]) => {
+    const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
+    i.type = 'radio'; i.name = id; i.value = w; i.checked = String(st[sleutel]) === w; s.textContent = t;
+    i.addEventListener('change', () => { st[sleutel] = w; na(); });
+    l.append(i, s); return l;
+  }));
+}
+const getal = (w) => w.toFixed(0);
+function kaart() {
+  const d = delen.find((q) => q.naam === st.gekozen);
+  $('kaart').hidden = !d;
+  document.querySelectorAll('#delen li').forEach((li) => li.classList.toggle('gekozen', li.dataset.naam === st.gekozen));
+  if (!d) return;
+  const t = document.createElement('strong'), u = document.createElement('p'), m = document.createElement('p');
+  t.textContent = titel(d.naam); u.textContent = d.uitleg; m.className = 'maat';
+  m.textContent = `${d.l.map(getal).join(' × ')} mm${d.plaat ? `, plaat ${d.plaat}` : ''}`;
+  $('kaart').replaceChildren(t, u, m);
+}
+function lijst() {
+  $('delen').replaceChildren(...delen.map((d) => {
+    const li = document.createElement('li'), v = document.createElement('input'), b = document.createElement('button'), s = document.createElement('span');
+    li.dataset.naam = d.naam; v.type = 'checkbox'; v.checked = !st.uit.has(d.naam); v.setAttribute('aria-label', `${titel(d.naam)} tonen`);
+    v.addEventListener('change', () => { v.checked ? st.uit.delete(d.naam) : st.uit.add(d.naam); teken(); });
+    s.className = 'stip'; s.style.background = d.css; b.append(s, titel(d.naam));
+    b.addEventListener('click', () => { st.gekozen = st.gekozen === d.naam ? null : d.naam; kaart(); teken(); });
+    li.append(v, b); return li;
+  }));
+  kaart();
+}
+function snedeUI() {
+  const s = $('snedeplek'); s.hidden = st.snede === 'geen';
+  if (s.hidden) return;
+  const [a, b] = snedeBereik(); s.value = Math.round((st.plek - a) / (b - a) * 1000);
+}
+function wissel(pasBeeld) {
+  maakDelen(); lijst(); if (!delen.some((d) => d.naam === st.gekozen)) { st.gekozen = null; kaart(); }
+  $('bakkeuze').hidden = !inBak(); const p = $('plaatinfo'), i = D.info[st.beeld]; p.hidden = !i;
+  const tien = i ? Math.round(i.minuten / 10) * 10 : 0;
+  if (i) p.textContent = `Ongeveer ${Math.floor(tien / 60)}u${String(tien % 60).padStart(2, '0')} printen, ${Math.round(i.gram)} g PLA. Het raster is de printplaat van 256 × 256 mm.`;
+  if (pasBeeld) snedeStart();
+  snedeUI(); if (pasBeeld) stand(st.snede === 'geen' ? 'schuin' : st.snede); else teken();
+}
+keuze('beeld', { bak: 'In de bak', A: 'Plaat A', B: 'Plaat B', C: 'Plaat C' }, 'beeld', () => { st.uit.clear(); st.uiteen = 0; $('uiteen').value = 0; wissel(true); });
+keuze('liter', { 10: '10 L', 20: '20 L', 30: '30 L' }, 'liter', () => { wissel(false); pas(); });
+keuze('maat', { S: 'S, 4 cm', M: 'M, 5 cm', L: 'L, 6 cm' }, 'maat', () => wissel(false));
+keuze('snede', SNEDE, 'snede', () => { snedeStart(); snedeUI(); stand(st.snede === 'geen' ? 'schuin' : st.snede); });
+$('uiteen').addEventListener('input', (e) => { st.uiteen = e.target.value / 100; pas(); snedeUI(); teken(); });
+$('snedeplek').addEventListener('input', (e) => { const [a, b] = snedeBereik(); st.plek = a + (b - a) * e.target.value / 1000; teken(); });
+document.querySelectorAll('[data-stand]').forEach((b) => b.addEventListener('click', () => stand(b.dataset.stand)));
+
+const vingers = new Map(); let bewogen = 0;
+const schuif = (dx, dy) => { const [x, y] = assen(), s = 2 * cam.r * Math.tan(FOV / 2) / canvas.clientHeight; cam.doel = cam.doel.map((w, k) => w - x[k] * dx * s + y[k] * dy * s); };
+const zoom = (f) => { cam.r = Math.min(4000, Math.max(30, cam.r * f)); };
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); if (!vingers.size) bewogen = 0; vingers.set(e.pointerId, [e.offsetX, e.offsetY]); canvas.classList.add('bezig'); });
+canvas.addEventListener('pointermove', (e) => {
+  const oud = vingers.get(e.pointerId); if (!oud) return;
+  const nu = [e.offsetX, e.offsetY], dx = nu[0] - oud[0], dy = nu[1] - oud[1];
+  bewogen += Math.abs(dx) + Math.abs(dy);
+  if (vingers.size === 2) {
+    const ander = [...vingers].find(([k]) => k !== e.pointerId)[1], af = (p) => Math.hypot(p[0] - ander[0], p[1] - ander[1]);
+    zoom(af(oud) / Math.max(1, af(nu))); schuif(dx / 2, dy / 2);
+  } else if (e.buttons & 6 || e.shiftKey) schuif(dx, dy);
+  else { cam.yaw -= dx * 0.008; cam.pitch = Math.min(1.562, Math.max(-1.562, cam.pitch + dy * 0.008)); }
+  vingers.set(e.pointerId, nu); teken();
+});
+const los = (e) => {
+  if (!vingers.delete(e.pointerId)) return;
+  if (!vingers.size) canvas.classList.remove('bezig');
+  if (e.type === 'pointerup' && e.button === 0 && !vingers.size && bewogen < 5) { const n = onderdeelOp(e.offsetX, e.offsetY); st.gekozen = n === st.gekozen ? null : n; kaart(); teken(); }
+};
+canvas.addEventListener('pointerup', los); canvas.addEventListener('pointercancel', los);
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * (e.deltaMode ? 0.04 : 0.0012))); teken(); }, { passive: false });
+canvas.addEventListener('keydown', (e) => {
+  const d = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key];
+  if (d) { cam.yaw += d[0]; cam.pitch = Math.min(1.562, Math.max(-1.562, cam.pitch + d[1])); } else if (e.key === '+' || e.key === '=') zoom(0.88); else if (e.key === '-') zoom(1.14); else return;
+  e.preventDefault(); teken();
+});
+new ResizeObserver(teken).observe(canvas);
+wissel(true);
+</script>
+</body>
+</html>
