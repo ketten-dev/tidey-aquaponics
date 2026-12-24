@@ -1,10 +1,23 @@
 <!doctype html>
+<!-- Gemaakt door src/kijker.js uit github.com/ketten-dev/pico-2-aquaponics. Niet met de hand aanpassen. -->
 <html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pico 2 in 3D | Ketten</title>
 <meta name="description" content="Groeibed voor één plant op een nano-aquarium, met zelfstartende sifon en geiserpomp. Bekijk het 3D-geprinte ontwerp van alle kanten.">
+<link rel="canonical" href="https://ketten.nl/pico-2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ketten">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:url" content="https://ketten.nl/pico-2">
+<meta property="og:title" content="Pico 2 in 3D | Ketten">
+<meta property="og:description" content="Groeibed voor één plant op een nano-aquarium, met zelfstartende sifon en geiserpomp. Bekijk het 3D-geprinte ontwerp van alle kanten.">
+<meta property="og:image" content="https://ketten.nl/pico-2/pico-2-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Groen groeibed met de naam Ketten op de hoek van een glazen kubus, met daaronder de geiserpomp in het water">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSItOCA4IDE2NiA4NCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4NCiAgPGcgc3Ryb2tlPSIjRDRBRjM3IiBmaWxsPSJub25lIj4NCiAgICA8cGF0aCBzdHJva2Utd2lkdGg9IjgiIGQ9Ik0gMzAsMTUgQSAzNSwzNSAwIDEsMCAzMCw4NSBDIDUwLDg1IDU1LDcwIDc1LDcwIEMgOTUsNzAgMTAwLDg1IDEyMCw4NSBBIDM1LDM1IDAgMSwwIDEyMCwxNSBDIDEwMCwxNSA5NSwzMCA3NSwzMCBDIDU1LDMwIDUwLDE1IDMwLDE1IFoiIC8+DQogICAgPGNpcmNsZSBzdHJva2Utd2lkdGg9IjgiIGN4PSIzMCIgY3k9IjUwIiByPSIxNiIgLz4NCiAgICA8Y2lyY2xlIHN0cm9rZS13aWR0aD0iOCIgY3g9IjEyMCIgY3k9IjUwIiByPSIxNiIgLz4NCiAgPC9nPg0KICA8Y2lyY2xlIGN4PSIzMCIgY3k9IjUwIiByPSI3IiBmaWxsPSIjRDRBRjM3IiAvPg0KICA8Y2lyY2xlIGN4PSIxMjAiIGN5PSI1MCIgcj0iNyIgZmlsbD0iI0Q0QUYzNyIgLz4NCjwvc3ZnPg0K">
 <style>
 :root { color-scheme: dark; --vlak: #0c0a09; --veld: #2a2420; --veld2: #080706; --tekst: #e5e5e5; --zacht: #a8a29e; --lijn: #2b2420; --knop: #211b17; --aan: #d4af37; --aan-tekst: #050505; }
@@ -98,7 +111,11 @@ function uiteen(naam, n) {
 
 // ---------------------------------------------------------------- WebGL
 const canvas = $('c'), gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
-if (!gl) document.querySelector('main').innerHTML = '<p style="padding:24px">Deze browser kan geen 3D tonen (WebGL2 ontbreekt). Probeer Edge, Chrome of Firefox.</p>';
+if (!gl) {
+  document.querySelector('main').innerHTML = '<p style="padding:24px">Deze browser kan geen 3D tonen (WebGL2 ontbreekt). Probeer Edge, Chrome of Firefox.</p>';
+  document.querySelector('aside').hidden = true;
+  throw new Error('WebGL2 ontbreekt');
+}
 const VS = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n;
 uniform mat4 VP; uniform vec3 S, T; out vec3 w, N;
