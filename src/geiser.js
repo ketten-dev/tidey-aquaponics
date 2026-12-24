@@ -17,6 +17,7 @@ const VENSTER = { x0: -3.1, x1: -(HA + SOKW) - BX, hy: 1.95, plat: 1.2 };   // t
 const VOET = { klem: 8.0, ri: G.ch, ro: G.ch + 1.6, ring: G.ch + G.wand + 1.7, vloer: 1.6, vin: 24.0, sleuf: 2.4, n: 24, zSleuf: G.rand - 2.6 };
 const V_SOK = 12.0, V_AF = 15.6;                          // verlengstuk: sokdiepte, sleutelwijdte buiten (17 over de hoeken)
 const KAP = { ri: 14.0, wand: 1.5, zRok: 74.0, zDak: 89.8, dak: 2.0, schuin: 4.0, vin: 1.6 };
+const KRAAG = { r0: HULS.ro + 0.25, r1: HULS.ro + 1.35, lip: 1.5, spleet: 0.1 };   // druipkraag in de sproeikap, valt over de huls
 const Z_STIJG = STIJG.zTop - STIJG_LEN;                   // onderkant stijgbuis
 const VINHOEK = 30;                                       // 6 vinnen op 30 + 60k: hoeken van het zeskant
 
@@ -115,6 +116,13 @@ export function verlengstuk() {
 }
 
 // ---------------------------------------------------------------- sproeikap
+/** Druipkraag: dekt de spleet tussen stijgbuis en huls af, zodat er geen opgepompt water langs de buis terugloopt in de bak. Loopt vanaf de vier vinnen onder 45 gr af en is zo zonder support te printen. */
+function druipkraag() {
+  const { r0, r1, lip, spleet } = KRAAG, zt = STIJG.zTop, zo = HULS.z - lip, v = KAP.vin / 2, b = v + zt - zo + 1;
+  const vorm = revolve([[0, HULS.z], [r0, HULS.z], [r0, zo], [r1, zo], [r1, zt - (r1 - HA - 0.5)], [HA + 0.5, zt], [0, zt]]);
+  const dak = langsX([[-b, zo - 1], [b, zo - 1], [v, zt], [-v, zt]], -20, 20);
+  return diff(common(vorm, union(dak, dak.rotate([0, 0, 90]))), prism(ngon(8, AF + 2 * spleet), zo - 1, zt + 1));
+}
 export function sproeikap() {
   const { ri, wand, zRok, zDak, dak, schuin, vin } = KAP, z1 = zDak + dak, a = 2 * ri, b = a + 2 * wand, k = wand * (SQ2 - 1);
   const buiten = union(prism(ngon(8, b), zRok, zDak - schuin + k + 0.001), hull(plak(b, zDak - schuin + k), plak(b - 2 * (z1 - zDak + schuin - k), z1 - 0.001)));
@@ -122,7 +130,7 @@ export function sproeikap() {
   // kroon van V-inkepingen: het water valt in losse stralen en neemt lucht mee
   const kroon = polar(prism([[-2.6, zRok - 1], [2.6, zRok - 1], [0, zRok + 1.6]], 0, 20).rotate([90, 0, 0]), 16, 11.25);
   const blad = fin([[HA - PERS + 0.8, HULS.z], [ri + 0.7, HULS.z], [ri + 0.7, zDak - schuin], [ri - schuin + 0.7, zDak + 0.5], [PUNT.r, zDak + 0.5], [PUNT.r, STIJG.zTop], [HA - PERS, STIJG.zTop], [HA - PERS, HULS.z + 0.8]], vin);
-  return union(diff(buiten, binnen, kroon), polar(blad, 4)).subtract(textTop('PICO', 5, z1));
+  return union(diff(buiten, binnen, kroon), polar(blad, 4), druipkraag()).subtract(textTop('PICO', 5, z1));
 }
 
 // ---------------------------------------------------------------- klem

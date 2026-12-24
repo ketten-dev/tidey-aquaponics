@@ -17,8 +17,8 @@ export const SIFON = [118.0, 29.6];
 export const VLOER = 2.4;              // bodemdikte bed
 
 // standpijp: een buis van overlooprand tot uitloop, met conus (6 %, Luer-hoek) geklemd in de zitting van het bed
-export const BORING_R = 3.5;           // 7 mm: smal genoeg om als prop vol te lopen, ruim genoeg voor 1 tot 1,7 L/min
-export const KEEL = { r: 2.6, len: 10.0 };   // keel onder de trechter: trekt al vanaf ca. 0,1 L/min dicht (berekend)
+export const BORING_R = 3.0;           // 6 mm: loopt al bij ca. 0,13 L/min als prop vol (berekend), ruim genoeg voor 0,85 tot 1,25 L/min
+export const KEEL = { r: 2.4, len: 10.0 };   // keel onder de trechter: trekt al vanaf ca. 0,07 L/min dicht (berekend); onder 5 mm kan een luchtbel niet meer omhoog
 export const CREST = { S: 40, M: 50, L: 60 };          // hoogte overlooprand
 export const PIJP_R = 5.3;             // buitenstraal schacht
 export const UITLOOP_Z = -30.0;
@@ -50,10 +50,10 @@ export const HULS = { ri: 6.9, ro: 8.7, z: 73.0 };       // huls in het bed waar
 export const STIJG = { af: 12.0, boring: 4.0, zTop: 80.0, deel: 50.0 };   // achtkant, sleutelwijdte 12; boring = straal
 export const G = (() => {
   const ch = 18.0, wand = 1.8;         // kamer: binnenstraal, wand
-  const been = 3.5, kern = STIJG.boring, H = 13.0;       // valbeen straal, valhoogte
+  const been = 3.5, kern = STIJG.boring, H = 8.0;        // valbeen straal, valhoogte: lager geeft kortere stoten met minder lucht
   const K = 1 + (been / kern) ** 2;    // 1,77: kamerpeil zakt zoveel sneller dan het beenpeil
   const voet = 3.0, rand = 11.0;       // onderkant voet en kamerrand boven de kombodem
-  const trip = rand + 9.5;             // kamerpeil bij ontsteken; 9,5 mm marge voordat er lucht onder de rand wegblaast
+  const trip = rand + 18.33;           // kamerpeil bij ontsteken; het zakt daarna nog 4 tot 15 mm door en mag de rand niet halen
   const drempel = trip + K * H;        // onderkant vensters valbeen
   const kruin = drempel - H;           // bovenkant U-doorgang
   const plafond = drempel + 15.0;      // luchtbuffer: houdt het pulseren in stand tot ca. 1 L/min lucht

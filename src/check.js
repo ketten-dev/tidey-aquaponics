@@ -4,9 +4,9 @@ import * as geiser from './geiser.js';
 import * as bed from './bed.js';
 import { samenstelling } from './samenstelling.js';
 import { printstand, overhang, maat } from './lib.js';
-import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER } from './params.js';
+import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, HULS } from './params.js';
 import { alleRondes, toestand, geiserstippen, stroompad, MOMENT, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
-import { box, union, at, rad } from './lib.js';
+import { box, cyl, union, at, rad } from './lib.js';
 
 // paren die elkaar licht mogen raken (klempassing), met het maximale overlapvolume in mm3
 const KLEM = [['Kapje', 'Standpijp', 25], ['Sproeikap', 'Stijgbuis', 40], ['Voet', 'Kamer', 80], ['Klem', 'Stijgbuis', 40], ['Verlengstuk', 'Kamer', 40],
@@ -33,6 +33,11 @@ for (const liter of Object.keys(KUBUS).map(Number)) for (const st of Object.keys
     if (v > 0.5) meld(v <= mag(L[i].naam, L[j].naam), `${L[i].naam} x ${L[j].naam}: ${v.toFixed(1)} mm3`);
   }
   console.log(`  ${n} paren vergeleken`);
+}
+{
+  // boven de huls moet de sproeikap de spleet rond de stijgbuis afdekken, anders loopt opgepompt water terug de bak in
+  const vast = at(union(samenstelling(10, 'L').map((d) => d.s)), [-GEISER[0], -GEISER[1]]), ring = (z) => cyl(HULS.ro, 0.1, z).subtract(cyl(STIJG.boring + 0.5, 1, z - 0.5)).subtract(vast).volume() / 0.1;
+  const open = Math.max(ring(HULS.z + 0.2), ring(HULS.z + 1)); meld(open < 5, `spleet langs de stijgbuis onder de sproeikap: ${open.toFixed(1)} mm2 open`);
 }
 console.log('Waterverloop (berekend, 1 L/min lucht)');
 const DUUR = FASEN.reduce((s, f) => s + f[1], 0);
@@ -77,7 +82,7 @@ for (const [naam, { ruimtes, cyclus: c }] of Object.entries(alle)) {
   meld(FASEN.every(([naam], i) => T(alle['10L'].cyclus, FASEN.slice(0, i).reduce((s, f) => s + f[1], 0)).fase === naam), 'elke faseknop komt in de goede fase uit');
   // geen naloop: binnen een seconde na de eerste lucht is de pijp leeg, de straal weg en het debiet nul
   const c = alle['10L'].cyclus, t0 = vul + start + leeg, los = T(c, t0 + 0.7), voor = T(c, t0 - 0.01);
-  meld(voor.stroom > 1 && !los.water.pijp && !los.water.straal && !los.water.kap && los.stroom === 0, 'de sifon stopt zonder naloop');
+  meld(voor.stroom > 2 * c.pomp && !los.water.pijp && !los.water.straal && !los.water.kap && los.stroom === 0, 'de sifon stopt zonder naloop');
 }
 for (const m of Object.keys(CREST)) {                         // de getekende stroming moet door de openingen gaan, niet door een wand
   const pad = stroompad(m), stip = [], vast = union(samenstelling(10, m).map((d) => d.s));

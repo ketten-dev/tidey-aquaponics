@@ -137,7 +137,7 @@ const SOORT = {
   Voet: ['#5f6469', 'B', 'Zit onder de kamer en houdt hem vrij van de bodem.'],
   Stijgbuis: ['#e5cb95', 'B', 'Brengt het water door het bed omhoog.'],
   Verlengstuk: ['#8b9196', 'B', 'Past de hoogte aan de bak aan: één stuk bij 10 L, twee bij 20 L, drie bij 30 L.'],
-  Sproeikap: ['#e08b36', 'B', 'Verdeelt het water over het bed.'],
+  Sproeikap: ['#e08b36', 'B', 'Verdeelt het water over het bed. De kraag binnenin valt over de huls, zodat er niets langs de buis terugloopt in de bak.'],
   Klem: ['#5f6469', 'B', 'Houdt de stijgbuis onder het bed op zijn plaats en geleidt de luchtslang.'],
   Glas: ['#bfe0dc', '', 'De bak zelf, niet om te printen.', 0.2],
   Water: ['#4a9cc0', '', 'Water in de bak, het bed, de sifon en de geiser. Speel de ronde af om te zien hoe het loopt.', 0.3],
@@ -359,7 +359,7 @@ function tekenWater() {
   if (nu.fase === 'start') {                                 // sijpelen langs de wand, tot de prop er is
     gl.uniform4f(U.kleur, ...STIP.water); const ts = nu.u * D.fasen[1][1], v = 220, weg = c.C - nu.b;
     for (let i = 0; i < 16; i++) {
-      const val = (ts * v + weg * (i * 0.618034 % 1)) % weg, z = c.C - 1 - val, a = 6.283 * toeval(i, 1), r = z > c.C - 14 ? 2.1 : z > c.uit ? 2.9 : 2.4;
+      const val = (ts * v + weg * (i * 0.618034 % 1)) % weg, z = c.C - 1 - val, a = 6.283 * toeval(i, 1), r = z > c.C - 14 ? 1.8 : z > c.uit ? 2.4 : 2;
       if (val < ts * v && z < (nu.water.pijp?.[0] ?? 1e4) - 1) stip(D.sifon[0] + r * Math.cos(a), D.sifon[1] + r * Math.sin(a), z, 0.45, 1.6);
     }
   }
