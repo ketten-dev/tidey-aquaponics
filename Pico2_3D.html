@@ -33,7 +33,7 @@ fieldset, section { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
 .keuze input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .keuze span { display: block; padding: 6px 11px; border-radius: 6px; background: var(--knop); white-space: nowrap; }
 .keuze input:checked + span { background: var(--aan); color: var(--aan-tekst); }
-.keuze input:focus-visible + span, button:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px solid var(--aan); outline-offset: 2px; }
+.keuze input:focus-visible + span, button:focus-visible, a:focus-visible, canvas:focus-visible, input:focus-visible { outline: 2px solid var(--aan); outline-offset: 2px; }
 input[type=range] { width: 100%; accent-color: var(--aan); margin: 8px 0 0; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { display: flex; align-items: center; gap: 8px; border-radius: 6px; }
@@ -51,12 +51,19 @@ canvas.bezig { cursor: grabbing; }
 #kaart p { margin: 2px 0 0; }
 #kaart .maat { color: var(--zacht); font-size: 13px; font-variant-numeric: tabular-nums; }
 .stand { position: absolute; right: 16px; top: 16px; display: flex; gap: 6px; }
-.stand button { font: inherit; color: var(--tekst); background: var(--vlak); border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
+.stand button, .terug { font: inherit; color: var(--tekst); background: var(--vlak); border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
+.terug { position: absolute; left: 16px; top: 16px; color: var(--aan); text-decoration: none; }
 [hidden] { display: none !important; }
 @media (max-width: 760px) {
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 58vh auto; height: auto; }
   main { grid-row: 1; }
   aside { border-right: 0; border-top: 1px solid var(--lijn); padding: 16px; }
+}
+@media (max-width: 400px) {
+  .stand, .terug { top: 10px; }
+  .stand { right: 10px; gap: 4px; }
+  .terug { left: 10px; }
+  .stand button, .terug { padding: 6px 8px; font-size: 14px; }
 }
 </style>
 </head>
@@ -77,6 +84,7 @@ canvas.bezig { cursor: grabbing; }
 </aside>
 <main>
   <canvas id="c" tabindex="0" aria-label="3D-beeld van de Pico 2. Pijltjestoetsen draaien, plus en min zoomen."></canvas>
+  <a class="terug" href="https://ketten.nl/"><span aria-hidden="true">← </span>Ketten</a>
   <div class="stand"><button data-stand="schuin">Schuin</button><button data-stand="voor">Voor</button><button data-stand="zij">Zij</button><button data-stand="boven">Boven</button></div>
   <div id="kaart" hidden></div>
 </main>
