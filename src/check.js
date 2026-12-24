@@ -4,8 +4,9 @@ import * as geiser from './geiser.js';
 import * as bed from './bed.js';
 import { samenstelling } from './samenstelling.js';
 import { printstand, overhang, maat } from './lib.js';
-import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z } from './params.js';
-import { alleRondes, toestand, FASEN, SLAG, sifonDebiet, LAAG } from './water.js';
+import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON } from './params.js';
+import { alleRondes, toestand, stroompad, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
+import { box, union, at, rad } from './lib.js';
 
 // paren die elkaar licht mogen raken (klempassing), met het maximale overlapvolume in mm3
 const KLEM = [['Kapje', 'Standpijp', 25], ['Sproeikap', 'Stijgbuis', 40], ['Voet', 'Kamer', 80], ['Klem', 'Stijgbuis', 40], ['Verlengstuk', 'Kamer', 40],
@@ -43,6 +44,20 @@ for (const [naam, { ruimtes, cyclus: c }] of Object.entries(alleRondes())) {
   for (let t = 0; t < DUUR; t += 0.01) { const nu = toestand(c, t, FASEN, SLAG); sprong = Math.max(sprong, Math.abs(nu.h - vorig.h), Math.abs(nu.b - vorig.b)); top = Math.max(top, nu.h); vorig = nu; }
   meld(!stuk.length && sprong < 0.2 && sifonDebiet(LAAG) > 2 * c.pomp && top < NOOD_Z && c.rok < KLOK.zDak - 5 && c.bv[0] < UITLOOP_Z,
     `${naam.padEnd(3)} ${c.inhoud} ml, vullen ${(c.vul / 60).toFixed(1)} min, leeglopen ${c.leeg.toFixed(0)} s, bak zakt ${(c.bv[0] - c.bv.at(-1)).toFixed(0)} mm${stuk.length ? ', kapot: ' + stuk : ''}`);
+}
+for (const m of Object.keys(CREST)) {                         // de getekende stroming moet door de openingen gaan, niet door een wand
+  const pad = stroompad(m), stip = [], vast = union(samenstelling(10, m).map((d) => d.s));
+  for (const j of [0, 0.5, 1]) for (const a0 of SLEUVEN) for (const a1 of ROND.flat()) {
+    const punt = pad.map(([r, R, z, Z], i) => [r + (R - r) * j, i < 4 ? a0 : a1, z + (Z - z) * j]);
+    for (let i = 1; i < punt.length; i++) for (let f = 0; f < 1; f += 0.125) {
+      const [r, a, z] = punt[i].map((w, k) => punt[i - 1][k] + (w - punt[i - 1][k]) * f), x = r * Math.cos(rad(a)), y = r * Math.sin(rad(a));
+      stip.push(box(x - 0.1, y - 0.1, z - 0.1, x + 0.1, y + 0.1, z + 0.1));
+    }
+  }
+  const top = pad.reduce((b, q, i) => (q[2] > pad[b][2] ? i : b), 0);
+  meld([2, 3].every((k) => pad[top][k] > CREST[m] && pad.every((q, i) => i < 2 || (i <= top ? q[k] >= pad[i - 1][k] : q[k] < pad[i - 1][k]))), `stroompad ${m} stijgt door de klok tot over de rand en daalt pas in de pijp`);
+  const s = at(union(stip), SIFON), mis = s.intersect(vast);
+  meld(mis.volume() < 1e-3, `stroompad ${m} loopt vrij door klok en kapje${mis.volume() < 1e-3 ? '' : ': raakt bij ' + mis.decompose().slice(0, 6).map((d) => { const b = d.boundingBox(); return b.min.map((w, k) => (w - (SIFON[k] ?? 0)).toFixed(1)).join('/'); }).join('  ')}`);
 }
 console.log(fout ? `${fout} fout(en)` : 'Alles in orde');
 process.exitCode = fout ? 1 : 0;

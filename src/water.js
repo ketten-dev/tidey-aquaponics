@@ -44,6 +44,23 @@ export function ruimtes(liter, maat) {
   };
 }
 
+// ---------------------------------------------------------------- weg van het water door de sifon
+/**
+ * Punten van bed tot bak: door een sleuf onderin de klok, langs de pijp omhoog, onder de rok van het kapje door, over de rand en
+ * door de pijp naar beneden. Per punt [r, r', z, z', v]: spreiding over de deeltjes, en de snelheid ernaartoe in mm/s. In het echt
+ * lopen de snelheden uiteen van 60 mm/s in de klok tot ruim 1 m/s in de keel; hier is dat verschil ingedrukt, anders zie je niets.
+ * De eerste vier punten liggen op de hoek van een sleuf, daarna draait het water naar zijn plek rond de pijp.
+ */
+export function stroompad(maat) {
+  const C = CREST[maat], rok = C - KAPJE.rok, buiten = KLOK.ri + KLOK.wand + 0.6;
+  return [[23, 26, 1.2, 6, 0], [buiten, buiten, 1, 3.4, 45], [12.6, 12.8, 1.4, 3.6, 45], [12.4, 12.8, 14.5, 16, 40],
+    [10.6, 12.6, Math.min(27, rok - 5), Math.min(29, rok - 4), 40], [10.4, 11.8, rok - 2.6, rok - 2, 45], [8.3, 8.7, rok - 1.6, rok - 1.2, 60],
+    [7.1, 7.9, rok + 1.5, rok + 2.5, 80], [7.1, 7.9, C - 0.6, C - 0.2, 90], [6.1, 6.7, C + 1, C + 1.3, 90], [4.7, 5.2, C + 0.3, C + 0.6, 90], [1, 1.9, C - 2.9, C - 2.7, 110],
+    [0.4, 2, C - 13.4, C - 13.4, 150], [0.4, 2.7, UITLOOP_Z, UITLOOP_Z, 160], [0.4, 2.6, BAK_VOL - 24, BAK_VOL - 24, 160]];
+}
+export const SLEUVEN = [205, 275];                            // hoeken (graden) van de sleuf die je in de doorsnede van voren ziet
+export const ROND = [[184, 197], [343, 356], [223, 317]];     // plekken rond de pijp, tussen de drie ribben van het kapje door
+
 // ---------------------------------------------------------------- tijden en peilen van een ronde
 const mlTussen = (s, a, b) => (b > a ? s.trimByPlane([0, 0, 1], a).trimByPlane([0, 0, -1], -b).volume() / 1000 : 0);
 const inhoudstabel = {};
@@ -73,7 +90,7 @@ export function cyclus(liter, maat, R = ruimtes(liter, maat)) {
   const hv = stap.map((u) => lees(v, hs, klok + u * inhoud)), hz = stap.map((u) => lees(tl, hl, u * leeg));
   const zak = (h) => rond(BAK_VOL - (lees(hs, v, h) - klok) / opp);
   return {
-    C, rok, laag: LAAG, start: rond(start), goot: GOOT.h, spleet: KAPJE.spleet, uit: UITLOOP_Z, dak: KLOK.zDak, vul: rond(vul), leeg: rond(leeg), inhoud: Math.round(inhoud),
+    C, rok, pad: stroompad(maat).map((q) => q.map(rond)), laag: LAAG, start: rond(start), goot: GOOT.h, spleet: KAPJE.spleet, uit: UITLOOP_Z, dak: KLOK.zDak, vul: rond(vul), leeg: rond(leeg), inhoud: Math.round(inhoud),
     pomp: POMP[liter], sifon: [C, LAAG].map((h) => rond(sifonDebiet(h))),
     hv: hv.map(rond), bv: hv.map(zak), hl: hz.map(rond), bl: hz.map((h) => rond(BAK_VOL - Math.max(0, lees(hs, v, h) - klok) / opp)),
     geiser: { bz: bodemZ(liter), hoog: G.drempel + 6, laag: G.trip - 1, drempel: G.drempel, K: G.K, kruin: G.kruin, top: STIJG.zTop },
@@ -117,7 +134,7 @@ export function toestand(c, t, fasen, slag) {
     h = c.C; b = c.bv.at(-1); echt = c.vul + 3 * u;
     const val = van(u, 0.3, 0.85) ** 2;                       // de waterprop valt en vult de pijp
     w.goot = tot(h); w.snorkel = w.klok = tot(c.rok); w.kap = tot(mix(c.C, vol, van(u, 0.15, 0.4)));
-    w.pijp = [mix(c.C - 4 * van(u, 0, 0.2), c.uit, val), mix(c.C, vol, van(u, 0.15, 0.4))]; stroom = u > 0.85 ? c.sifon[0] : 0;
+    w.pijp = [mix(c.C - 4 * van(u, 0, 0.2), c.uit, val), mix(c.C, vol, van(u, 0.15, 0.4))]; stroom = c.sifon[0] * van(u, 0.45, 0.9);
   } else if (fase === 'leeg') {
     h = rij(c.hl, u); b = rij(c.bl, u); echt = c.vul + 3 + u * c.leeg; stroom = c.sifon[0] * Math.sqrt((h - c.uit) / (c.C - c.uit));
     w.goot = tot(h); w.snorkel = w.klok = tot(c.rok); w.kap = w.pijp = tot(vol);

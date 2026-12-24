@@ -96,7 +96,7 @@ canvas.bezig { cursor: grabbing; }
   <fieldset><legend>Doorsnede</legend><div class="keuze" id="snede"></div><input type="range" id="snedeplek" min="0" max="1000" aria-label="Plek van de doorsnede" hidden></fieldset>
   <section><h2>Onderdelen</h2><ul id="delen"></ul></section>
   <p class="hulp">Slepen draait, scrollen zoomt, slepen met de rechtermuisknop verschuift. Klik op een onderdeel voor uitleg.</p>
-  <p class="hulp" style="margin-top:12px" id="waterhulp">Het waterverloop is berekend voor 1 L/min lucht en nog niet nagemeten. De geiser stoot op ware snelheid, vullen en leeglopen gaan versneld. De hydrokorrels zijn weggelaten.</p>
+  <p class="hulp" style="margin-top:12px" id="waterhulp">Het waterverloop is berekend voor 1 L/min lucht en nog niet nagemeten. De geiser stoot op ware snelheid, vullen en leeglopen gaan versneld. De witte stipjes laten zien welke weg het water door de sifon aflegt; hun snelheid is niet op schaal. De hydrokorrels zijn weggelaten.</p>
   <p class="hulp" style="margin-top:12px">Proefmodel: nog niet geprint of met water getest. Een ontwerp van <a href="https://ketten.nl">Ketten</a>. De handleiding en printbestanden staan op <a href="https://github.com/ketten-dev/pico-2-aquaponics">GitHub</a>.</p>
 </aside>
 <main>
@@ -291,6 +291,23 @@ const HEEL = [0, 0, 0, 1];                                   // geen doorsnede
 const geraakt = (r) => { const k = snedeAs(); return k !== undefined && st.plek > r.p[k] && st.plek < r.p[k] + mesh(r.g).l[k]; };
 /** Alles wat doorzichtig is krijgt een zetje naar achteren, zodat het nooit wint van een wand waar het precies tegenaan ligt. */
 const voorkant = (r) => { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 16); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.drawArrays(gl.TRIANGLES, 0, vorm(r)); gl.disable(gl.POLYGON_OFFSET_FILL); };
+/** Belletjes die met het water meegaan: door de klok omhoog, over de rand en door de pijp naar beneden. */
+const AANTAL = 110, toeval = (i, k) => { const w = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return w - Math.floor(w); };
+function tekenStroom(nu, stip) {
+  if (nu.stroom <= 0 || nu.fase === 'stop') return;
+  const pad = D.water[st.liter + st.maat].c.pad, begin = D.fasen[0][1] + D.fasen[1][1] * 0.45;   // vanaf hier trekt de sifon
+  gl.uniform4f(U.kleur, 0.93, 0.98, 1, 0.95);
+  for (let i = 0; i < AANTAL; i++) {
+    const j = toeval(i, 1), a0 = D.sleuven[0] + (D.sleuven[1] - D.sleuven[0]) * toeval(i, 2), v = D.rond[i % 5 < 2 ? 0 : i % 5 < 4 ? 1 : 2], a1 = v[0] + (v[1] - v[0]) * toeval(i, 3);
+    const q = pad.map(([r, R, z, Z], k) => [r + (R - r) * j, k < 4 ? a0 : a1, z + (Z - z) * j]);
+    const T = [0]; for (let k = 1; k < q.length; k++) T.push(T[k - 1] + Math.hypot(q[k][0] - q[k - 1][0], q[k][2] - q[k - 1][2], k === 4 ? 6 : 0) / pad[k][4]);
+    const duur = T.at(-1), t = st.t - begin + (i * 0.618034 % 1) * duur; if (t < 0) continue;   // gulden snede: gelijkmatig verdeeld
+    const u = t % duur; let k = 1; while (k < T.length - 1 && T[k] < u) k++;
+    const f = (u - T[k - 1]) / (T[k] - T[k - 1]), [r, a, z] = q[k].map((w, n) => q[k - 1][n] + (w - q[k - 1][n]) * f);
+    if (z > nu.h && k < 3 || k > 10 && (nu.water.pijp && z < nu.water.pijp[0] || z < nu.b - 2)) continue;   // alleen waar al water staat
+    const h = a * Math.PI / 180; stip(D.sifon[0] + r * Math.cos(h), D.sifon[1] + r * Math.sin(h), z, 0.62, Math.abs(q[k][2] - q[k - 1][2]) > 5 ? 1.5 : 0.62);
+  }
+}
 /** Tekent al het water: per ruimte de zijkanten, de spiegel op het peil en het vlak van de doorsnede. */
 function tekenWater() {
   const W = D.water[st.liter + st.maat], nu = nuWater(), snede = snedeVlak();
@@ -299,7 +316,10 @@ function tekenWater() {
     let p = nu.water[r.naam]; const onder = r.p[2], boven = onder + mesh(r.g).l[2];
     if (!p || p[1] <= onder || p[0] >= boven) continue;
     p = [p[0], Math.min(p[1], boven - 0.05)];
-    const stroomt = (r.naam === 'pijp' || r.naam === 'straal') && nu.stroom > 0 ? [0.5, st.t * 14] : r.naam === 'stijg' && p[0] > -9e3 ? [0.5, -st.t * 22] : [0, 0];
+    // strepen: hoe sterk, en hoe snel ze zakken (+) of stijgen (-)
+    const sterk = Math.min(1, nu.stroom / D.water[st.liter + st.maat].c.sifon[1]), zuigt = nu.fase !== 'stop';
+    const stroomt = r.naam === 'pijp' || r.naam === 'straal' ? [0.5 * sterk, st.t * 36] : r.naam === 'klok' && zuigt ? [0.3 * sterk, -st.t * 13]
+      : r.naam === 'kap' && zuigt ? [0.45 * sterk, -st.t * 26] : r.naam === 'stijg' && p[0] > -9e3 ? [0.5, -st.t * 36] : [0, 0];
     gl.uniform4f(U.kleur, ...WATER, DEKKING[r.naam] ?? 0.62); gl.uniform2fv(U.stroom, stroomt);
     gl.uniform4fv(U.snede, snede); gl.uniform2fv(U.peil, p); voorkant(r);
     const dek = DEKKING[r.naam] ?? 0.62;
@@ -308,13 +328,14 @@ function tekenWater() {
   }
   // druppels uit de sproeikap en luchtbellen in de snorkel: alleen om de beweging te laten zien
   gl.uniform2f(U.peil, ...ALLES); gl.uniform4fv(U.snede, snede); gl.uniform2f(U.stroom, 0, 0); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.bindVertexArray(bol.vlak);
-  const stip = (x, y, z, r) => { gl.uniform3f(U.S, r, r, r); gl.uniform3f(U.T, x, y, z); gl.drawArrays(gl.TRIANGLES, 0, bol.aantal); };
+  const stip = (x, y, z, r, lang = r) => { gl.uniform3f(U.S, r, r, lang); gl.uniform3f(U.T, x, y, z); gl.drawArrays(gl.TRIANGLES, 0, bol.aantal); };
   gl.uniform4f(U.kleur, 0.55, 0.78, 0.9, 0.9);
   for (let i = 0; i < 48; i++) {
     const u = (nu.sproei * D.slag - 0.12 - 0.62 * ((i * 7) % 48) / 48) / 0.3; if (u < 0 || u > 1) continue;
     const h = (11.25 + 22.5 * i) * Math.PI / 180, z = D.huls + 1 - (D.huls + 1 - nu.h) * u * u;
     stip(D.geiser[0] + 14.8 * Math.cos(h), D.geiser[1] + 14.8 * Math.sin(h), z, 1.3);
   }
+  tekenStroom(nu, stip);
   if (nu.fase === 'stop' && nu.u > 0.12 && nu.u < 0.52) {
     gl.uniform4f(U.kleur, 0.9, 0.95, 1, 0.9); const c = D.water[st.liter + st.maat].c;
     for (let i = 0; i < 4; i++) stip(D.sifon[0] + 20, D.sifon[1], c.laag + 2 + (c.dak - c.laag - 4) * ((nu.u * 9 + i / 4) % 1), 1.2);
@@ -474,8 +495,8 @@ function snedeUI() {
 }
 const FASE = {
   vul: ['Vullen', () => 'De geiser pompt water in stoten omhoog. Het bed loopt langzaam vol.'],
-  start: ['Starten', () => 'Het water komt over de rand en sluit de standpijp af. De waterprop valt naar beneden en trekt de sifon op gang.'],
-  leeg: ['Leeglopen', () => 'De sifon voert veel meer water af dan de pomp aanvoert. Zuiging houdt het water in de klok intussen hoog.'],
+  start: ['Starten', () => 'Het water komt over de rand en sluit de standpijp af. De waterprop valt door de pijp en begint te zuigen.'],
+  leeg: ['Leeglopen', () => 'Het vallende water in de pijp zuigt nieuw water door de klok omhoog, onder het kapje door en over de rand.'],
   stop: ['Stoppen', () => 'De snorkel komt vrij en zuigt lucht aan. De klok loopt leeg, de sifon stopt en het vullen begint opnieuw.'],
 };
 const komma = (w, n = 1) => w.toFixed(n).replace('.', ',');

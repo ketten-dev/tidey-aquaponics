@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { samenstelling } from './samenstelling.js';
 import { glas } from './bed.js';
 import { meshOf } from './lib.js';
-import { alleRondes, toestand, FASEN, SLAG } from './water.js';
+import { alleRondes, toestand, FASEN, SLAG, SLEUVEN, ROND } from './water.js';
 import { unzip } from './orca.js';
 import { SIFON, GEISER, HULS, BEDPLAAT } from './params.js';
 
@@ -66,7 +66,7 @@ for (const [k, n] of Object.entries(PLATEN)) scenes[k] = lees3mf(path.join(ROOT,
 
 const slice = JSON.parse(fs.readFileSync(path.join(ROOT, '3mf', 'slice.json'), 'utf8'));
 const data = {
-  meshes: meshes.map(pak), scenes, plaat: BEDPLAAT, sifon: SIFON, geiser: GEISER, huls: HULS.z, water, fasen: FASEN, slag: SLAG,
+  meshes: meshes.map(pak), scenes, plaat: BEDPLAAT, sifon: SIFON, geiser: GEISER, huls: HULS.z, water, fasen: FASEN, slag: SLAG, sleuven: SLEUVEN, rond: ROND,
   info: Object.fromEntries(Object.entries(PLATEN).map(([k, n]) => [k, slice[n] ?? null])),
 };
 const uit = path.resolve(ROOT, process.argv[2] ?? 'Pico2_3D.html');
