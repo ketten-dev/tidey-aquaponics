@@ -7,16 +7,19 @@ import { G, BED, CREST, GEISER, GOOT, HULS, KAPJE, KLOK, KORF, KUBUS, PEIL_VOL, 
 
 // ---------------------------------------------------------------- aannames, allemaal bij 1 L/min lucht
 export const PORIE = 0.42;                                    // deel van de korrelruimte dat water is
-export const POMP = { 10: 0.12, 20: 0.17, 30: 0.22 };         // L/min, uit de berekening van de geiser (zie README)
-export const SLAG = 2.8;                                      // s per stoot van de geiser, idem
+export const POMP = { 10: 0.12, 20: 0.17, 30: 0.21 };         // L/min, gemiddeld over een ronde; twee losse berekeningen komen hierop uit (zie README)
+export const SLAG = 3.2;                                      // s per stoot van de geiser, idem
 /**
  * Momenten in een stoot, als deel van SLAG: lucht bereikt de bocht, prop is boven, prop is eruit, kamer staat weer tot de drempel,
- * stijgbuis is weer vol. Het laden (0 tot 0,55) volgt uit 1 L/min en het volume van de kamer; de rest is geschat.
+ * stijgbuis is weer vol. Het laden volgt uit 1 L/min en het volume van de kamer. De rest komt uit een tijdsafhankelijke 1D-berekening
+ * van kamer, been en stijgbuis; een losse som van alleen de prop geeft hetzelfde (0,9 s omhoog, 0,2-0,3 s uitstromen bij 10 L).
  */
-export const MOMENT = [0.55, 0.67, 0.77, 0.84, 0.97];
-const Q90 = 1.7;                                              // L/min door de standpijp bij 90 mm verval; loopt met de wortel van het verval
+export const MOMENT = [0.54, 0.80, 0.885, 0.905, 0.99];
+/** Uit dezelfde berekening: laagste kamerpeil (zt) als de prop boven komt, hoe ver kamer en stijgbuis bij het hervullen doorschieten (mm), en de prop die traag begint: plek ~ tijd^macht. */
+const STOOT = { dal: 11.5, piek: 3, zwiep: 30, macht: 2.6 };
+const Q90 = 1.55;                                             // L/min door de standpijp bij 90 mm verval (1,4 tot 1,7, naar gelang de ruwheid); loopt met de wortel van het verval
 export const sifonDebiet = (h) => Q90 * Math.sqrt((h - UITLOOP_Z) / 90);
-export const LAAG = SNORKEL.zPunt;                            // laagste bedpeil: daar komt de punt van de snorkel vrij
+export const LAAG = SNORKEL.zPunt - 2;                        // laagste bedpeil: de waterhuid houdt de punt van de snorkel nog even dicht (berekend 6 tot 10)
 export const BAK_VOL = PEIL_VOL - 6;                          // bakpeil met leeg bed: 50 mm onder de glasrand
 const bakZij = (liter) => KUBUS[liter] - 50 - 10.6;
 
@@ -94,7 +97,7 @@ export function cyclus(liter, maat, R = ruimtes(liter, maat)) {
   const leeg = tl.at(-1), opp = (bakZij(liter) + 0.2) ** 2 / 1000;              // ml per mm bakpeil
   const hv = stap.map((u) => lees(v, hs, klok + u * inhoud)), hz = stap.map((u) => lees(tl, hl, u * leeg));
   // geiser: lucht die per stoot in de kamer komt, en de lengte van de waterprop die boven aankomt
-  const kz = R.kamer.boundingBox().min[2] - G.rand, hoog = G.drempel + 6, laag = G.trip - 1, lucht = mlTussen(R.kamer, kz + laag, kz + hoog);
+  const kz = R.kamer.boundingBox().min[2] - G.rand, hoog = G.drempel + 8.5, laag = G.trip - 1, lucht = mlTussen(R.kamer, kz + laag, kz + hoog);
   const stootMl = qp * SLAG, prop = stootMl * 1000 / (Math.PI * STIJG.boring ** 2);
   const zak = (h) => rond(BAK_VOL - (lees(hs, v, h) - klok) / opp);
   return {
@@ -102,7 +105,7 @@ export function cyclus(liter, maat, R = ruimtes(liter, maat)) {
     pomp: POMP[liter], sifon: [C, LAAG].map((h) => rond(sifonDebiet(h))),
     hv: hv.map(rond), bv: hv.map(zak), hl: hz.map(rond), bl: hz.map((h) => rond(BAK_VOL - Math.max(0, lees(hs, v, h) - klok) / opp)),
     stoten: Math.round(vul / SLAG), stootMl: +stootMl.toFixed(1),
-    geiser: { lucht: rond(lucht), rest: rond(mlTussen(R.kamer, kz + hoog, kz + G.plafond)), mm: +(lucht / opp).toFixed(3), prop: rond(prop), bz: bodemZ(liter), hoog, laag, tijd: MOMENT, plafond: G.plafond, rand: G.rand, been: -(G.kern + G.tussen + G.been), zl: G.top - SLANG.r, drempel: G.drempel, K: G.K, kruin: G.kruin, top: STIJG.zTop },
+    geiser: { lucht: rond(lucht), rest: rond(mlTussen(R.kamer, kz + hoog, kz + G.plafond)), mm: +(lucht / opp).toFixed(3), prop: rond(prop), bz: bodemZ(liter), hoog, laag, ...STOOT, tijd: MOMENT, plafond: G.plafond, rand: G.rand, been: -(G.kern + G.tussen + G.been), zl: G.top - SLANG.r, drempel: G.drempel, K: G.K, kruin: G.kruin, top: STIJG.zTop },
   };
 }
 
@@ -120,8 +123,8 @@ export function alleRondes() {
 }
 
 // ---------------------------------------------------------------- toestand op een moment
-/** Fasen met hun duur in de animatie (s). Vullen is precies acht stoten van de geiser, de hele lus dertien: zo loopt hij naadloos rond. */
-export const FASEN = [['vul', 22.4], ['start', 3.4], ['leeg', 7.8], ['stop', 2.8]];
+/** Fasen met hun duur in de animatie (s). Vullen is precies zeven stoten van de geiser, de hele lus twaalf: zo loopt hij naadloos rond. */
+export const FASEN = [['vul', 22.4], ['start', 4], ['leeg', 8.8], ['stop', 3.2]];
 /**
  * Peilen op tijdstip t (s, animatietijd). Per ruimte [onderkant, bovenkant] van het water, of null als er geen water in staat.
  * Deze functie gaat letterlijk mee naar de kijker en mag dus niets van buiten gebruiken behalve de argumenten.
@@ -135,38 +138,42 @@ export function toestand(c, t, fasen, slag) {
   const vol = c.C + c.spleet, w = {}, tot = (h) => [NUL, h];
 
   // geiser, p = deel van de stoot. Laden: lucht duwt het water via de voet de kamer uit. Stoot: de lucht gaat via het been en de
-  // bocht de stijgbuis in. Vullen: eerst loopt de kamer via de voet vol tot de drempel, pas dan stroomt het been en de stijgbuis vol.
+  // bocht de stijgbuis in; de prop komt traag op gang, dus het kamerpeil zakt eerst nog door. Vullen: eerst loopt de kamer via de
+  // voet vol tot de drempel, pas dan stromen het been en de stijgbuis vol. Beide schieten even door.
   const q = c.geiser, k = Math.floor(tg / slag), p = tg / slag - k, [t0, t1, t2, t3, t4] = q.tijd, plas = q.bz + q.kruin - 5, na = van(p, t3, t4);
-  const zk = p < t0 ? mix(q.hoog, q.laag, p / t0) : p < t2 ? mix(q.laag, q.laag + 5, van(p, t0, t2)) : p < t3 ? mix(q.laag + 5, q.drempel, van(p, t2, t3)) : mix(q.drempel, q.hoog, na);
+  const zk = p < t0 ? mix(q.hoog, q.laag, p / t0) : p < t1 ? mix(q.dal, q.laag, (1 - van(p, t0, t1)) ** 2) : p < t2 ? mix(q.dal, q.dal + 4, van(p, t1, t2) ** 2)
+    : p < t3 ? mix(q.dal + 4, q.drempel, van(p, t2, t3)) : na < 0.3 ? mix(q.drempel, q.hoog + q.piek, na / 0.3) : mix(q.hoog + q.piek, q.hoog, van(na, 0.3, 1));
   const zb = zk > q.drempel ? zk : q.drempel - (q.drempel - zk) / q.K, vulling = (q.hoog - zk) / (q.hoog - q.laag);
   const op = q.mm * vulling;                                  // lucht in de kamer duwt water de bak in: het bakpeil stijgt mee
 
   let h, b, stroom = 0, echt;                                 // bedpeil, bakpeil, sifondebiet in L/min, tijd in s
+  const ts = fasen[1][1];
   if (fase === 'vul') {
-    const n = Math.round(fasen[0][1] / slag), r = van(p, 0.78, 0.96);   // het bed stijgt alleen als er een prop water valt
+    const n = Math.round(fasen[0][1] / slag), r = van(p, t1 + 0.02, 0.985);   // het bed stijgt alleen als er een prop water valt
     h = rij(c.hv, (k + r * r * (3 - 2 * r)) / n); b = rij(c.bv, (k + na) / n) + op; echt = u * c.vul;
     const g = van(h, c.goot, c.goot + 1);                     // het gootje loopt pas vol als het water over de rand komt
     w.goot = tot(mix(c.laag, h, g)); w.snorkel = g ? tot(mix(c.laag, Math.min(h, c.rok), g)) : null;
     w.klok = tot(Math.min(h, c.rok)); w.kap = h > c.rok ? tot(h) : null; w.pijp = null;
   } else if (fase === 'start') {
-    h = c.C; b = c.bv.at(-1) + op; echt = c.vul + 3 * u;
-    const voor = mix(c.C - 4 * van(u, 0, 0.2), b, van(u, 0.3, 0.85) ** 2);        // onderkant van de vallende waterprop
-    w.goot = tot(h); w.snorkel = w.klok = tot(c.rok); w.kap = tot(mix(c.C, vol, van(u, 0.15, 0.4)));
-    w.pijp = [voor, mix(c.C, vol, van(u, 0.15, 0.4))]; stroom = c.sifon[0] * van(u, 0.45, 0.9);
+    // eerst sijpelt het langs de wand; dan sluit een prop de keel (13 mm onder de rand) en die valt met de lucht de pijp uit
+    h = c.C; b = c.bv.at(-1) + op; echt = c.vul + ts * u;
+    const voor = mix(c.C - 13 * van(u, 0.35, 0.47), b, van(u, 0.47, 0.85) ** 2), top = mix(c.C, vol, van(u, 0.35, 0.55));
+    w.goot = tot(h); w.snorkel = w.klok = tot(c.rok); w.kap = tot(top);
+    w.pijp = u > 0.35 ? [voor, top] : null; stroom = c.sifon[0] * van(u, 0.55, 0.9);
   } else if (fase === 'leeg') {
-    h = rij(c.hl, u); b = rij(c.bl, u) + op; echt = c.vul + 3 + u * c.leeg; stroom = c.sifon[0] * Math.sqrt((h - c.uit) / (c.C - c.uit));
+    h = rij(c.hl, u); b = rij(c.bl, u) + op; echt = c.vul + ts + u * c.leeg; stroom = c.sifon[0] * Math.sqrt((h - c.uit) / (c.C - c.uit));
     w.goot = tot(h); w.snorkel = w.klok = tot(c.rok); w.kap = w.pijp = tot(vol);
   } else {
     // lucht via de snorkel: de zuiging valt meteen weg, de kolom valt in een keer uit de pijp en de klok zakt terug in het bed
-    const val = van(u, 0.1, 0.42), los = van(u, 0.06, 0.22); b = c.bl.at(-1) + op;
-    h = mix(c.laag, c.start, val); echt = c.vul + 3 + c.leeg + 3 * u; stroom = c.sifon[1] * (1 - los);
+    const val = van(u, 0.1, 0.42), los = van(u, 0.05, 0.19); b = c.bl.at(-1) + op;
+    h = mix(c.laag, c.start, val); echt = c.vul + ts + c.leeg + fasen[3][1] * u; stroom = c.sifon[1] * (1 - los);
     w.goot = tot(c.laag); w.snorkel = u < 0.06 ? tot(mix(c.rok, c.laag, van(u, 0, 0.06))) : null; w.klok = tot(mix(c.rok, h, val));
     w.kap = u < 0.16 ? tot(mix(vol, c.rok, van(u, 0.06, 0.16))) : null; w.pijp = los < 1 ? tot(mix(vol, b, los * los)) : null;
   }
   w.bak = tot(b); w.bed = tot(h); w.straal = w.pijp && w.pijp[0] < c.uit ? [Math.max(b, w.pijp[0]), Math.min(c.uit, w.pijp[1])] : null;
 
   // stijgbuis: de prop begint als de hele waterkolom en verliest onderweg water langs de wand; wat boven aankomt is het volume per stoot
-  const rust = b + zb - zk, s1 = van(p, t0, t1), vol0 = b + (q.drempel - q.laag) * (1 - 1 / q.K);
+  const rust = b + zb - zk + q.zwiep * Math.sin(Math.PI * van(p, 0, 0.2)), s1 = van(p, t0, t1) ** q.macht, vol0 = b + (q.drempel - q.laag) * (1 - 1 / q.K);
   const deel = p < t0 ? 'laden' : p < t2 ? 'stoot' : p < t3 ? 'kamer' : p < t4 ? 'vullen' : 'rust';
   // kop en staart: boven- en onderkant van de prop, ook als die al boven de rand zijn; bij het vullen is kop het stijgende water
   let kop = deel === 'laden' ? rust : mix(plas, b, na), staart = null;
@@ -221,7 +228,7 @@ export function geiserstippen(c, nu, t) {
   // wat de prop verliest: druppels die langs de wand terugvallen
   const [t0, t1, t2] = q.tijd, s1 = q.top - q.prop, slag = nu.slag;
   for (let i = 0; i < 24; i++) {
-    const z0 = Z(q.kruin) + 20 + (q.top - Z(q.kruin) - 24) * spreid(i), langs = z0 < s1 ? t0 + (t1 - t0) * (z0 - g.plas) / (s1 - g.plas) : t1 + (t2 - t1) * (z0 - s1) / q.prop;
+    const z0 = Z(q.kruin) + 20 + (q.top - Z(q.kruin) - 24) * spreid(i), langs = z0 < s1 ? t0 + (t1 - t0) * ((z0 - g.plas) / (s1 - g.plas)) ** (1 / q.macht) : t1 + (t2 - t1) * (z0 - s1) / q.prop;
     const z = z0 - 420 * (g.p - langs) * slag; if (g.p < langs || z < Math.max(g.plas + 6, g.staart === null ? g.kop : -1e4) || g.deel === 'rust') continue;
     uit.push([i % 2 ? 3.2 : -3.2, -0.9 - 0.6 * toeval(i, 8), z, 1.4, 'druppel']);
   }

@@ -4,11 +4,23 @@ Groeibed voor één plant op de hoek van een Dennerle Nano-Cube, met een zelfsta
 
 ![Pico 2 op een 10 L-kubus](renders/overzicht.png)
 
-**Status: proefmodel.** De passing is met de computer gecontroleerd en de platen slicen zonder fouten. Er is nog niets geprint of met water getest. Alle debieten hieronder zijn berekend (geiser ±40 %).
+**Status: proefmodel.** De passing is met de computer gecontroleerd en de platen slicen zonder fouten. Er is nog niets geprint of met water getest. Alle debieten hieronder zijn berekend (geiser ±40 %). Twee losse berekeningen komen bij 1 L/min lucht op dezelfde opbrengst uit, maar dat is geen meting.
+
+## Waarom een startsifon?
+
+Een hevel begint pas te zuigen als zijn pijp helemaal vol water staat. Het luchtpompje brengt maar 0,1 tot 0,2 liter water per minuut omhoog. In een gewone standpijp van 16 mm loopt zo'n straaltje langs de wand naar beneden: er blijft lucht in de pijp, de hevel start niet en het bed blijft vol. Daarvoor is ongeveer tien keer zoveel water nodig.
+
+Daarom zitten er drie dingen in Pico 2:
+
+- **De smalle keel** (5,2 mm) in de standpijp. Daarin vormt zelfs een straaltje een prop, en die neemt de lucht mee naar beneden. Dit is het belangrijkste deel.
+- **Het kapje** over de pijp houdt de ruimte erboven klein. Er hoeft nog maar 0,1 ml lucht weg in plaats van 2,5 tot 3 ml.
+- **De klok met snorkel** laat het bed tot onderin leeglopen en stopt de hevel daarna. Met alleen het kapje zou het water maar 1 cm zakken.
+
+De grens ligt volgens de berekening rond 0,1 L/min (tussen 0,05 en 0,20). Een bak van 10 L krijgt 0,12 L/min, dus daar is bijna geen marge. Of de keel in het echt op tijd dichtslaat, weet je pas na stap 1.
 
 ## In 3D bekijken
 
-Kijk op [ketten.nl/pico-2](https://ketten.nl/pico-2), of download [Pico2_3D.html](Pico2_3D.html) en dubbelklik erop. Je ziet het geheel in de bak en de drie printplaten, met doorsnede en uit elkaar. Met **Afspelen** zie je een hele ronde: vullen, starten, leeglopen en stoppen. **Sifon dichtbij** en **Geiser dichtbij** laten zien welke weg het water en de lucht nemen; de geiser speelt dan vier keer vertraagd. Dat waterverloop is berekend (`src/water.js`), niet gemeten. Het gedownloade bestand werkt zonder internet.
+Kijk op [ketten.nl/pico-2](https://ketten.nl/pico-2), of download [Pico2_3D.html](Pico2_3D.html) en dubbelklik erop. Je ziet het geheel in de bak en de drie printplaten, met doorsnede en uit elkaar. Met **Afspelen** zie je een hele ronde: vullen, starten, leeglopen en stoppen. **Sifon dichtbij** en **Geiser dichtbij** laten zien welke weg het water en de lucht nemen; de geiser speelt dan vertraagd. Een hele ronde duurt in het echt twee tot vijf minuten. In beeld gaat het vullen vier tot twaalf keer zo snel, tenzij je op **Ware snelheid** klikt. Dat waterverloop is berekend (`src/water.js`), niet gemeten. Het gedownloade bestand werkt zonder internet.
 
 ## Printen
 
@@ -32,14 +44,17 @@ Print in deze volgorde. Plaat A laat zien of de sifon werkt voordat je bijna zev
 1. Smeer de conus van standpijp L (cijfer 6) dun in met vaseline en druk hem met een draai in de pot.
 2. Klik het kapje op de pijp. Zet de klok erop met de snorkel iets linksom van het gootje en draai hem rechtsom vast (pijl DICHT).
 3. Zet de pot op een glas of maatbeker. De pijp steekt 30 mm uit.
-4. Laat ongeveer 100 ml water per minuut inlopen, en daarna 300 ml per minuut.
+4. Laat gelijkmatig 200 ml water per minuut inlopen, bijvoorbeeld uit een fles met een klein gaatje. Meet het met een maatbeker en een stopwatch.
+5. Werkt dat, ga dan naar 120, 90 en 60 ml per minuut. Doe bij elke stand vijf rondes.
+6. Doe het nog eens zonder kapje. Start hij dan net zo goed, dan kan het kapje weg.
 
-Goed is: hij start kort nadat het water de rand van de pijp bereikt, loopt in één keer leeg tot ongeveer 1 cm en slaat dan met een slurp af.
+Goed is: hij start nadat het water de rand van de pijp bereikt, loopt in één keer leeg tot ongeveer 1 cm en slaat dan met een slurp af. Voordat hij start, kan het een tijdje langs de wand sijpelen. Voor een bak van 10 L moet hij bij 90 ml per minuut vijf van de vijf keer starten, voor 20 en 30 L bij 120 ml.
 
 | Wat je ziet | Wat je doet |
 |---|---|
 | Water druppelt over de rand, geen start | Kijk of het kapje recht zit en of de keel (5,2 mm) schoon is. Probeer meer water per minuut. |
-| Peil blijft onder de rand hangen | De conus lekt: siliconen in plaats van vaseline. |
+| Peil blijft onder de rand hangen, water langs de conus | De conus lekt: siliconen in plaats van vaseline. |
+| Peil blijft ongeveer 1 cm onder de rand hangen, water uit de pijp | Alleen de keel zuigt en de pijp eronder blijft leeg. Houd de uitloop even dicht of in water. |
 | Hij blijft slurpen en slaat niet af | Maak de snorkel vrij van draadjes en kijk of het gootje leegloopt. |
 | De pijp zakt tot de kraag of klemt te hoog | Pas `CONUS_SPEL` aan in `src/params.js`, vóór je het bed print. 0,1 mm scheelt ruim 3 mm hoogte. |
 
@@ -50,17 +65,17 @@ Goed is: hij start kort nadat het water de rand van de pijp bereikt, loopt in é
 1. Druk de voet onder de kamer en de luchtslang op de tuit.
 2. Steek de verlengstukken in de kamer: **10 L één, 20 L twee, 30 L drie**. Ligt er een dikke bodemlaag in de bak, laat er dan één weg. Een dun laagje siliconen maakt de naden dicht.
 3. Steek de stijgbuis in het bovenste verlengstuk, met de spitse kant onder.
-4. Schuif de buis van onderaf door de huls van het bed en druk de sproeikap erop. Klik de klem direct onder het bed om de buis en leg de luchtslang in het oog.
+4. Schuif de buis van onderaf door de huls van het bed en maak de spleet tussen buis en huls bovenaan dicht met een ring siliconen. Anders loopt een deel van het opgepompte water daar terug de bak in. Druk de sproeikap erop, klik de klem direct onder het bed om de buis en leg de luchtslang in het oog.
 
-Stel de lucht in op 0,5 tot 1 L/min. Meten gaat met een omgekeerde fles van 0,5 L onder water: die moet in 30 tot 60 seconden vol zijn. Een grotere pomp heeft een T-stuk met kraantje nodig om lucht af te blazen.
+Stel de lucht in op ongeveer 1 L/min. Meten gaat met een omgekeerde fles van 0,5 L onder water: die moet in 30 seconden vol zijn. Bij een bak van 10 L is 0,5 L/min lucht te weinig om de sifon te starten. Een grotere pomp heeft een T-stuk met kraantje nodig om lucht af te blazen.
 
 | Berekende opbrengst | 0,5 L/min lucht | 1 L/min | 1,5 L/min |
 |---|---|---|---|
-| 10 L | 0,09 L/min | 0,12 | 0,36 |
-| 20 L | 0,13 | 0,17 | 0,51 |
-| 30 L | 0,17 | 0,22 | 0,62 |
+| 10 L | 0,07-0,09 L/min | 0,12-0,13 | 0,18-0,36 |
+| 20 L | 0,09-0,13 | 0,17 | 0,51-0,55 |
+| 30 L | 0,11-0,17 | 0,21-0,22 | 0,62-0,84 |
 
-Tot ongeveer 1 L/min spuit hij in stoten. Daarboven wordt het een doorlopende stroom, met meer water. Start de sifon niet betrouwbaar, zet de lucht dan hoger.
+De twee getallen komen uit twee losse berekeningen. Tot 1 à 1,5 L/min spuit hij in stoten, ongeveer elke drie seconden. Daarboven wordt het een doorlopende stroom, met drie tot vier keer zoveel water. Start de sifon niet betrouwbaar, zet de lucht dan hoger. Wordt de geiser na een tijd zwakker, maak dan de sleuven in de voet schoon.
 
 ## Stap 3: plaatsen
 

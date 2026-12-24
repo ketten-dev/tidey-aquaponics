@@ -52,7 +52,7 @@ for (const [naam, { ruimtes, cyclus: c }] of Object.entries(alle)) {
   for (const l of Object.keys(KUBUS)) {
     const c = alle[l + 'L'].cyclus, g = c.geiser, laag = c.bv[0];
     // het bed staat stil zolang er niets valt, en krijgt per stoot evenveel water; de prop is het volume dat boven aankomt
-    const stil = Array.from({ length: n }, (_, k) => Math.abs(T(c, (k + MOMENT[2]) * SLAG).h - T(c, k * SLAG + 1e-6).h) < 1e-6 && T(c, (k + 1) * SLAG - 1e-6).h - T(c, k * SLAG + 1e-6).h > 1).every(Boolean);
+    const stil = Array.from({ length: n }, (_, k) => Math.abs(T(c, (k + MOMENT[1]) * SLAG).h - T(c, k * SLAG + 1e-6).h) < 1e-6 && T(c, (k + 1) * SLAG - 1e-6).h - T(c, k * SLAG + 1e-6).h > 1).every(Boolean);
     const propMl = g.prop * Math.PI * STIJG.boring ** 2 / 1000, aan = T(c, MOMENT[1] * SLAG).water.stijg;
     // de kamer duwt net zoveel water weg als er lucht in gaat
     const op = T(c, MOMENT[0] * SLAG).b - laag, net = Math.abs(op * g.lucht / g.mm - g.lucht) < 0.1;
