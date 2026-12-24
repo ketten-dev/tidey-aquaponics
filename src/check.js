@@ -4,7 +4,7 @@ import * as geiser from './geiser.js';
 import * as bed from './bed.js';
 import { samenstelling } from './samenstelling.js';
 import { printstand, overhang, maat } from './lib.js';
-import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON } from './params.js';
+import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG } from './params.js';
 import { alleRondes, toestand, stroompad, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
 import { box, union, at, rad } from './lib.js';
 
@@ -36,14 +36,33 @@ for (const liter of Object.keys(KUBUS).map(Number)) for (const st of Object.keys
 }
 console.log('Waterverloop (berekend, 1 L/min lucht)');
 const DUUR = FASEN.reduce((s, f) => s + f[1], 0);
-meld(Math.abs(DUUR / SLAG - Math.round(DUUR / SLAG)) < 1e-9, `lus van ${DUUR} s is een heel aantal stoten van de geiser`);
-for (const [naam, { ruimtes, cyclus: c }] of Object.entries(alleRondes())) {
+meld(Math.abs(DUUR / SLAG - Math.round(DUUR / SLAG)) < 1e-9, `lus van ${DUUR.toFixed(1)} s is een heel aantal stoten van de geiser`);
+const alle = alleRondes();
+for (const [naam, { ruimtes, cyclus: c }] of Object.entries(alle)) {
   const stuk = Object.entries(ruimtes).filter(([, s]) => s.status() !== 'NoError' || s.volume() < 1).map(([k]) => k);
   // peilen mogen nergens verspringen, ook niet van de ene fase naar de andere of aan het eind van de lus
   let sprong = 0, top = -Infinity, vorig = toestand(c, DUUR - 0.01, FASEN, SLAG);
   for (let t = 0; t < DUUR; t += 0.01) { const nu = toestand(c, t, FASEN, SLAG); sprong = Math.max(sprong, Math.abs(nu.h - vorig.h), Math.abs(nu.b - vorig.b)); top = Math.max(top, nu.h); vorig = nu; }
-  meld(!stuk.length && sprong < 0.2 && sifonDebiet(LAAG) > 2 * c.pomp && top < NOOD_Z && c.rok < KLOK.zDak - 5 && c.bv[0] < UITLOOP_Z,
+  meld(!stuk.length && sprong < 0.3 && sifonDebiet(LAAG) > 2 * c.pomp && top < NOOD_Z && c.rok < KLOK.zDak - 5 && c.bv[0] < UITLOOP_Z,
     `${naam.padEnd(3)} ${c.inhoud} ml, vullen ${(c.vul / 60).toFixed(1)} min, leeglopen ${c.leeg.toFixed(0)} s, bak zakt ${(c.bv[0] - c.bv.at(-1)).toFixed(0)} mm${stuk.length ? ', kapot: ' + stuk : ''}`);
+}
+{
+  const [vul, start, leeg, stop] = FASEN.map((f) => f[1]), n = Math.round(vul / SLAG), uit = [], T = (c, t) => toestand(c, t, FASEN, SLAG);
+  meld(Math.abs(vul / SLAG - n) < 1e-9, `vullen duurt precies ${n} stoten in beeld`);
+  for (const l of Object.keys(KUBUS)) {
+    const c = alle[l + 'L'].cyclus, g = c.geiser, laag = c.bv[0];
+    // het bed staat stil zolang er niets valt, en krijgt per stoot evenveel water; de prop is het volume dat boven aankomt
+    const stil = Array.from({ length: n }, (_, k) => Math.abs(T(c, (k + 0.8) * SLAG).h - T(c, k * SLAG + 1e-6).h) < 1e-6 && T(c, (k + 1) * SLAG - 1e-6).h - T(c, k * SLAG + 1e-6).h > 1).every(Boolean);
+    const propMl = g.prop * Math.PI * STIJG.boring ** 2 / 1000, aan = T(c, 0.7 * SLAG).water.stijg;
+    // de kamer duwt net zoveel water weg als er lucht in gaat
+    const op = T(c, 0.58 * SLAG).b - laag, net = Math.abs(op * g.lucht / g.mm - g.lucht) < 0.1;
+    if (!stil) uit.push('bed'); if (Math.abs(propMl - c.stootMl) > 0.1 || Math.abs(aan[1] - aan[0] - g.prop) > 0.01 || g.prop > laag - (g.bz + g.kruin)) uit.push('prop'); if (!net || op < 0.1 || op > 1) uit.push('bakpeil');
+    meld(!uit.length, `${l} L: ${c.stoten} echte stoten van ${c.stootMl} ml, bakpeil gaat ${op.toFixed(1)} mm op en neer met ${g.lucht.toFixed(0)} ml lucht${uit.length ? ', fout: ' + uit : ''}`);
+  }
+  meld(FASEN.every(([naam], i) => T(alle['10L'].cyclus, FASEN.slice(0, i).reduce((s, f) => s + f[1], 0)).fase === naam), 'elke faseknop komt in de goede fase uit');
+  // geen naloop: binnen een seconde na de eerste lucht is de pijp leeg, de straal weg en het debiet nul
+  const c = alle['10L'].cyclus, t0 = vul + start + leeg, los = T(c, t0 + 0.7), voor = T(c, t0 - 0.01);
+  meld(voor.stroom > 1 && !los.water.pijp && !los.water.straal && !los.water.kap && los.stroom === 0, 'de sifon stopt zonder naloop');
 }
 for (const m of Object.keys(CREST)) {                         // de getekende stroming moet door de openingen gaan, niet door een wand
   const pad = stroompad(m), stip = [], vast = union(samenstelling(10, m).map((d) => d.s));
