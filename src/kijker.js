@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { samenstelling } from './samenstelling.js';
 import { glas } from './bed.js';
 import { meshOf } from './lib.js';
-import { alleRondes, toestand, FASEN, SLAG, SLEUVEN, ROND } from './water.js';
+import { alleRondes, toestand, geiserstippen, FASEN, SLAG, SLEUVEN, ROND } from './water.js';
 import { unzip } from './orca.js';
 import { SIFON, GEISER, HULS, BEDPLAAT } from './params.js';
 
@@ -71,7 +71,7 @@ const data = {
 };
 const uit = path.resolve(ROOT, process.argv[2] ?? 'Pico2_3D.html');
 fs.mkdirSync(path.dirname(uit), { recursive: true });
-const html = fs.readFileSync(path.join(HIER, 'kijker.html'), 'utf8').replace('/*DATA*/null', () => JSON.stringify(data)).replace('/*TOESTAND*/null', () => toestand.toString());
+const html = fs.readFileSync(path.join(HIER, 'kijker.html'), 'utf8').replace('/*DATA*/null', () => JSON.stringify(data)).replace('/*TOESTAND*/null', () => toestand.toString()).replace('/*GEISERSTIPPEN*/null', () => geiserstippen.toString());
 fs.writeFileSync(uit, html);
 console.log(`geschreven ${path.basename(uit)}: ${(html.length / 1e6).toFixed(1)} MB, ${meshes.length} meshes, ${meshes.reduce((s, m) => s + m.t.length / 3, 0)} driehoeken`);
 for (const k of ['10L', 'A', 'B', 'C']) console.log(k, scenes[k].map((d) => `${d.naam}:${d.g}/${d.d}`).join(' '));

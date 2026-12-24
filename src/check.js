@@ -4,8 +4,8 @@ import * as geiser from './geiser.js';
 import * as bed from './bed.js';
 import { samenstelling } from './samenstelling.js';
 import { printstand, overhang, maat } from './lib.js';
-import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG } from './params.js';
-import { alleRondes, toestand, stroompad, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
+import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER } from './params.js';
+import { alleRondes, toestand, geiserstippen, stroompad, MOMENT, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
 import { box, union, at, rad } from './lib.js';
 
 // paren die elkaar licht mogen raken (klempassing), met het maximale overlapvolume in mm3
@@ -52,12 +52,27 @@ for (const [naam, { ruimtes, cyclus: c }] of Object.entries(alle)) {
   for (const l of Object.keys(KUBUS)) {
     const c = alle[l + 'L'].cyclus, g = c.geiser, laag = c.bv[0];
     // het bed staat stil zolang er niets valt, en krijgt per stoot evenveel water; de prop is het volume dat boven aankomt
-    const stil = Array.from({ length: n }, (_, k) => Math.abs(T(c, (k + 0.8) * SLAG).h - T(c, k * SLAG + 1e-6).h) < 1e-6 && T(c, (k + 1) * SLAG - 1e-6).h - T(c, k * SLAG + 1e-6).h > 1).every(Boolean);
-    const propMl = g.prop * Math.PI * STIJG.boring ** 2 / 1000, aan = T(c, 0.7 * SLAG).water.stijg;
+    const stil = Array.from({ length: n }, (_, k) => Math.abs(T(c, (k + MOMENT[2]) * SLAG).h - T(c, k * SLAG + 1e-6).h) < 1e-6 && T(c, (k + 1) * SLAG - 1e-6).h - T(c, k * SLAG + 1e-6).h > 1).every(Boolean);
+    const propMl = g.prop * Math.PI * STIJG.boring ** 2 / 1000, aan = T(c, MOMENT[1] * SLAG).water.stijg;
     // de kamer duwt net zoveel water weg als er lucht in gaat
-    const op = T(c, 0.58 * SLAG).b - laag, net = Math.abs(op * g.lucht / g.mm - g.lucht) < 0.1;
+    const op = T(c, MOMENT[0] * SLAG).b - laag, net = Math.abs(op * g.lucht / g.mm - g.lucht) < 0.1;
     if (!stil) uit.push('bed'); if (Math.abs(propMl - c.stootMl) > 0.1 || Math.abs(aan[1] - aan[0] - g.prop) > 0.01 || g.prop > laag - (g.bz + g.kruin)) uit.push('prop'); if (!net || op < 0.1 || op > 1) uit.push('bakpeil');
     meld(!uit.length, `${l} L: ${c.stoten} echte stoten van ${c.stootMl} ml, bakpeil gaat ${op.toFixed(1)} mm op en neer met ${g.lucht.toFixed(0)} ml lucht${uit.length ? ', fout: ' + uit : ''}`);
+  }
+  // het laden moet passen bij de luchtpomp, en de stijgbuis mag pas water krijgen als de kamer tot de drempel staat
+  const g = alle['10L'].cyclus.geiser, pompMl = 1000 / 60 * MOMENT[0] * SLAG;
+  meld(Math.abs(g.lucht / pompMl - 1) < 0.1, `laden: ${g.lucht.toFixed(1)} ml in de kamer, de pomp geeft in die tijd ${pompMl.toFixed(1)} ml`);
+  const P = Array.from({ length: 280 }, (_, i) => T(alle['10L'].cyclus, (3 + i / 280) * SLAG));
+  meld(P.every((nu) => nu.geiser.p < MOMENT[2] || nu.water.stijg2 || nu.geiser.zk >= g.drempel - 1e-6 && nu.water.been[1] >= nu.geiser.plas), 'stijgbuis loopt pas vol als het water in de kamer over de drempel staat');
+  meld(P.every((nu) => !['vullen', 'rust'].includes(nu.geiser.deel) || nu.water.been[1] <= nu.water.kamer[1] + 1e-6), 'water in het been komt bij het vullen nooit hoger dan in de kamer');
+  for (const l of [10, 30]) {                               // alle stippen moeten door de openingen gaan; die van het water ook echt in het water
+    const { cyclus: c, ruimtes: R } = alle[l + 'L'], stip = { water: [], lucht: [], druppel: [] };
+    for (let i = 0; i < 30; i++) {
+      const t = (3 + (i + 0.5) / 30) * SLAG; for (const [x, y, z, , soort] of geiserstippen(c, T(c, t), t)) stip[soort].push(box(x - 0.25, y - 0.25, z - 0.25, x + 0.25, y + 0.25, z + 0.25));
+    }
+    const vast = union(samenstelling(l, 'L').map((d) => d.s)), al = Object.fromEntries(Object.entries(stip).map(([k, b]) => [k, at(union(b), GEISER)]));
+    const raak = Object.entries(al).map(([k, s]) => [k, s.intersect(vast)]).filter(([, s]) => s.volume() > 1e-3), los = al.water.subtract(union([R.bak, R.kamer, R.been, R.stijg])).volume();
+    meld(!raak.length && los < 1, `${l} L: ${Object.values(stip).flat().length} stippen gaan vrij door de geiser${raak.map(([k, s]) => `, ${k} raakt bij ` + s.decompose().slice(0, 5).map((d) => { const b = d.boundingBox(); return [b.min[0] - GEISER[0], b.min[1] - GEISER[1], b.min[2] - c.geiser.bz].map((w) => w.toFixed(1)).join('/'); }).join(' ')).join('')}${los < 1 ? '' : `, ${los.toFixed(1)} mm3 buiten het water`}`);
   }
   meld(FASEN.every(([naam], i) => T(alle['10L'].cyclus, FASEN.slice(0, i).reduce((s, f) => s + f[1], 0)).fase === naam), 'elke faseknop komt in de goede fase uit');
   // geen naloop: binnen een seconde na de eerste lucht is de pijp leeg, de straal weg en het debiet nul

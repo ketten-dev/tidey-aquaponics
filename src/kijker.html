@@ -49,7 +49,7 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; backg
 .speler button { font: inherit; color: var(--tekst); background: var(--knop); border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
 .speler button[aria-pressed=true] { background: var(--aan); color: var(--aan-tekst); }
 #speel { min-width: 92px; background: var(--aan); color: var(--aan-tekst); font-weight: 600; }
-.fasen { display: flex; gap: 6px; }
+.fasen, .dicht { display: flex; gap: 6px; }
 .fasen button { flex: 1 1 auto; background: none; color: var(--zacht); padding: 4px 6px; border-radius: 4px; }
 .fasen button[aria-current] { color: var(--aan); background: var(--knop); }
 #tijd { grid-column: 1 / -1; margin: 4px 0 0; }
@@ -70,7 +70,8 @@ canvas.bezig { cursor: grabbing; }
   .speler { padding: 10px 16px 12px; gap: 6px 8px; }
   .fasen { grid-column: 1 / -1; grid-row: 2; gap: 2px; }
   .fasen button { font-size: 14px; }
-  #dicht { justify-self: end; grid-column: 3; }
+  .dicht { justify-self: end; grid-column: 3; }
+  .dicht span { display: none; }
   #uitleg { min-height: 4.35em; }
   main { grid-row: 1; }
   aside { border-right: 0; border-top: 1px solid var(--lijn); padding: 16px; }
@@ -96,7 +97,7 @@ canvas.bezig { cursor: grabbing; }
   <fieldset><legend>Doorsnede</legend><div class="keuze" id="snede"></div><input type="range" id="snedeplek" min="0" max="1000" aria-label="Plek van de doorsnede" hidden></fieldset>
   <section><h2>Onderdelen</h2><ul id="delen"></ul></section>
   <p class="hulp">Slepen draait, scrollen zoomt, slepen met de rechtermuisknop verschuift. Klik op een onderdeel voor uitleg.</p>
-  <p class="hulp" style="margin-top:12px" id="waterhulp">Het waterverloop is berekend voor 1 L/min lucht en nog niet nagemeten. De geiser stoot op ware snelheid, maar het bed krijgt per stoot het water van meerdere stoten. Leeglopen gaat versneld. De witte stipjes laten zien welke weg het water door de sifon aflegt; hun snelheid is niet op schaal. De hydrokorrels zijn weggelaten.</p>
+  <p class="hulp" style="margin-top:12px" id="waterhulp">Het waterverloop is berekend voor 1 L/min lucht en nog niet nagemeten. De geiser stoot op ware snelheid, maar het bed krijgt per stoot het water van meerdere stoten. Leeglopen gaat versneld. Witte stipjes laten zien hoe het water gaat, gele hoe de lucht gaat; in de sifon is hun snelheid niet op schaal. De geiser van dichtbij speelt vier keer vertraagd. De hydrokorrels zijn weggelaten.</p>
   <p class="hulp" style="margin-top:12px">Proefmodel: nog niet geprint of met water getest. Een ontwerp van <a href="https://ketten.nl">Ketten</a>. De handleiding en printbestanden staan op <a href="https://github.com/ketten-dev/pico-2-aquaponics">GitHub</a>.</p>
 </aside>
 <main>
@@ -109,7 +110,7 @@ canvas.bezig { cursor: grabbing; }
   <div class="speler" id="speler" role="group" aria-label="Waterverloop">
     <button id="speel">Afspelen</button>
     <div class="fasen" id="fasen"></div>
-    <button id="dicht" aria-pressed="false">Sifon dichtbij</button>
+    <div class="dicht"><button id="dicht" aria-pressed="false" aria-label="Sifon dichtbij">Sifon<span> dichtbij</span></button><button id="dichtg" aria-pressed="false" aria-label="Geiser dichtbij">Geiser<span> dichtbij</span></button></div>
     <input type="range" id="tijd" min="0" max="1000" value="0" aria-label="Moment in de ronde">
     <p id="uitleg"></p>
     <p id="cijfers"></p>
@@ -243,7 +244,7 @@ const raster = (() => {
 })();
 
 // ---------------------------------------------------------------- toestand
-const st = { beeld: 'bak', liter: '10', maat: 'L', uiteen: 0, snede: 'geen', plek: 0, uit: new Set(), gekozen: null, t: 0, speelt: false, dicht: false };
+const st = { beeld: 'bak', liter: '10', maat: 'L', uiteen: 0, snede: 'geen', plek: 0, uit: new Set(), gekozen: null, t: 0, speelt: false, dicht: '' };
 const cam = { yaw: 0, pitch: 0, r: 1, doel: [0, 0, 0] };
 const inBak = () => st.beeld === 'bak';
 const scene = () => D.scenes[inBak() ? st.liter + st.maat : st.beeld];
@@ -265,6 +266,7 @@ function kader(lijst = delen.filter(zicht)) {
 
 // ---------------------------------------------------------------- water
 const toestand = /*TOESTAND*/null;
+const geiserstippen = /*GEISERSTIPPEN*/null;
 const DUUR = D.fasen.reduce((s, f) => s + f[1], 0), WATER = [0.29, 0.61, 0.75], ALLES = [-1e4, 1e4];
 const DEKKING = { bak: 0.32, bed: 0.42, straal: 0.75 };      // de rest is smal en krijgt 0,62
 const nuWater = () => toestand(D.water[st.liter + st.maat].c, st.t, D.fasen, D.slag);
@@ -286,6 +288,7 @@ function deksel(r, k, plek, [telSnede, telPeil], [vulSnede, vulPeil]) {
   const S = l.map((w) => w + 2), T = r.p.map((w) => w - 1); S[k] = 0; T[k] = plek; gl.uniform3fv(U.S, S); gl.uniform3fv(U.T, T);
   gl.bindVertexArray(vlakken[k]); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.STENCIL_TEST);
 }
+const STIP = { water: [0.93, 0.98, 1, 0.95], lucht: [1, 0.8, 0.3, 0.95], druppel: [0.55, 0.78, 0.9, 0.9] };
 const HEEL = [0, 0, 0, 1];                                   // geen doorsnede
 /** Snijdt het vlak van de doorsnede door deze mesh? */
 const geraakt = (r) => { const k = snedeAs(); return k !== undefined && st.plek > r.p[k] && st.plek < r.p[k] + mesh(r.g).l[k]; };
@@ -305,7 +308,7 @@ function tekenStroom(nu, stip) {
     const u = t % duur; let k = 1; while (k < T.length - 1 && T[k] < u) k++;
     const f = (u - T[k - 1]) / (T[k] - T[k - 1]), [r, a, z] = q[k].map((w, n) => q[k - 1][n] + (w - q[k - 1][n]) * f);
     if (z > nu.h && k < 3 || k <= 10 && !zuigt || k > 10 && (!nu.water.pijp || z < nu.water.pijp[0] || z > nu.water.pijp[1] || z < nu.b - 2)) continue;   // alleen waar water staat
-    gl.uniform4f(U.kleur, 0.93, 0.98, 1, 0.95 * (k > 10 ? 1 : zuigt));
+    gl.uniform4f(U.kleur, ...STIP.water.slice(0, 3), 0.95 * (k > 10 ? 1 : zuigt));
     const h = a * Math.PI / 180; stip(D.sifon[0] + r * Math.cos(h), D.sifon[1] + r * Math.sin(h), z, 0.62, Math.abs(q[k][2] - q[k - 1][2]) > 5 ? 1.5 : 0.62);
   }
 }
@@ -313,14 +316,14 @@ function tekenStroom(nu, stip) {
 function tekenWater() {
   const W = D.water[st.liter + st.maat], nu = nuWater(), snede = snedeVlak();
   gl.uniform1i(U.soort, 3);
-  for (const r of W.r) {
-    let p = nu.water[r.naam]; const onder = r.p[2], boven = onder + mesh(r.g).l[2];
+  for (const [r, p0] of W.r.flatMap((r) => [[r, nu.water[r.naam]], [r, nu.water[r.naam + '2']]])) {   // 2: een tweede laag water in dezelfde ruimte
+    let p = p0; const onder = r.p[2], boven = onder + mesh(r.g).l[2];
     if (!p || p[1] <= onder || p[0] >= boven) continue;
     p = [p[0], Math.min(p[1], boven - 0.05)];
     // strepen: hoe sterk, en hoe snel ze zakken (+) of stijgen (-)
     const sterk = Math.min(1, nu.stroom / D.water[st.liter + st.maat].c.sifon[1]), zuigt = nu.fase !== 'stop';
     const stroomt = r.naam === 'pijp' || r.naam === 'straal' ? [0.5 * sterk, st.t * 36] : r.naam === 'klok' && zuigt ? [0.3 * sterk, -st.t * 13]
-      : r.naam === 'kap' && zuigt ? [0.45 * sterk, -st.t * 26] : r.naam === 'stijg' && p[0] > -9e3 ? [0.5, -st.t * 36] : [0, 0];
+      : r.naam === 'kap' && zuigt ? [0.45 * sterk, -st.t * 26] : r.naam === 'stijg' && (p[0] > -9e3 || nu.geiser.deel === 'vullen') ? [0.5, -st.t * 36] : r.naam === 'been' && nu.geiser.deel === 'vullen' ? [0.5, st.t * 36] : [0, 0];
     gl.uniform4f(U.kleur, ...WATER, DEKKING[r.naam] ?? 0.62); gl.uniform2fv(U.stroom, stroomt);
     gl.uniform4fv(U.snede, snede); gl.uniform2fv(U.peil, p); voorkant(r);
     const dek = DEKKING[r.naam] ?? 0.62;
@@ -336,9 +339,12 @@ function tekenWater() {
     const h = (11.25 + 22.5 * i) * Math.PI / 180, z = D.huls + 1 - (D.huls + 1 - nu.h) * u * u;
     stip(D.geiser[0] + 14.8 * Math.cos(h), D.geiser[1] + 14.8 * Math.sin(h), z, 1.3);
   }
+  for (const [x, y, z, rek, soort, r = 1] of geiserstippen(W.c, nu, st.t)) {
+    gl.uniform4f(U.kleur, ...STIP[soort]); stip(D.geiser[0] + x, D.geiser[1] + y, z, 0.62 * r, 0.62 * r * rek);
+  }
   tekenStroom(nu, stip);
   if (nu.fase === 'stop' && nu.u > 0.03 && nu.u < 0.32) {
-    gl.uniform4f(U.kleur, 0.9, 0.95, 1, 0.9); const c = D.water[st.liter + st.maat].c;
+    gl.uniform4f(U.kleur, ...STIP.lucht); const c = D.water[st.liter + st.maat].c;
     for (let i = 0; i < 4; i++) stip(D.sifon[0] + 20, D.sifon[1], c.laag + 2 + (c.dak - c.laag - 4) * ((nu.u * 9 + i / 4) % 1), 1.2);
   }
   gl.uniform1i(U.soort, 0);
@@ -361,13 +367,14 @@ function pas() {                                             // alles in beeld, 
   }
   cam.r = r * 1.08;
 }
-/** Van voren op de klok, zo dat klok, standpijp en uitloop het beeld vullen. */
+/** Van voren op de klok (klok, standpijp en uitloop vullen het beeld) of op de geiser (kamer en onderkant van de stijgbuis). */
 function dichtbij() {
-  const th = Math.tan(FOV / 2), as = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-  cam.yaw = Math.PI / 2; cam.pitch = 0.05; cam.doel = [D.sifon[0], D.sifon[1], 18]; cam.r = Math.max(62 / th, 34 / (th * as));
+  const g = st.dicht === 'geiser', [hoog, breed] = g ? [44, 37] : [62, 34], th = Math.tan(FOV / 2), as = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  cam.yaw = Math.PI / 2; cam.pitch = 0.05; cam.doel = g ? [D.geiser[0], D.geiser[1], D.water[st.liter + st.maat].c.geiser.bz + 41] : [D.sifon[0], D.sifon[1], 18]; cam.r = Math.max(hoog / th, breed / (th * as));
 }
 function stand(naam) {
-  st.dicht = false; dichtUI();
+  if (st.dicht === 'geiser' && st.snede === 'voor' && inBak()) { st.dicht = ''; snedeStart(); snedeUI(); }   // doorsnede terug naar het hart van de sifon
+  st.dicht = ''; dichtUI();
   const voor = inBak() ? 90 : -90;                           // de voorkant van de bak ligt aan +y, die van de printer aan -y
   const [y, p] = { schuin: [inBak() ? 52 : -62, inBak() ? 24 : 38], voor: [voor, 4], zij: [0, 4], boven: [voor, 89.5] }[naam];
   cam.yaw = y * Math.PI / 180; cam.pitch = p * Math.PI / 180;
@@ -393,7 +400,7 @@ const snedeBereik = () => { const [a, b] = kader(delen.filter((d) => d.alpha ===
 function snedeStart() {                                      // begin door de hartlijn van sifon of geiser
   if (st.snede === 'geen') return;
   const [a, b] = snedeBereik(), k = snedeAs();
-  const begin = inBak() ? [D.sifon[0], D.sifon[1], 30][k] : { A: [128, 128, 30], B: [84, 118, 6], C: [128, 128, 40] }[st.beeld][k];
+  const as = st.dicht === 'geiser' ? D.geiser : D.sifon, begin = inBak() ? [as[0], as[1], 30][k] : { A: [128, 128, 30], B: [84, 118, 6], C: [128, 128, 40] }[st.beeld][k];
   st.plek = Math.min(b, Math.max(a, begin));
 }
 
@@ -494,6 +501,14 @@ function snedeUI() {
   if (s.hidden) return;
   const [a, b] = snedeBereik(); s.value = Math.round((st.plek - a) / (b - a) * 1000);
 }
+const DICHT = [['dicht', 'sifon'], ['dichtg', 'geiser']], TRAAG = 4;   // de geiser van dichtbij speelt zoveel keer vertraagd
+const STOOT = {
+  laden: 'Lucht (geel) vult de kamer en duwt het water (wit) er onderin uit. In het been naast de stijgbuis zakt het water mee.',
+  stoot: 'De lucht komt bij de bocht onderin en schiet de stijgbuis in. De waterprop gaat voor de lucht uit omhoog.',
+  kamer: 'De lucht is weg, dus stroomt er door de voet bakwater de kamer in.',
+  vullen: 'Het water loopt over de drempel het been in, onder de bocht door, en vult de stijgbuis van onderaf.',
+  rust: 'De stijgbuis staat weer vol tot het bakpeil. De volgende stoot begint.',
+};
 const FASE = {
   vul: ['Vullen', (c) => `Lucht vult de geiser en schiet dan met een prop water omhoog. Elke stoot in beeld telt voor ongeveer ${Math.round(c.stoten * D.slag / D.fasen[0][1])} echte stoten van ${komma(c.stootMl)} ml.`],
   start: ['Starten', () => 'Het water komt over de rand en sluit de standpijp af. De waterprop valt door de pijp en begint te zuigen.'],
@@ -502,9 +517,9 @@ const FASE = {
 };
 const komma = (w, n = 1) => w.toFixed(n).replace('.', ',');
 const klokTijd = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-function dichtUI() { $('dicht').setAttribute('aria-pressed', st.dicht); }
+function dichtUI() { for (const [id, wat] of DICHT) $(id).setAttribute('aria-pressed', st.dicht === wat); if (inBak()) waterUI(); }
 function waterUI() {
-  const nu = nuWater(), c = D.water[st.liter + st.maat].c, tekst = nu.fase === 'vul' && nu.h > c.rok ? 'Het water staat tot boven het kapje. Onder de klok blijft een luchtbel staan.' : FASE[nu.fase][1](c);
+  const nu = nuWater(), c = D.water[st.liter + st.maat].c, tekst = st.dicht === 'geiser' ? STOOT[nu.geiser.deel] : nu.fase === 'vul' && nu.h > c.rok ? 'Het water staat tot boven het kapje. Onder de klok blijft een luchtbel staan.' : FASE[nu.fase][1](c);
   $('tijd').value = Math.round(st.t / DUUR * 1000); $('tijd').setAttribute('aria-valuetext', FASE[nu.fase][0]);
   document.querySelectorAll('#fasen button').forEach((b) => (b.dataset.fase === nu.fase ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   if ($('uitleg').textContent !== tekst) $('uitleg').textContent = tekst;
@@ -523,7 +538,7 @@ function speel(aan) {
 }
 function tik(nu) {
   if (!st.speelt) return;
-  st.t = (st.t + Math.min(0.1, Math.max(0, nu - vorige) / 1000)) % DUUR; vorige = nu;
+  st.t = (st.t + Math.min(0.1, Math.max(0, nu - vorige) / 1000) / (st.dicht === 'geiser' ? TRAAG : 1)) % DUUR; vorige = nu;
   waterUI(); schets(); requestAnimationFrame(tik);
 }
 function naarTijd(t) { openWater(); st.t = Math.min(DUUR - 1e-3, Math.max(0, t)); waterUI(); teken(); }
@@ -533,10 +548,10 @@ $('fasen').replaceChildren(...D.fasen.map(([k], i) => {
 }));
 $('speel').addEventListener('click', () => { if (!st.speelt) openWater(); speel(!st.speelt); });
 $('tijd').addEventListener('input', (e) => { speel(false); naarTijd(e.target.value / 1000 * DUUR); });
-$('dicht').addEventListener('click', () => {
-  if (st.dicht) return stand(st.snede === 'geen' ? 'schuin' : st.snede);
-  openWater(); if (st.snede !== 'voor') { document.querySelector('#snede input[value=voor]').checked = true; st.snede = 'voor'; snedeStart(); snedeUI(); }
-  st.dicht = true; dichtUI(); dichtbij(); teken();
+for (const [id, wat] of DICHT) $(id).addEventListener('click', () => {
+  if (st.dicht === wat) return stand(st.snede === 'geen' ? 'schuin' : st.snede);
+  openWater(); document.querySelector('#snede input[value=voor]').checked = true; st.snede = 'voor'; st.dicht = wat; snedeStart(); snedeUI();
+  dichtUI(); dichtbij(); teken();
 });
 function wissel(pasBeeld) {
   maakDelen(); lijst(); if (!delen.some((d) => d.naam === st.gekozen)) { st.gekozen = null; kaart(); }
@@ -551,7 +566,7 @@ keuze('beeld', { bak: 'In de bak', A: 'Plaat A', B: 'Plaat B', C: 'Plaat C' }, '
 keuze('liter', { 10: '10 L', 20: '20 L', 30: '30 L' }, 'liter', () => { wissel(false); st.dicht ? dichtbij() : pas(); });
 keuze('maat', { S: 'S, 4 cm', M: 'M, 5 cm', L: 'L, 6 cm' }, 'maat', () => wissel(false));
 keuze('snede', SNEDE, 'snede', () => { snedeStart(); snedeUI(); stand(st.snede === 'geen' ? 'schuin' : st.snede); });
-$('uiteen').addEventListener('input', (e) => { st.uiteen = e.target.value / 100; if (st.uiteen) speel(false); st.dicht = false; dichtUI(); pas(); snedeUI(); teken(); });
+$('uiteen').addEventListener('input', (e) => { st.uiteen = e.target.value / 100; if (st.uiteen) speel(false); st.dicht = ''; dichtUI(); pas(); snedeUI(); teken(); });
 $('snedeplek').addEventListener('input', (e) => { const [a, b] = snedeBereik(); st.plek = a + (b - a) * e.target.value / 1000; teken(); });
 document.querySelectorAll('[data-stand]').forEach((b) => b.addEventListener('click', () => stand(b.dataset.stand)));
 
