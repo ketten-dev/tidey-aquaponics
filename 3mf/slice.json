@@ -1,17 +1,22 @@
 {
- "A_sifontest": {
-  "minuten": 218.83333333333334,
-  "gram": 101.7,
-  "lagen": 450
+ "A_minibed": {
+  "minuten": 301.3833333333333,
+  "gram": 152.06,
+  "lagen": 452
  },
  "B_geiser": {
-  "minuten": 202.96666666666667,
-  "gram": 66.84,
-  "lagen": 309
+  "minuten": 238.05,
+  "gram": 84.09,
+  "lagen": 335
  },
  "C_groeibed": {
-  "minuten": 411.01666666666665,
-  "gram": 240.1,
+  "minuten": 446.8666666666667,
+  "gram": 255.91,
   "lagen": 452
+ },
+ "D_sifon": {
+  "minuten": 121.95,
+  "gram": 39.27,
+  "lagen": 359
  }
 }

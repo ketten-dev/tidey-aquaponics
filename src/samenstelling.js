@@ -2,14 +2,14 @@
 import * as sifon from './sifon.js';
 import * as geiser from './geiser.js';
 import * as bed from './bed.js';
-import { SIFON, GEISER, CREST } from './params.js';
+import { CREST } from './params.js';
 import { at } from './lib.js';
 
-/** Lijst { naam, s } voor een kubus van 10/20/30 L en standpijp S/M/L. */
-export function samenstelling(liter = 10, maat = 'L', metGlas = false) {
-  const uit = [];
+/** Lijst { naam, s } voor een kubus van 10/20/30 L en standpijp S/M/L, met het groeibed of het minibed. */
+export function samenstelling(liter = 10, maat = 'L', metGlas = false, welk = 'groot') {
+  const uit = [], { sifon: SIFON, geiser: GEISER } = bed.BEDDEN[welk];
   const D = sifon.delen();
-  uit.push({ naam: 'Groeibed', s: bed.groeibed() });
+  uit.push({ naam: welk === 'mini' ? 'Minibed' : 'Groeibed', s: bed.bed(welk) });
   uit.push({ naam: 'Standpijp' + maat, s: at(sifon.standpijp(CREST[maat]), SIFON) });
   uit.push({ naam: 'Kapje', s: at(sifon.kapje(), SIFON, CREST[maat]) });
   uit.push({ naam: 'Klok', s: at(D.Klok.s, SIFON) });

@@ -1,4 +1,4 @@
-// Pico 2: sifon rond de eigen as (0,0). zitting() en korf() horen bij het bed; de rest zijn losse delen.
+// Pico 2: sifon rond de eigen as (0,0). zitting() en korf() horen bij de bedden; de rest zijn losse delen.
 import { SEG, VLOER, BORING_R, KEEL, CREST, PIJP_R, UITLOOP_Z, CONUS, CONUS_SPEL, RAND_R, TRECHTER_R, KAPJE, ZIT_R, BAJ, KLOK,
          SNORKEL, GOOT, KORF, PERS } from './params.js';
 import { SQ2, cyl, box, union, diff, hull, poly2, revolve, fin, ngonBlock, prism, polar, rad,
@@ -100,18 +100,6 @@ export function klok() {
     MIDDEN.map((m) => sector(haak, m - hs, m + hs)));
 }
 
-// ---------------------------------------------------------------- testpot
-export const POT = { ri: 41, wand: 1.6, h: 78 };
-/** Losse pot met dezelfde zitting: sifon testen voordat het bed geprint wordt (op een maatbeker zetten). */
-export function testpot() {
-  const p = POT, ro = p.ri + p.wand, v = -VLOER, a = 90, z = zitting();
-  const rug = sector(rh(ro - 0.5, ro + 0.7, v, p.h), a - 16, a + 16);      // dikkere rug, want hier staan de maatstrepen in
-  const pot = union(cyl(ro, p.h - v, v), rug);
-  const streep = (h) => [sector([[p.ri - 0.5, h - 1], [p.ri + 0.5, h], [p.ri - 0.5, h + 1]], a + 0.5, a + 12),
-    textSide(String(h), 5, -p.ri, h, a + 180 - 6, 0.5)];
-  return diff(union(diff(pot, cyl(p.ri, p.h + 1, 0)), z.plus), z.min, Object.values(CREST).flatMap(streep));
-}
-
 // ---------------------------------------------------------------- lijst voor export en controle
 export const delen = () => ({
   StandpijpS: { s: standpijp(CREST.S), om: false, z: 0 },
@@ -119,5 +107,4 @@ export const delen = () => ({
   StandpijpL: { s: standpijp(CREST.L), om: false, z: 0 },
   Kapje: { s: kapje(), om: true, z: CREST.L },
   Klok: { s: klok(), om: true, z: 0 },
-  Testpot: { s: testpot(), om: false, z: 0 },
 });

@@ -2,12 +2,13 @@
 // Dit is een rekenmodel met peilen en debieten, geen stromingssimulatie. Er is nog niets met water gemeten.
 import * as bed from './bed.js';
 import { samenstelling } from './samenstelling.js';
+import { schotelRuimte } from './geiser.js';
 import { box, cyl, union, diff, hull, revolve, at } from './lib.js';
-import { G, BED, BORING_R, CREST, GEISER, GOOT, HULS, KAPJE, KLOK, KORF, KUBUS, PEIL_VOL, SIFON, SLANG, SNORKEL, STIJG, UITLOOP_Z, bodemZ } from './params.js';
+import { G, BED, BORING_R, CREST, GOOT, HULS, KAPJE, KLOK, KORF, KUBUS, PEIL_VOL, SCHOTEL, SLANG, SNORKEL, STIJG, UITLOOP_Z, bodemZ } from './params.js';
 
 // ---------------------------------------------------------------- aannames, allemaal bij 1 L/min lucht
 export const PORIE = 0.42;                                    // deel van de korrelruimte dat water is
-export const POMP = { 10: 0.14, 20: 0.21, 30: 0.26 };         // L/min, gemiddeld over een ronde, uit een tijdsafhankelijke 1D-berekening (zie README)
+export const POMP = { 10: 0.14, 20: 0.20, 30: 0.25 };         // L/min, gemiddeld over een ronde, uit een tijdsafhankelijke 1D-berekening (zie README)
 export const SLAG = 2.5;                                      // s per stoot van de geiser, idem
 /**
  * Momenten in een stoot, als deel van SLAG: lucht bereikt de bocht, prop is boven, prop is eruit, kamer staat weer tot de drempel,
@@ -16,17 +17,17 @@ export const SLAG = 2.5;                                      // s per stoot van
  */
 export const MOMENT = [0.49, 0.77, 0.875, 0.89, 0.99];
 /** Uit dezelfde berekening: laagste kamerpeil (zt) als de prop boven komt, hoe ver kamer en stijgbuis bij het hervullen doorschieten (mm), en de prop die traag begint: plek ~ tijd^macht. */
-const STOOT = { dal: 19.5, piek: 3, zwiep: 30, macht: 2.6 };
+const STOOT = { dal: 34.8, piek: 3, zwiep: 30, macht: 2.6 };
 const Q90 = 1.28;                                             // L/min door de standpijp bij 90 mm verval (1,15 tot 1,4, naar gelang de ruwheid); loopt met de wortel van het verval
 export const sifonDebiet = (h) => Q90 * Math.sqrt((h - UITLOOP_Z) / 90);
 export const LAAG = SNORKEL.zPunt - 2;                        // laagste bedpeil: de waterhuid houdt de punt van de snorkel nog even dicht (berekend 6 tot 10)
-export const BAK_VOL = PEIL_VOL - 6;                          // bakpeil met leeg bed: 50 mm onder de glasrand
+export const BAK_VOL = PEIL_VOL - 6;                          // bakpeil met leeg bed: 40 mm onder de glasrand
 const bakZij = (liter) => KUBUS[liter] - 50 - 10.6;
 
 // ---------------------------------------------------------------- ruimtes: alles wat vrij is, verdeeld naar peil
-/** { bak, bed, goot, snorkel, klok, kap, pijp, straal, kamer, been, stijg } als solids op hun plek. */
-export function ruimtes(liter, maat) {
-  const C = CREST[maat], vast = union(samenstelling(liter, maat).map((d) => d.s)), z = (zt) => zt + bodemZ(liter);
+/** { bak, bed, goot, snorkel, klok, kap, pijp, straal, kamer, been, stijg, schotel } als solids op hun plek. */
+export function ruimtes(liter, maat, welk = 'groot') {
+  const C = CREST[maat], vast = union(samenstelling(liter, maat, false, welk).map((d) => d.s)), z = (zt) => zt + bodemZ(liter), { sifon: SIFON, geiser: GEISER } = bed.BEDDEN[welk];
   const S = (s) => at(s, SIFON), P = (s) => at(s, GEISER);
   // de grenzen tussen twee ruimtes liggen steeds midden in een wand; de wand zelf valt weg bij het aftrekken van `vast`
   const rk = KLOK.ri + KLOK.wand / 2, rp = KAPJE.ri + KAPJE.wand / 2;
@@ -45,7 +46,8 @@ export function ruimtes(liter, maat) {
   const k = bakZij(liter), bak = box(-0.2, -0.2, bodemZ(liter) + 0.2, k, k, BAK_VOL + 2).intersect(bed.glas(liter).hull());
   return {
     bak: diff(bak, vast, kamer, P(cyl(4.8, STIJG.zTop - z(G.rand), z(G.rand)))),
-    bed: diff(bed.binnenruimte(0, BED.h - 10), vast, klok, snorkel, goot, P(cyl((HULS.ri + HULS.ro) / 2, BED.h))),
+    bed: diff(bed.binnenruimte(0, BED.h - 10, welk), vast, klok, snorkel, goot, P(cyl(4.8, BED.h)), P(schotelRuimte())),
+    schotel: grootst(diff(P(schotelRuimte()), vast, P(cyl(4.8, BED.h)))),
     goot: diff(goot, vast, snorkel), snorkel: diff(snorkel, vast), klok: diff(klok, vast, kap, pijp), kap: diff(kap, vast, pijp), pijp: diff(pijp, vast),
     straal: S(cyl(BORING_R - 0.4, 60, UITLOOP_Z - 60)),
     kamer: diff(kamer, vast, been, buis), been, stijg: buis,
@@ -73,21 +75,30 @@ export const ROND = [[184, 197], [343, 356], [223, 317]];     // plekken rond de
 const mlTussen = (s, a, b) => (b > a ? s.trimByPlane([0, 0, 1], a).trimByPlane([0, 0, -1], -b).volume() / 1000 : 0);
 const inhoudstabel = {};
 /** Water in het bed (ml) bij elk peil vanaf LAAG. De klok loopt mee tot de rok; daarboven blijft de luchtbel staan. */
-function tabel(maat, R) {
-  if (inhoudstabel[maat]) return inhoudstabel[maat];
+function tabel(maat, R, welk) {
+  if (inhoudstabel[welk + maat]) return inhoudstabel[welk + maat];
   const C = CREST[maat], rok = C - KAPJE.rok, hs = [], v = [], n = Math.round((C - LAAG) / 1.5), stap = (C - LAAG) / n;   // stappen van ca. 1,5 mm, precies tot de rand
-  const leca = bed.lecaRuimte(0, BED.h - 10), open = R.bed.intersect(at(cyl(KORF.ri, 100, -1), SIFON));
+  const leca = bed.lecaRuimte(0, BED.h - 10, welk), open = R.bed.intersect(at(cyl(KORF.ri, 100, -1), bed.BEDDEN[welk].sifon));
   for (let i = 0, som = 0; i <= n; i++) {
     const h = LAAG + i * stap;
     if (i) som += mlTussen(leca, h - stap, h) * PORIE + mlTussen(open, h - stap, h) + mlTussen(R.klok, h - stap, Math.min(h, rok)) + mlTussen(R.kap, h - stap, h);
     hs.push(h); v.push(som);
   }
-  return (inhoudstabel[maat] = { hs, v, som: v.at(-1), klok: mlTussen(R.klok, LAAG, rok) + mlTussen(R.kap, rok, C) });
+  return (inhoudstabel[welk + maat] = { hs, v, som: v.at(-1), klok: mlTussen(R.klok, LAAG, rok) + mlTussen(R.kap, rok, C) });
 }
+/**
+ * Weg door de sproeikap in een vlak net naast de vinnen: punten [afstand tot de as, z]. Water: om de kegel heen, langs de binnenklok in de
+ * schotel. Lucht: onder de binnenklok door, over de schotelrand en door de spleet omlaag. Onder: langs de huls naar het bed, vanaf een gaatje.
+ */
+const KAPPAD = {
+  water: [[2.2, HULS.z], [4.8, 84.6], [9.4, 88.2], [13.2, 87.4], [14.3, 84], [14.3, 65.4], [8.2, 58.4]],
+  lucht: [[1.6, HULS.z], [4.6, 84.8], [9.6, 88.6], [12.8, 86], [13.2, 67.2], [15.8, 66.7], [17.5, 69.5], [17.5, 73.2], [20.45, 73.2], [20.45, 63], [24, 61]],
+  onder: [[SCHOTEL.rGat, 55.5], [SCHOTEL.rGat, 52.2], [6.9, 50.4], [6.9, 20], [9.6, 16.4], [9.6, 0]],
+};
 /** Rekent een ronde door. Tijden in s, peilen in mm (z), inhoud in ml. */
-export function cyclus(liter, maat, R = ruimtes(liter, maat)) {
+export function cyclus(liter, maat, welk = 'groot', R = ruimtes(liter, maat, welk)) {
   const C = CREST[maat], rok = C - KAPJE.rok, qp = POMP[liter] * 1000 / 60, qs = (h) => sifonDebiet(h) * 1000 / 60;
-  const { hs, v, som, klok } = tabel(maat, R);               // klok: valt bij het stoppen terug in het bed
+  const { hs, v, som, klok } = tabel(maat, R, welk);               // klok: valt bij het stoppen terug in het bed
   const lees = (xs, ys, x) => { let i = 1; while (i < xs.length - 1 && xs[i] < x) i++; const f = (x - xs[i - 1]) / (xs[i] - xs[i - 1] || 1); return ys[i - 1] + (ys[i] - ys[i - 1]) * Math.min(1, Math.max(0, f)); };
   const start = lees(v, hs, klok), inhoud = som - klok, n = 24, rond = (w) => +w.toFixed(2);
   const vul = inhoud / qp, stap = Array.from({ length: n + 1 }, (_, i) => i / n);
@@ -99,25 +110,32 @@ export function cyclus(liter, maat, R = ruimtes(liter, maat)) {
   // geiser: lucht die per stoot in de kamer komt, en de lengte van de waterprop die boven aankomt
   const kz = R.kamer.boundingBox().min[2] - G.rand, hoog = G.drempel + 8.5, laag = G.trip - 1, lucht = mlTussen(R.kamer, kz + laag, kz + hoog);
   const stootMl = qp * SLAG, prop = stootMl * 1000 / (Math.PI * STIJG.boring ** 2);
+  // schotel onder de sproeikap: het peil bij elke 1/12 van de inhoud
+  const so = SCHOTEL.z1 - (SCHOTEL.af - STIJG.af) / 2 * SCHOTEL.steil + 2.4, sv = Array.from({ length: 37 }, (_, i) => so + i * 0.5), sm = sv.map((h) => mlTussen(R.schotel, so - 1, h));
+  const schotel = Array.from({ length: 13 }, (_, i) => rond(lees(sm, sv, i / 12 * sm.at(-1))));
   const zak = (h) => rond(BAK_VOL - (lees(hs, v, h) - klok) / opp);
   return {
     C, rok, pad: stroompad(maat).map((q) => q.map(rond)), laag: LAAG, start: rond(start), goot: GOOT.h, spleet: KAPJE.spleet, uit: UITLOOP_Z, dak: KLOK.zDak, vul: rond(vul), leeg: rond(leeg), inhoud: Math.round(inhoud),
     pomp: POMP[liter], sifon: [C, LAAG].map((h) => rond(sifonDebiet(h))),
     hv: hv.map(rond), bv: hv.map(zak), hl: hz.map(rond), bl: hz.map((h) => rond(BAK_VOL - Math.max(0, lees(hs, v, h) - klok) / opp)),
-    stoten: Math.round(vul / SLAG), stootMl: +stootMl.toFixed(1),
+    stoten: Math.round(vul / SLAG), stootMl: +stootMl.toFixed(1), schotel, schotelMl: rond(sm.at(-1)), kap: KAPPAD,
     geiser: { lucht: rond(lucht), rest: rond(mlTussen(R.kamer, kz + hoog, kz + G.plafond)), mm: +(lucht / opp).toFixed(3), prop: rond(prop), bz: bodemZ(liter), hoog, laag, ...STOOT, tijd: MOMENT, plafond: G.plafond, rand: G.rand, been: -(G.kern + G.tussen + G.been), zl: G.top - SLANG.r, drempel: G.drempel, K: G.K, kruin: G.kruin, top: STIJG.zTop },
   };
 }
 
 /** Alles voor de kijker: per bak en standpijp de ruimtes en de ronde. Wat gelijk is, wordt maar een keer uitgerekend. */
+/** Sleutel van een ronde: bak, standpijp en eventueel m voor het minibed, dus 10L of 10Lm. */
 export function alleRondes() {
   const fijn = (r) => Object.fromEntries(Object.entries(r).map(([k, s]) => [k, s.simplify(0.03)]));   // scheelt driehoeken, je ziet er niets van
-  const R = Object.fromEntries(Object.keys(CREST).map((m) => [m, ruimtes(10, m)])), F = Object.fromEntries(Object.entries(R).map(([m, r]) => [m, fijn(r)])), uit = {};
-  const { bed: b, goot, snorkel, straal, kamer, been } = F.L;                   // hangen niet van de standpijp af
-  for (const l of Object.keys(KUBUS).map(Number)) {
-    const { bak, stijg } = l === 10 ? F.L : fijn(ruimtes(l, 'L')), dz = [0, 0, bodemZ(l) - bodemZ(10)];
-    const vast = { bak, bed: b, goot, snorkel, straal, kamer: kamer.translate(dz), been: been.translate(dz), stijg };
-    for (const m of Object.keys(CREST)) uit[l + m] = { ruimtes: { ...vast, klok: F[m].klok, kap: F[m].kap, pijp: F[m].pijp }, cyclus: cyclus(l, m, R[m]) };
+  const uit = {};
+  for (const [welk, staart] of [['groot', ''], ['mini', 'm']]) {
+    const R = Object.fromEntries(Object.keys(CREST).map((m) => [m, ruimtes(10, m, welk)])), F = Object.fromEntries(Object.entries(R).map(([m, r]) => [m, fijn(r)]));
+    const { bed: b, goot, snorkel, straal, kamer, been, schotel } = F.L;         // hangen niet van de standpijp af
+    for (const l of Object.keys(KUBUS).map(Number)) {
+      const { bak, stijg } = l === 10 ? F.L : fijn(ruimtes(l, 'L', welk)), dz = [0, 0, bodemZ(l) - bodemZ(10)];
+      const vast = { bak, bed: b, goot, snorkel, straal, kamer: kamer.translate(dz), been: been.translate(dz), stijg, schotel };
+      for (const m of Object.keys(CREST)) uit[l + m + staart] = { ruimtes: { ...vast, klok: F[m].klok, kap: F[m].kap, pijp: F[m].pijp }, cyclus: cyclus(l, m, welk, R[m]) };
+    }
   }
   return uit;
 }
@@ -178,10 +196,14 @@ export function toestand(c, t, fasen, slag) {
   // kop en staart: boven- en onderkant van de prop, ook als die al boven de rand zijn; bij het vullen is kop het stijgende water
   let kop = deel === 'laden' ? rust : mix(plas, b, na), staart = null;
   if (deel === 'stoot' || deel === 'kamer') { kop = mix(vol0, q.top, s1) + q.prop * van(p, t1, t2); staart = p < t2 ? kop - mix(vol0 - plas, q.prop, s1) : q.top + 900 * (p - t2) * slag; }
+  // schotel onder de sproeikap: loopt vol met de prop en door de gaatjes weer leeg; staat het bed hoger, dan staat het water er even hoog
+  let vs = 0; while (vs < 12 && c.schotel[vs] < h) vs += 0.25;
+  const erin = c.stootMl * 0.8 / c.schotelMl * (p < t1 ? 0 : p < t2 ? van(p, t1, t2) : 1 - van(p, t2, t2 + 0.8 / slag)) + c.stootMl * 0.8 / c.schotelMl * (1 - van(p + 1, t2, t2 + 0.8 / slag));
+  const sch = rij(c.schotel, Math.min(0.97, vs / 12 + erin)); w.schotel = sch > c.schotel[0] + 0.3 ? tot(Math.max(sch, Math.min(h, c.schotel[12]))) : null;
   w.kamer = tot(q.bz + zk);
   if (staart === null) { w.stijg = tot(kop); w.been = tot(deel === 'laden' ? q.bz + zb : mix(plas, q.bz + zk, van(p, t3, t3 + 0.04))); }
   else { w.stijg = staart < q.top ? [staart, Math.min(kop, q.top)] : null; w.stijg2 = tot(plas); w.been = tot(mix(q.bz + zb, plas, van(p, t0, t0 + 0.03))); }   // onder de bocht blijft wat staan
-  return { fase, u, h, b, stroom, echt, slag, water: w, sproei: (p - t1) * slag, lucht: q.rest + q.lucht * vulling, geiser: { p, deel, zk, kop, staart, plas, start: vol0 } };   // sproei: s sinds de prop de rand bereikte
+  return { fase, u, h, b, stroom, echt, slag, water: w, lucht: q.rest + q.lucht * vulling, geiser: { p, deel, zk, kop, staart, plas, start: vol0 } };
 }
 
 /**
@@ -204,9 +226,9 @@ export function geiserstippen(c, nu, t) {
   const hoeken = [-22.5, -7.5, -37.5, -22.5, -172.5];
   for (let i = 0; i < 60; i++) {
     const a = hoeken[i % 5] * Math.PI / 180, r0 = i % 5 === 4 ? 15.4 + toeval(i, 1) : i % 5 === 2 ? 12.5 + 4 * toeval(i, 1) : 8.6 + 7.9 * toeval(i, 1);
-    let z = g.zk - 1.2 - 58 * spreid(i), r = r0;
+    let z = g.zk - 1.2 - 70 * spreid(i), r = r0;
     if (z < q.rand) {                                         // onder de rand: naar een sleuf in de voet en dan naar buiten
-      const e = (q.rand - z) * 2.2, dr = 17 - r0, dz = q.rand - 6, l = Math.hypot(dr, dz); r = e < l ? r0 + dr * e / l : 17 + e - l; z = e < l ? q.rand - dz * e / l : 6;
+      const e = (q.rand - z) * 2.2, dr = 17 - r0, dz = 5, l = Math.hypot(dr, dz); r = e < l ? r0 + dr * e / l : 17 + e - l; z = e < l ? q.rand - dz * e / l : q.rand - dz;
       if (r > 30) continue;
     }
     uit.push([r * Math.cos(a), r * Math.sin(a), Z(z), g.deel === 'laden' || z < q.rand ? 1 : 1.6, 'water']);
@@ -228,9 +250,20 @@ export function geiserstippen(c, nu, t) {
   // wat de prop verliest: druppels die langs de wand terugvallen
   const [t0, t1, t2] = q.tijd, s1 = q.top - q.prop, slag = nu.slag;
   for (let i = 0; i < 24; i++) {
-    const z0 = Z(q.kruin) + 20 + (q.top - Z(q.kruin) - 24) * spreid(i), langs = z0 < s1 ? t0 + (t1 - t0) * ((z0 - g.plas) / (s1 - g.plas)) ** (1 / q.macht) : t1 + (t2 - t1) * (z0 - s1) / q.prop;
-    const z = z0 - 420 * (g.p - langs) * slag; if (g.p < langs || z < Math.max(g.plas + 6, g.staart === null ? g.kop : -1e4) || g.deel === 'rust') continue;
+    const z0 = Z(q.kruin) + 20 + (q.top - Z(q.kruin) - 24) * spreid(i), komt = z0 < s1 ? t0 + (t1 - t0) * ((z0 - g.plas) / (s1 - g.plas)) ** (1 / q.macht) : t1 + (t2 - t1) * (z0 - s1) / q.prop;
+    const z = z0 - 420 * (g.p - komt) * slag; if (g.p < komt || z < Math.max(g.plas + 6, g.staart === null ? g.kop : -1e4) || g.deel === 'rust') continue;
     uit.push([i % 2 ? 3.2 : -3.2, -0.9 - 0.6 * toeval(i, 8), z, 1.4, 'druppel']);
+  }
+  // door de sproeikap: eerst het water van de prop, daarna de lucht, en onderlangs het water dat uit de schotel loopt
+  const langs = (pad, s) => { let k = 1; for (; k < pad.length; k++) { const l = Math.hypot(pad[k][0] - pad[k - 1][0], pad[k][1] - pad[k - 1][1]); if (s <= l) { const f = s / l; return pad[k - 1].map((w, n) => w + (pad[k][n] - w) * f); } s -= l; } return null; };
+  const sinds = (p0) => (g.p - p0) * slag, vol = W.schotel ? W.schotel[1] : -1e4;
+  for (let i = 0; i < 40; i++) {
+    const s = 190 * (sinds(t1) - (t2 - t1) * slag * spreid(i)), x = s > 0 && langs(c.kap.water, s); if (x && x[1] > vol) uit.push([(i % 2 ? 1 : -1) * x[0], -2.4 - 0.8 * toeval(i, 9), x[1], 1.3, 'druppel']);
+    const u = 420 * (sinds(t2) - 0.16 * spreid(i)), y = u > 0 && langs(c.kap.lucht, u); if (y) uit.push([(i % 2 ? 1 : -1) * y[0], -2.4 - 0.8 * toeval(i, 10), y[1], 1, 'lucht', 0.6]);
+  }
+  for (let i = 0; i < 24; i++) {                              // de vier gaatjes staan op 45 graden; je ziet de achterste twee
+    const na = ((g.p - t1 + 1) % 1) * slag, s = 60 * (na - 0.9 * spreid(i)), x = s > 0 && langs(c.kap.onder, s), hk = (i % 2 ? -45 : -135) * Math.PI / 180;
+    if (x && x[1] > nu.h) uit.push([x[0] * Math.cos(hk), x[0] * Math.sin(hk), x[1], 1.6, 'druppel']);
   }
   if (g.staart === null) return uit;
   // lucht achter de prop aan: uit de kamer door het venster, het been af, onder de bocht door en omhoog

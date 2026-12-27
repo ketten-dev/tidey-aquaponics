@@ -1,0 +1,235 @@
+# Changelog: hoe Pico 2 is ontstaan
+
+Pico 2 is een 3D-geprint groeibed dat vanzelf vol- en leegloopt: een sifon leegt het bed en een geiserpomp op lucht vult het weer. Tussen 31 oktober en 27 december 2026 zijn er negen versies gemaakt. Dit document legt uit wat er per versie misging en waarom de volgende anders is. Het is bedoeld voor iedereen die iets vergelijkbaars wil bouwen, en voor AI-assistenten die daarbij helpen.
+
+Bij elke les staat hoe zeker hij is:
+
+- **Gezien**: gebeurd bij het printen of met water.
+- **Berekend**: volgt uit een rekenmodel, niet nagemeten.
+- **Geschat**: grove schatting.
+
+**Stand op 27 december 2026.** Pico 2.0 is geprint en werkt. Pico 2.1 moet de problemen van 2.0 oplossen, maar is nog niet geprint. Van de versies vóór Pico 2 is geen watertest vastgelegd.
+
+## Lessen: maak deze fouten niet opnieuw
+
+### 1. Een gewone standpijp start niet op het straaltje van een luchtpompje
+
+- **Fout:** een standpijp van 11 tot 27 mm binnenmaat (alle versies vóór Pico 2).
+- **Oorzaak:** een klein straaltje loopt als een film langs de wand naar beneden. Er blijft lucht in de pijp, de hevel start niet en het bed blijft vol. Een pijp van 11 mm heeft minstens 0,47 L/min nodig, terwijl de geiser 0,07 tot 0,28 L/min geeft.
+- **Wat wel werkt:** een boring van 6 mm met vlak onder de rand een keel van 4,8 mm. Daarin vormt zelfs een straaltje een prop die de lucht meeneemt. De grens ligt rond 0,07 L/min (tussen 0,04 en 0,15).
+- **Zekerheid:** dat de sifon op de geiser start is gezien; de getallen zijn berekend.
+
+### 2. Een primerbakje met mini-sifon is niet de oplossing
+
+- **Fout:** een bakje boven op de standpijp dat in één keer leegloopt en zo de grote sifon moet starten, zoals bij de spoeling van een urinoir (versie 2 tot en met 4).
+- **Oorzaak:** het water dat uit het bakje valt, wordt meteen aangevuld uit de klok. Netto verdwijnt er geen lucht. Alleen de belletjes die de straal meesleurt helpen, en dat is weinig. Het bakje maakte het ontwerp ook groot en lastig te printen.
+- **Wat wel werkt:** de smalle keel uit les 1.
+- **Zekerheid:** berekend.
+
+### 3. Houd de luchtruimte boven de standpijp klein
+
+- **Fout:** alleen een grote klok over de standpijp.
+- **Oorzaak:** dan moet er 2,5 tot 3 ml lucht weg voordat de hevel start.
+- **Wat wel werkt:** een klein kapje over de pijp met 2,2 mm spleet, onder de klok. Dan hoeft er nog maar 0,1 ml weg. De klok eromheen blijft nodig om het bed tot onderin leeg te trekken, en de snorkel aan de klok laat de hevel weer stoppen.
+- **Zekerheid:** de combinatie werkt (gezien); de volumes zijn berekend. Of het ook zonder kapje gaat, is niet getest.
+
+### 4. Een waterslot onder de pijp is niet nodig als de pijp smal genoeg is
+
+- **Fout:** een beker met water onder de standpijp om lucht buiten te houden (versie 1 tot en met Pico 1). Dat is een extra onderdeel dat ruimte onder het bed kost.
+- **Wat wel werkt:** in een pijp van 6 mm komt een luchtbel nauwelijks tegen het water in omhoog. De prop houdt de lucht zelf tegen.
+- **Zekerheid:** Pico 2.0 werkt zonder waterslot (gezien).
+
+### 5. Vermijd schroefdraad, moeren en O-ringen als het bed boven de bak hangt
+
+- **Fout:** een doorvoer met geprinte draad, moer en O-ringen (versie 1 tot en met Pico 1).
+- **Oorzaak:** bij versie 4 kon de moer er niet op, omdat een luchtaansluiting in de weg zat. De draad zelf greep maar 0,3 tot 0,5 mm in elkaar in plaats van 0,95. FreeCAD maakt met `makeLongHelix` namelijk een licht conische draad als je de hoek niet zelf op 0 zet.
+- **Wat wel werkt:** een conus van 6 % en klemmende achtkantige sokken. Lekt er iets, dan valt het water gewoon terug in de bak.
+- **Zekerheid:** gezien in het model (draad en moer) en in de print (klemverbindingen).
+
+### 6. Leid de lucht niet door de doorvoer
+
+- **Fout:** een luchtkanaal in de wand van de doorvoer, om met één gat in de bodem toe te kunnen (versie 4).
+- **Oorzaak:** de aansluitingen waren verwarrend, blokkeerden de moer en vroegen uiteindelijk toch een tweede gat. Het is op één dag drie keer omgebouwd en toen geschrapt.
+- **Wat wel werkt:** de slang langs de buitenkant, rechtstreeks naar de pomp.
+- **Zekerheid:** gezien in het model en in de print.
+
+### 7. Zet de geiserkamer zo diep mogelijk
+
+- **Fout:** bij Pico 1 hing de luchtkamer 8 tot 18 cm boven de bodem van de bak.
+- **Oorzaak:** een geiserpomp duwt water omhoog met de waterdruk rond de kamer. Hoe ondieper hij hangt, hoe minder hij kan. In het patent van [Kondo (US6162020A)](https://patents.google.com/patent/US6162020A/en) geeft de pomp niets meer bij 29 % onderdompeling en is het rendement het best bij ongeveer 52 %. Dat is daar met een stijgbuis van 25 mm gemeten. Onderdompeling is de diepte gedeeld door diepte plus opvoerhoogte.
+- **Wat wel werkt:** de kamer vlak boven de bodem, met verlengstukken voor hogere bakken.
+- **Zekerheid:** bron plus berekening. Pico 2.0 pompt (gezien).
+
+### 8. Neem de stijgbuis niet te wijd
+
+- **Fout:** het eerste idee was een buis van 13,6 mm binnenmaat.
+- **Oorzaak:** één luchtbel moet de hele buis afsluiten. Een wijde buis vraagt ongeveer 100 ml lucht per stoot, een buis van 8 mm ongeveer 25 ml. Onder 6 mm wordt het onbetrouwbaar door de oppervlaktespanning. Een bruissteentje is niet nodig, een open slangetje werkt.
+- **Wat wel werkt:** 8 mm.
+- **Zekerheid:** geschat; de 8 mm van Pico 2.0 werkt (gezien).
+
+### 9. Zet de geiserkamer vast tegen het gewicht van het bed
+
+- **Fout:** de kamer hing in Pico 2.0 aan een stijgbuis die los door een gat in het bed stak, met een klem eronder.
+- **Oorzaak:** een kamer vol lucht drijft met 0,2 tot 0,3 N omhoog. Hij duwde de buis door het gat.
+- **Wat nu is gedaan:** de stijgbuis stuit van onderen op een schouder in een achtkantige sok in de bedbodem.
+- **Zekerheid:** het probleem is gezien, de oplossing is nog niet geprint.
+
+### 10. Geef de luchtkamer ruimte onder het punt waar hij afgaat
+
+- **Fout:** er liep in Pico 2.0 af en toe lucht onder de kamer uit.
+- **Oorzaak:** na het afgaan zakt het water in de kamer nog door. Met ruwe geprinte wanden en deels dichte sleuven kwam het tot de onderrand. De stijgbuis had ook weinig tijd om weer te vullen: 0,55 van de 0,77 seconde.
+- **Wat nu is gedaan:** de kamer is 12 mm langer. In het slechtste berekende geval blijft er 11 mm over. Het kost 6 tot 9 % opbrengst.
+- **Zekerheid:** het lekken is gezien, de oorzaak is berekend, de oplossing is nog niet geprint.
+
+### 11. Een geiserpomp is luid als de lucht vrij uit de buis klapt
+
+- **Fout:** een open sproeikap met één dunne wand (Pico 2.0).
+- **Oorzaak:** na elke prop water komt er een bel lucht in één klap vrij.
+- **Wat nu is gedaan:** water en lucht gaan apart. Het water zakt via een schotel met vier gaatjes in de korrels. De lucht gaat onder een binnenrand door, door een spleet van 0,9 mm en dan omlaag. De mantel is 2,4 mm dik.
+- **Zekerheid:** het lawaai is gezien (gehoord). De demping is geschat: 9 tot 35 dB tussen 2 en 6 kHz, en bijna niets onder 1,5 kHz.
+
+### 12. Sluit de spleet rond de stijgbuis
+
+- **Fout:** de buis stak met speling door een huls in het bed. Naar schatting liep 10 tot 40 % van het opgepompte water daar terug.
+- **Wat is gedaan:** eerst een kraag in de sproeikap (2.0), daarna een dichte sok in het bed (2.1), waardoor de spleet niet meer bestaat.
+- **Zekerheid:** geschat.
+
+### 13. Kleine losse eilandjes op de eerste laag laten los
+
+- **Fout:** twee keer dezelfde. In versie 3 kwam de ring van het primerbakje los, die op een smalle rand support rustte (ASA). In Pico 2.0 kwamen de haken van het bed los na ongeveer laag 5. Dat waren zes losse stukjes van 60 mm² (PLA).
+- **Oorzaak:** te weinig hechting voor een deel dat pas veel hoger aan de rest vastgroeit.
+- **Wat nu is gedaan:** elke haak is één doorlopende strook van 351 tot 617 mm², met een brim die hem in de eerste laag aan het bed vastmaakt. Het controlescript keurt kleinere eilandjes af.
+- **Zekerheid:** beide mislukkingen zijn gezien, de oplossing is nog niet geprint.
+
+### 14. Zet niet alles op één printplaat
+
+- **Fout:** alle ASA-delen van versie 3 op één plaat. Eén deel mislukte en de hele print duurde te lang.
+- **Wat wel werkt:** platen per functie, met het kleinste testbare geheel eerst.
+- **Zekerheid:** gezien.
+
+### 15. Reken het zwaartepunt van een hangend bed na
+
+- **Fout:** bij Pico 1 lag het zwaartepunt voorbij de steunlijn op het glas. Het bed zou de bak in kantelen.
+- **Wat wel werkt:** een driehoekig grondvlak, met de massa in de hoek. Het controlescript rekent dit na.
+- **Zekerheid:** berekend. Bij Pico 2.0 is in gebruik geen kantelen gemeld.
+
+### 16. Maak de uitloop van de standpijp kort, maar niet nul
+
+- **Vraag:** waarom moet de pijp onder het bed uitsteken als hij al in de bodem klemt?
+- **Antwoord:** voor de afdichting hoeft het niet, voor het leegzuigen helpt het. Bij 28 mm duurt leeglopen 40 seconden, bij 8 mm 50 en bij 0 mm 58. Met weinig zuigkracht onderin slaat de sifon ook minder zeker af.
+- **Wat nu is gedaan:** 8 mm.
+- **Zekerheid:** berekend.
+
+### 17. Wat in CAD past, is nog niet bewezen
+
+- **Fout:** versie 4 tot en met Pico 1 zijn uitgebreid op botsingen gecontroleerd en verder uitgewerkt, zonder een vastgelegde watertest. Pico 1 nam zo een sifon over die later op papier niet bleek te kunnen starten.
+- **Wat wel werkt:** goedkoop printen in PLA, vroeg met water testen, en de stroming door een tweede, onafhankelijke berekening laten narekenen. Die vond bijvoorbeeld dat een prop water 0,8 seconde over de stijgbuis doet in plaats van 0,3.
+- **Zekerheid:** gezien in het verloop van dit project.
+
+## Versies, oudste eerst
+
+### Versie 1: klok-sifon met waterslot (31 oktober 2026)
+
+Gemaakt in FreeCAD, voor een bak van 20 × 60 cm. Een standpijp die in hoogte verstelbaar is van 4 tot 10 cm, een klok eroverheen en een beker met water eronder.
+
+**Waarom vervangen:** er zat geen echte starter in. De sifon moest starten op water dat over de rand druppelt.
+
+### Versie 2: primerbakje boven op de standpijp (31 oktober 2026)
+
+Een bakje met een mini-sifon van 8 mm loopt vol en stort 40 tot 75 ml in één keer in de standpijp. Het bakje zit aan de pijp vast, zodat de starthoogte meebeweegt (4 tot 14 cm, met twee pijplengtes).
+
+**Waarom vervangen:** te groot voor één printplaat, en de klok zat met schroeven vast.
+
+### Versie 3: kleiner, met bajonet (1 november 2026)
+
+Diameters 20 % kleiner en een klok met bajonetsluiting, zoals bij een drinktoren voor kippen. Geprint in ASA.
+
+**Wat er gebeurde:** de ring van het primerbakje kwam los van de support en de print duurde te lang (les 13 en 14). Bij het narekenen van een animatie bleek ook dat het leegstorten van het bakje zelf geen lucht afvoert (les 2).
+
+![Doorsnede van versie 3: standpijp met primerbakje onder een klok, met een waterslot eronder](renders/geschiedenis/v3_doorsnede.jpg)
+
+### Versie 4: geiserpomp erbij, in één doorvoer (1 en 2 november 2026)
+
+De sifon kreeg een geiserpomp: een omgekeerde klok onder water die lucht verzamelt en in één stoot loslaat. De stijgbuis liep door het hart van de sifon, zodat er maar één gat in het bed nodig was. Tien geprinte delen, met PVC-buis van 12, 40 en 75 mm ertussen.
+
+**Wat er gebeurde:** de luchtaansluiting door de doorvoer werd drie keer omgebouwd en daarna geschrapt (les 6). De moer kon er niet op en de schroefdraad bleek conisch (les 5).
+
+![Versie 4 en een doorsnede: sifon en geiserpomp op één as, met PVC-buizen ertussen](renders/geschiedenis/v4_overzicht.jpg)
+
+### Versie 5: zonder primerbakje (14 november 2026)
+
+Het primerbakje en de mini-sifon vervielen. In plaats daarvan een smallere standpijp (19 mm, met een keel van 16,5 mm) met wervelribben. Het waterslot ging van 15 naar 10 mm.
+
+**Waarom niet genoeg:** de pijp was gemaakt voor 0,4 tot 1,0 L/min. De geiser van Pico 1 kwam later op naar schatting 0,08 tot 0,12 L/min (les 1).
+
+### Versie 6: instelbare luchtstoot (14 november 2026)
+
+Een voet die je met de hand losmaakt en twee vulstukken waarmee je de lucht per stoot kiest: 64, 48 of 36 ml. Dertien geprinte delen.
+
+**Waarom vervangen:** het systeem bleef groot, met lijm, draad en O-ringen.
+
+### Pico 1: één plant op een nano-aquarium (27 en 28 november 2026)
+
+De techniek van versie 6 verkleind voor een Dennerle Nano-Cube van 10 tot 30 liter. Sifon en geiser staan naast elkaar in plaats van op één as. Nog steeds dertien delen, met draad, moer en waterslot.
+
+**Waarom vervangen:** bij het narekenen op 24 december bleek dat de sifon niet zou starten (les 1), de geiser te hoog hing (les 7) en het bed zou kantelen (les 15).
+
+![Doorsnede van Pico 1: standpijp van 11 mm met doorvoer, moer en waterslot onder het bed](renders/geschiedenis/pico1_doorsnede.jpg)
+
+### Pico 2.0: opnieuw begonnen (24 december 2026)
+
+Een nieuw ontwerp, volledig in code (Node.js met Manifold) in plaats van FreeCAD. Alles is geprint, zonder draad, moer, O-ringen, PVC of waterslot. Nieuw zijn de smalle standpijp met keel, het kapje, de snorkel die de sifon laat stoppen en verlengstukken voor de bakhoogte.
+
+Dezelfde dag nog verbeterd na een onafhankelijke narekening:
+
+- keel van 5,2 naar 4,8 mm en boring van 7 naar 6 mm, zodat de sifon met minder water start;
+- valhoogte in de geiser van 13 naar 8 mm, wat 17 tot 26 % meer water per minuut geeft;
+- een kraag in de sproeikap tegen water dat langs de stijgbuis terugloopt (les 12).
+
+**Wat er gebeurde:** geprint in PLA en **het werkt**. Het bed loopt vanzelf vol en leeg. Vier dingen moesten beter: haken die loslieten bij het printen (les 13), lawaai (les 11), een pomp die omhoog drijft (les 9) en lucht die onder de kamer uit loopt (les 10).
+
+### Pico 2.1: verbeterd na de eerste print (27 december 2026)
+
+| Onderdeel | Was (2.0) | Is (2.1) | Waarom |
+|---|---|---|---|
+| Haken van het bed | zes losse lippen | één doorlopende haak per glaszijde, met brim | les 13 |
+| Aansluiting stijgbuis | los door een huls, met klem | sok met schouder in het bed | les 9 en 12 |
+| Geiserkamer | 55 mm hoog | 67 mm hoog | les 10 |
+| Sproeikap | open, enkele wand | schotel en dubbele mantel | les 11 |
+| Uitloop standpijp | 28 mm | 8 mm | les 16 |
+| Waterpeil in de bak | 45 tot 50 mm onder de rand | 40 mm onder de rand | meer opbrengst |
+| Testpot | ronde pot, alleen voor de sifon | minibed met twee haken, sifon en geiser | les 14 en 17 |
+
+De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
+
+![Doorsnede van Pico 2.1 in een bak van 10 liter](renders/geschiedenis/pico21_doorsnede.jpg)
+
+## Wat we nog niet weten
+
+- Hoeveel stiller de nieuwe sproeikap echt is.
+- Of de langere kamer het lekken van lucht helemaal oplost.
+- De werkelijke opbrengst en de start- en stopgrens van de sifon. Alle debieten zijn berekend, met een onzekerheid van ongeveer 40 % voor de geiser.
+- Hoe het systeem zich na maanden houdt, met algen en aanslag in de smalle keel.
+
+## Summary in English
+
+Pico 2 is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems but has not been printed yet. Main lessons from nine iterations:
+
+1. A standpipe with an 11 mm bore or wider does not start on the trickle from a small air pump. Use a 6 mm bore with a 4.8 mm throat just below the rim.
+2. A primer cup with a mini siphon does not remove air from the bell. With a narrow bore you do not need a water trap either.
+3. Place the geyser chamber at the bottom of the tank and lock it against the weight of the bed, because a chamber full of air floats up.
+4. Leave spare height below the trigger level of the chamber, or air escapes underneath.
+5. Separate water and air at the outlet. An open cap is loud.
+6. Avoid printed threads, nuts and O-rings. If the bed hangs above the tank, small leaks fall back into it.
+7. Small isolated islands on the first layer come loose. Make them continuous and add a brim.
+8. A CAD model without collisions is not proof. Print cheaply and test with water early.
+
+## Bronnen
+
+- Ontwerp, code en printbestanden: [github.com/ketten-dev/pico-2-aquaponics](https://github.com/ketten-dev/pico-2-aquaponics)
+- Technische specificatie met alle maten: [ONTWERP.md](https://github.com/ketten-dev/pico-2-aquaponics/blob/main/ONTWERP.md)
+- 3D-kijker met waterverloop: [ketten.nl/pico-2](https://ketten.nl/pico-2)
+- Dit document als webpagina: [ketten.nl/pico-2/ontwikkeling](https://ketten.nl/pico-2/ontwikkeling)
+- Geiserpomp: patent [US6162020A, Masao Kondo, 2000](https://patents.google.com/patent/US6162020A/en)
+
+Licentie: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.nl), Ketten.

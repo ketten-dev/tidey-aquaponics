@@ -4,14 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { samenstelling } from './samenstelling.js';
-import { glas } from './bed.js';
+import { glas, BEDDEN } from './bed.js';
 import { meshOf } from './lib.js';
 import { alleRondes, toestand, geiserstippen, FASEN, SLAG, SLEUVEN, ROND } from './water.js';
 import { unzip } from './orca.js';
-import { SIFON, GEISER, HULS, BEDPLAAT } from './params.js';
+import { BEDPLAAT } from './params.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HIER, '..');
-const PLATEN = { A: 'A_sifontest', B: 'B_geiser', C: 'C_groeibed' };
+const PLATEN = { A: 'A_minibed', B: 'B_geiser', C: 'C_groeibed', D: 'D_sifon' };
 
 // ---------------------------------------------------------------- meshes, elk maar een keer opgeslagen
 const meshes = [];
@@ -42,11 +42,11 @@ const pak = ({ n, l, v, t }) => ({
 
 // ---------------------------------------------------------------- scenes
 const scenes = {}, water = {}, rondes = alleRondes(), bakken = {};
-for (const [sleutel, { ruimtes, cyclus }] of Object.entries(rondes)) {
-  const liter = parseInt(sleutel), maat = sleutel.slice(-1);
+for (const [sleutel, { ruimtes, cyclus }] of Object.entries(rondes)) {   // 10L is het groeibed, 10Lm het minibed
+  const [, liter, maat, m] = sleutel.match(/^(\d+)(.)(m?)$/).map((w, i) => (i === 1 ? +w : w));
   water[sleutel] = { c: cyclus, r: Object.entries(ruimtes).map(([naam, s]) => plaats(naam, meshOf(s))) };
   bakken[liter] ??= plaats('Glas', meshOf(glas(liter)));
-  scenes[sleutel] = [...samenstelling(liter, maat).map(({ naam, s }) => plaats(naam, meshOf(s))), { ...water[sleutel].r.find((d) => d.naam === 'bak'), naam: 'Water' }, bakken[liter]];
+  scenes[sleutel] = [...samenstelling(liter, maat, false, m ? 'mini' : 'groot').map(({ naam, s }) => plaats(naam, meshOf(s))), { ...water[sleutel].r.find((d) => d.naam === 'bak'), naam: 'Water' }, bakken[liter]];
 }
 
 function lees3mf(pad) {
@@ -66,7 +66,7 @@ for (const [k, n] of Object.entries(PLATEN)) scenes[k] = lees3mf(path.join(ROOT,
 
 const slice = JSON.parse(fs.readFileSync(path.join(ROOT, '3mf', 'slice.json'), 'utf8'));
 const data = {
-  meshes: meshes.map(pak), scenes, plaat: BEDPLAAT, sifon: SIFON, geiser: GEISER, huls: HULS.z, water, fasen: FASEN, slag: SLAG, sleuven: SLEUVEN, rond: ROND,
+  meshes: meshes.map(pak), scenes, plaat: BEDPLAAT, plek: Object.fromEntries([['', 'groot'], ['m', 'mini']].map(([k, w]) => [k, { sifon: BEDDEN[w].sifon, geiser: BEDDEN[w].geiser }])), water, fasen: FASEN, slag: SLAG, sleuven: SLEUVEN, rond: ROND,
   info: Object.fromEntries(Object.entries(PLATEN).map(([k, n]) => [k, slice[n] ?? null])),
 };
 const uit = path.resolve(ROOT, process.argv[2] ?? 'Pico2_3D.html');
@@ -74,4 +74,4 @@ fs.mkdirSync(path.dirname(uit), { recursive: true });
 const html = fs.readFileSync(path.join(HIER, 'kijker.html'), 'utf8').replace('/*DATA*/null', () => JSON.stringify(data)).replace('/*TOESTAND*/null', () => toestand.toString()).replace('/*GEISERSTIPPEN*/null', () => geiserstippen.toString());
 fs.writeFileSync(uit, html);
 console.log(`geschreven ${path.basename(uit)}: ${(html.length / 1e6).toFixed(1)} MB, ${meshes.length} meshes, ${meshes.reduce((s, m) => s + m.t.length / 3, 0)} driehoeken`);
-for (const k of ['10L', 'A', 'B', 'C']) console.log(k, scenes[k].map((d) => `${d.naam}:${d.g}/${d.d}`).join(' '));
+for (const k of ['10L', '10Lm', 'A', 'B', 'C', 'D']) console.log(k, scenes[k].map((d) => `${d.naam}:${d.g}/${d.d}`).join(' '));

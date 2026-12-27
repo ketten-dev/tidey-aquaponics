@@ -1,6 +1,6 @@
-// Geiserpomp van de Pico 2: kamer met J-buis, voet, stijgbuis, verlengstuk, sproeikap en klem.
+// Geiserpomp van de Pico 2: kamer met J-buis, voet, stijgbuis, verlengstuk, huls met schotel (in het bed), sproeikap en klem.
 // Alles rond de geiseras (0,0). Kamer en voet zijn in zt (hoogte boven de kombodem) getekend en gaan pas op het eind naar z.
-import { G, STIJG, STIJG_LEN, HULS, SLANG, PERS, KUBUS, VLOER, bodemZ } from './params.js';
+import { G, STIJG, STIJG_LEN, HULS, SCHOTEL, SLANG, PERS, KUBUS, VLOER, Z_SOK, bodemZ } from './params.js';
 import { cyl, cone, box, union, diff, common, hull, poly2, prism, revolve, fin, ngon, ngonBlock, polar, textTop, textSide, printstand, SQ2 } from './lib.js';
 
 // ---------------------------------------------------------------- maten die alleen hier gelden
@@ -16,9 +16,9 @@ const PX = { voet: TROM.af / 2, stop: 22.8 };             // slangpilaar: dakvla
 const VENSTER = { x0: -3.1, x1: -(HA + SOKW) - BX, hy: 1.95, plat: 1.2 };   // t.o.v. hart valbeen; plat = recht stukje op de drempel
 const VOET = { klem: 8.0, ri: G.ch, ro: G.ch + 1.6, ring: G.ch + G.wand + 1.7, vloer: 1.6, vin: 24.0, sleuf: 2.4, n: 24, zSleuf: G.rand - 2.6 };
 const V_SOK = 12.0, V_AF = 15.6;                          // verlengstuk: sokdiepte, sleutelwijdte buiten (17 over de hoeken)
-const KAP = { ri: 14.0, wand: 1.5, zRok: 74.0, zDak: 89.8, dak: 2.0, schuin: 4.0, vin: 1.6 };
-const KRAAG = { r0: HULS.ro + 0.25, r1: HULS.ro + 1.35, lip: 1.5, spleet: 0.1 };   // druipkraag in de sproeikap, valt over de huls
-const Z_STIJG = STIJG.zTop - STIJG_LEN;                   // onderkant stijgbuis
+/** Sproeikap als geluiddemper. bel = binnenklok (vangt de stoot en laat het water in de schotel zakken), mantel = over de schotelrand heen. */
+const KAP = { bel: { af: 30.0, wand: 1.6, z0: 68.5 }, mantel: { spleet: 0.9, wand: 2.4, z0: 64.0 }, zDak: 95.0, dak: 2.4, schuin: 4.0, vin: 1.6, kegel: { z: 85.0, r: 8.5 } };
+const Z_STIJG = Z_SOK - STIJG_LEN;                        // onderkant stijgbuis
 const VINHOEK = 30;                                       // 6 vinnen op 30 + 60k: hoeken van het zeskant
 
 // ---------------------------------------------------------------- hulpvormen
@@ -104,8 +104,8 @@ export function voet() {
 
 // ---------------------------------------------------------------- stijgbuis en verlengstuk
 export function stijgbuis() {
-  const boring = prism(druppel(STIJG.boring, STIJG.boring + 0.2, 72), Z_STIJG - 1, STIJG.zTop + 1).rotate([0, 0, -90]);   // dakje naar +x
-  return insteek(Z_STIJG, STIJG.zTop, 0.6).subtract(boring);
+  const boring = prism(druppel(STIJG.boring, STIJG.boring + 0.2, 72), Z_STIJG - 1, Z_SOK + 1).rotate([0, 0, -90]);   // dakje naar +x
+  return common(insteek(Z_STIJG, Z_SOK), insteek(-Z_SOK, -Z_STIJG).mirror([0, 0, 1])).subtract(boring);              // beide einden gelijk: hij kan niet verkeerd om
 }
 
 /** Bovenste verlengstuk (direct onder de stijgbuis). */
@@ -115,22 +115,41 @@ export function verlengstuk() {
   return diff(union(insteek(z0, Z_STIJG + 1), sok), cyl(G.kern, STIJG.deel + 1, z0 - 1), sokgat(Z_STIJG, z1));
 }
 
-// ---------------------------------------------------------------- sproeikap
-/** Druipkraag: dekt de spleet tussen stijgbuis en huls af, zodat er geen opgepompt water langs de buis terugloopt in de bak. Loopt vanaf de vier vinnen onder 45 gr af en is zo zonder support te printen. */
-function druipkraag() {
-  const { r0, r1, lip, spleet } = KRAAG, zt = STIJG.zTop, zo = HULS.z - lip, v = KAP.vin / 2, b = v + zt - zo + 1;
-  const vorm = revolve([[0, HULS.z], [r0, HULS.z], [r0, zo], [r1, zo], [r1, zt - (r1 - HA - 0.5)], [HA + 0.5, zt], [0, zt]]);
-  const dak = langsX([[-b, zo - 1], [b, zo - 1], [v, zt], [-v, zt]], -20, 20);
-  return diff(common(vorm, union(dak, dak.rotate([0, 0, 90]))), prism(ngon(8, AF + 2 * spleet), zo - 1, zt + 1));
+// ---------------------------------------------------------------- huls en schotel: vast deel in het bed
+const S = SCHOTEL, trechter = (af, z) => hull(plak(AF, z - (af - AF) / 2 * S.steil), plak(af, z));
+const S_BINNEN = { af: S.af - 2 * S.wand, z: S.z1 - S.wand * S.steil + S.wand * Math.hypot(1, S.steil) };   // binnenkegel ligt haaks gemeten `wand` hoger
+/** Huls waar de stijgbuis van onderen in klemt, met een schotel onder de sproeikap. Bed: vloer + plus - min. */
+export function geiserhuls() {
+  const zh = HULS.hals, rAf = AF / 2 - 0.2;
+  const huls = union(cyl(HULS.ro, zh + 0.5, -0.5), cone(HULS.ro, rAf, HULS.ro - rAf, zh), ngonBlock(8, AF, zh, HULS.z, 0, 0.6));
+  const schotel = diff(union(trechter(S.af, S.z1), prism(ngon(8, S.af), S.z1 - 0.002, S.rand)), union(trechter(S_BINNEN.af, S_BINNEN.z), prism(ngon(8, S_BINNEN.af), S_BINNEN.z - 0.002, S.rand + 1)));
+  const gat = cyl(S.gat, 14, HULS.z - 30, S.rGat, 0, 32);     // door de kegel, vlak langs de huls
+  const sok = sokgat(0, HULS.sok).mirror([0, 0, 1]).translate([0, 0, Z_SOK]);
+  // de gaatjes gaan alleen door de schotel, niet door de huls: rGat - gat is groter dan de halve hoekmaat van het achtkant
+  return { plus: union(diff(schotel, polar(gat, 4, 45)), huls), min: union(sok, cyl(STIJG.boring, HULS.z - Z_SOK + 2, Z_SOK - 1)) };
 }
+/** Alles binnen de buitenkant van huls, schotel en sproeikap: daar komen geen korrels. */
+export const geiservrij = () => union(cyl(HULS.ro, HULS.z + 1, -1), trechter(S.af, S.z1), prism(ngon(8, S.af + 2 * (KAP.mantel.spleet + KAP.mantel.wand)), S.z1 - 0.01, 110));
+/** Binnenkant van de schotel tot de rand, gemeten tot halverwege de wand. */
+export const schotelRuimte = () => union(trechter(S.af - S.wand, S.z1 + 0.6), prism(ngon(8, S.af - S.wand), S.z1 + 0.59, S.rand));
+
+// ---------------------------------------------------------------- sproeikap
+/**
+ * De stoot lucht komt in de binnenklok, keert om, gaat onder de rand door, over de rand van de schotel en door een nauwe spleet omlaag
+ * tussen de korrels. Twee holtes met daartussen een vernauwing laten vooral het hoge geluid niet door. Het water loopt langs de
+ * binnenklok in de schotel, dus het komt niet in de luchtspleet en valt nergens vrij naar beneden.
+ */
 export function sproeikap() {
-  const { ri, wand, zRok, zDak, dak, schuin, vin } = KAP, z1 = zDak + dak, a = 2 * ri, b = a + 2 * wand, k = wand * (SQ2 - 1);
-  const buiten = union(prism(ngon(8, b), zRok, zDak - schuin + k + 0.001), hull(plak(b, zDak - schuin + k), plak(b - 2 * (z1 - zDak + schuin - k), z1 - 0.001)));
-  const binnen = union(prism(ngon(8, a), zRok - 1, zDak - schuin + 0.001), hull(plak(a, zDak - schuin), plak(a - 2 * schuin, zDak - 0.001)));
-  // kroon van V-inkepingen: het water valt in losse stralen en neemt lucht mee
-  const kroon = polar(prism([[-2.6, zRok - 1], [2.6, zRok - 1], [0, zRok + 1.6]], 0, 20).rotate([90, 0, 0]), 16, 11.25);
-  const blad = fin([[HA - PERS + 0.8, HULS.z], [ri + 0.7, HULS.z], [ri + 0.7, zDak - schuin], [ri - schuin + 0.7, zDak + 0.5], [PUNT.r, zDak + 0.5], [PUNT.r, STIJG.zTop], [HA - PERS, STIJG.zTop], [HA - PERS, HULS.z + 0.8]], vin);
-  return union(diff(buiten, binnen, kroon), polar(blad, 4), druipkraag()).subtract(textTop('PICO', 5, z1));
+  const { bel, mantel, zDak, dak, schuin, vin, kegel: k } = KAP, z1 = zDak + dak, mi = S.af + 2 * mantel.spleet, mo = mi + 2 * mantel.wand;
+  const koker = (ai, ao, z0) => diff(prism(ngon(8, ao), z0, zDak + 0.5), prism(ngon(8, ai), z0 - 1, zDak + 1));
+  const kroon = polar(prism([[-2.6, mantel.z0 - 1], [2.6, mantel.z0 - 1], [0, mantel.z0 + 1.6]], 0, 40).rotate([90, 0, 0]), 16, 11.25);
+  const buiten = diff(union(koker(mi, mo, mantel.z0), hull(plak(mo, zDak - 0.001), plak(mo, z1 - 1.6), plak(mo - 3.2, z1 - 0.001))), kroon);
+  // binnenin: schuine hoek onder het dak en een kegel boven de buis, zodat de prop omgebogen wordt in plaats van tegen het dak te slaan
+  const hoek = diff(prism(ngon(8, bel.af + 1), zDak - schuin, zDak + 0.5), hull(plak(bel.af, zDak - schuin - 0.001), plak(bel.af - 2 * schuin, zDak - 0.001)));
+  const splitser = cone(0.4, k.r, zDak - k.z + 0.01, k.z), ri = bel.af / 2, ro = ri + bel.wand;
+  const blad = fin([[HA - PERS + 0.8, 66], [ri + 0.5, 70], [ri + 0.5, zDak + 0.5], [PUNT.r, zDak + 0.5], [PUNT.r, HULS.z], [HA - PERS, HULS.z], [HA - PERS, 66.8]], vin);
+  const web = fin([[ro - 0.5, S.rand + 2], [mi / 2 + 0.5, S.rand + 2], [mi / 2 + 0.5, zDak + 0.5], [ro - 0.5, zDak + 0.5]], vin);
+  return union(buiten, koker(bel.af, 2 * ro, bel.z0), hoek, splitser, polar(blad, 4), polar(web, 4)).subtract(textTop('PICO', 7, z1));
 }
 
 // ---------------------------------------------------------------- klem

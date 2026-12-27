@@ -40,7 +40,7 @@ export const PROCES = {
 export const FILAMENT = {};
 /** Alleen voor "high speed"-PLA; Orca's eigen Generic PLA High Speed staat ook op 18. Scheelt ruim 20 % tijd. */
 export const SNELLE_PLA = { filament_max_volumetric_speed: 18 };
-/** Voor bed en testpot: de vloer van 2,4 mm (12 lagen) wordt massief. Met 5 + 5 blijven laag 6 en 7 open infill, en met 7 + 5 een ringetje onder de wand. */
+/** Voor de bedden: de vloer van 2,4 mm (12 lagen) wordt massief. Met 5 + 5 blijven laag 6 en 7 open infill, en met 7 + 5 een ringetje onder de wand. */
 export const MASSIEVE_VLOER = { bottom_shell_layers: 8, top_shell_layers: 5 };
 export const BRIM = { brim_type: 'outer_only', brim_width: 5, brim_object_gap: 0.1 };
 

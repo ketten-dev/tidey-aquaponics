@@ -3,13 +3,13 @@ import * as sifon from './sifon.js';
 import * as geiser from './geiser.js';
 import * as bed from './bed.js';
 import { samenstelling } from './samenstelling.js';
-import { printstand, overhang, maat } from './lib.js';
-import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, HULS } from './params.js';
+import { printstand, overhang, maat, meshOf } from './lib.js';
+import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, VLOER, ZADEL, SCHOTEL, G } from './params.js';
 import { alleRondes, toestand, geiserstippen, stroompad, MOMENT, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
 import { box, cyl, union, at, rad } from './lib.js';
 
 // paren die elkaar licht mogen raken (klempassing), met het maximale overlapvolume in mm3
-const KLEM = [['Kapje', 'Standpijp', 25], ['Sproeikap', 'Stijgbuis', 40], ['Voet', 'Kamer', 80], ['Klem', 'Stijgbuis', 40], ['Verlengstuk', 'Kamer', 40],
+const KLEM = [['Kapje', 'Standpijp', 25], ['Sproeikap', 'Groeibed', 40], ['Sproeikap', 'Minibed', 40], ['Stijgbuis', 'Groeibed', 60], ['Stijgbuis', 'Minibed', 60], ['Voet', 'Kamer', 80], ['Klem', 'Stijgbuis', 40], ['Verlengstuk', 'Kamer', 40],
   ['Verlengstuk', 'Stijgbuis', 40], ['Verlengstuk', 'Verlengstuk', 40], ['Stijgbuis', 'Kamer', 40]];
 const mag = (A, B, a = A.replace(/^geiser/i, '').toLowerCase(), b = B.replace(/^geiser/i, '').toLowerCase()) => KLEM.map(([p, q, v]) => [p.toLowerCase(), q.toLowerCase(), v]).find(([p, q]) => (a.startsWith(p) && b.startsWith(q)) || (a.startsWith(q) && b.startsWith(p)))?.[2] ?? 0.5;
 let fout = 0;
@@ -22,10 +22,10 @@ for (const [naam, d] of Object.entries({ ...sifon.delen(), ...geiser.delen(), ..
     `${naam.padEnd(13)} ${m.map((q) => q.toFixed(1)).join(' x ').padEnd(22)} ${(d.s.volume() / 1000).toFixed(1).padStart(6)} cm3  overhang ${o.mm2.toFixed(0)} mm2`);
 }
 const raakt = (A, B) => { const a = A.boundingBox(), b = B.boundingBox(); return [0, 1, 2].every((k) => a.min[k] < b.max[k] && b.min[k] < a.max[k]); };
-for (const liter of Object.keys(KUBUS).map(Number)) for (const st of Object.keys(CREST)) {
+for (const welk of ['groot', 'mini']) for (const liter of Object.keys(KUBUS).map(Number)) for (const st of Object.keys(CREST)) {
   if (liter !== 10 && st !== 'L') continue;
-  console.log(`Passing ${liter} L, standpijp ${st}`);
-  const L = samenstelling(liter, st, true);
+  console.log(`Passing ${welk === 'mini' ? 'minibed' : 'groeibed'} ${liter} L, standpijp ${st}`);
+  const L = samenstelling(liter, st, true, welk);
   let n = 0;
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
     if (!raakt(L[i].s, L[j].s)) continue;
@@ -34,11 +34,22 @@ for (const liter of Object.keys(KUBUS).map(Number)) for (const st of Object.keys
   }
   console.log(`  ${n} paren vergeleken`);
 }
-{
-  // boven de huls moet de sproeikap de spleet rond de stijgbuis afdekken, anders loopt opgepompt water terug de bak in
-  const vast = at(union(samenstelling(10, 'L').map((d) => d.s)), [-GEISER[0], -GEISER[1]]), ring = (z) => cyl(HULS.ro, 0.1, z).subtract(cyl(STIJG.boring + 0.5, 1, z - 0.5)).subtract(vast).volume() / 0.1;
-  const open = Math.max(ring(HULS.z + 0.2), ring(HULS.z + 1)); meld(open < 5, `spleet langs de stijgbuis onder de sproeikap: ${open.toFixed(1)} mm2 open`);
+for (const welk of ['groot', 'mini']) {
+  const naam = welk === 'mini' ? 'Minibed' : 'Groeibed', b = bed.bed(welk), { geiser: g, van, tot } = bed.BEDDEN[welk], L = samenstelling(10, 'L', false, welk), S = (n) => L.find((d) => d.naam === n).s;
+  // eerste laag: geen losse stukjes die van de printplaat komen
+  const eilanden = b.slice(-VLOER + 0.1).decompose().map((d) => d.area()); meld(eilanden.length === 3 && Math.min(...eilanden) > 250, `${naam}: eerste laag ${eilanden.map((a) => a.toFixed(0)).join(', ')} mm2`);
+  // de opwaartse kracht van de kamer moet op de schouder in het bed komen: 1 mm omhoog en de buis zit vast
+  const klem = S('Stijgbuis').translate([0, 0, 1]).intersect(b).volume(); meld(klem > 20, `${naam}: stijgbuis stuit in de sok (${klem.toFixed(0)} mm3 bij 1 mm omhoog)`);
+  // zwaartepunt met vol bed en natte korrels moet binnen de steunpunten op het glas vallen, anders wipt het bed naar binnen
+  const mp = (s) => { const { v, t } = meshOf(s); let V = 0, X = 0, Y = 0; for (let i = 0; i < t.length; i += 3) { const [p, q, r] = [0, 1, 2].map((k) => [0, 1, 2].map((n) => v[3 * t[i + k] + n])), d = (p[0] * (q[1] * r[2] - q[2] * r[1]) + p[1] * (q[2] * r[0] - q[0] * r[2]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6; V += d; X += d * (p[0] + q[0] + r[0]) / 4; Y += d * (p[1] + q[1] + r[1]) / 4; } return [V, X / V, Y / V]; };
+  const [v0, x0, y0] = mp(b), [v1, x1, y1] = mp(bed.lecaRuimte(0, 60, welk)), som = (v0 * 1.1 * (x0 + y0) + v1 * 0.8 * (x1 + y1)) / (v0 * 1.1 + v1 * 0.8), grens = tot - ZADEL.gleuf / 2;
+  meld(som < grens, `${naam}: zwaartepunt ${((grens - som) / Math.SQRT2).toFixed(0)} mm binnen de steunlijn`);
+  // sproeikap: lucht heeft een nauwe spleet over de schotelrand, het water eigen gaatjes eronder
+  const kap = S('Sproeikap'), rond = (r, z) => cyl(r, 0.1, z, ...g), spleet = (rond(23, SCHOTEL.rand - 1).subtract(kap).subtract(b).decompose().sort((p, q) => p.volume() - q.volume()));
+  const lucht = spleet.filter((d) => { const q = d.boundingBox(); return q.max[0] - q.min[0] > 41; }).reduce((q, d) => q + d.volume() / 0.1, 0);
+  meld(lucht > 100 && lucht < 160, `${naam}: luchtspleet van de sproeikap ${lucht.toFixed(0)} mm2`);
 }
+meld(G.trip - G.rand > 28 && G.voet > 5, `kamer: ${(G.trip - G.rand).toFixed(0)} mm water onder het ontsteekpeil, voet ${G.voet.toFixed(0)} mm boven de bodem`);
 console.log('Waterverloop (berekend, 1 L/min lucht)');
 const DUUR = FASEN.reduce((s, f) => s + f[1], 0);
 meld(Math.abs(DUUR / SLAG - Math.round(DUUR / SLAG)) < 1e-9, `lus van ${DUUR.toFixed(1)} s is een heel aantal stoten van de geiser`);
