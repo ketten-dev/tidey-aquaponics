@@ -179,8 +179,8 @@ void main(){
     uit = vec4(mix(kleur.rgb, vec3(1.), s)*kleur.a, kleur.a); return;
   }
   vec3 c = pow(kleur.rgb, vec3(2.2));
-  if (!gl_FrontFacing) {                                   // binnenkant van het materiaal: het snijvlak
-    float s = dot(snede.xyz, snede.xyz) < .5 ? 0. : smoothstep(.35, .5, abs(fract((gl_FragCoord.x + gl_FragCoord.y)/11.) - .5));
+  if (soort == 4 || !gl_FrontFacing) {                     // het snijvlak, of de binnenkant van het materiaal
+    float s = soort != 4 && dot(snede.xyz, snede.xyz) < .5 ? 0. : smoothstep(.35, .5, abs(fract((gl_FragCoord.x + gl_FragCoord.y)/11.) - .5));
     c = mix(c, vec3(1.), .30)*mix(1., .66, s);
   } else {
     vec3 n = normalize(N), v = normalize(oog - w), h = normalize(licht + v);
@@ -294,12 +294,12 @@ function vorm(r) {
   return m.aantal;
 }
 /** Vult het vlak as k = plek binnen een mesh. De stencil telt voor- en achterkanten: waar ze niet tegen elkaar wegvallen, snijdt het vlak de mesh. */
-function deksel(r, k, plek, [telSnede, telPeil], [vulSnede, vulPeil]) {
+function deksel(r, k, plek, [telSnede, telPeil], [vulSnede, vulPeil], soort = 3) {
   const l = mesh(r.g).l;
   gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.colorMask(false, false, false, false);
   gl.clear(gl.STENCIL_BUFFER_BIT); gl.stencilFunc(gl.ALWAYS, 0, 255);
   gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.DECR_WRAP); gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.INCR_WRAP);
-  gl.uniform1i(U.soort, 1); gl.uniform4fv(U.snede, telSnede); gl.uniform2fv(U.peil, telPeil); gl.drawArrays(gl.TRIANGLES, 0, vorm(r)); gl.uniform1i(U.soort, 3);
+  gl.uniform1i(U.soort, 1); gl.uniform4fv(U.snede, telSnede); gl.uniform2fv(U.peil, telPeil); gl.drawArrays(gl.TRIANGLES, 0, vorm(r)); gl.uniform1i(U.soort, soort);
   gl.colorMask(true, true, true, true); gl.enable(gl.DEPTH_TEST); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
   gl.uniform4fv(U.snede, vulSnede); gl.uniform2fv(U.peil, vulPeil);
   const S = l.map((w) => w + 2), T = r.p.map((w) => w - 1); S[k] = 0; T[k] = plek; gl.uniform3fv(U.S, S); gl.uniform3fv(U.T, T);
@@ -421,10 +421,10 @@ function snedeVlak() {
   return [...n, s * st.plek];
 }
 const snedeBereik = () => { const [a, b] = kader(delen.filter((d) => d.alpha === 1)); return [a[snedeAs()], b[snedeAs()]]; };
-function snedeStart() {                                      // begin door de hartlijn van sifon of geiser; bij de kap net naast de vinnen
+function snedeStart() {                                      // begin door de hartlijn van sifon of geiser
   if (st.snede === 'geen') return;
   const [a, b] = snedeBereik(), k = snedeAs();
-  const as = pomp() ? plek().geiser : plek().sifon, naast = st.dicht === 'kap' ? 1.4 : 0, begin = inBak() ? [as[0], as[1] - naast, 30][k] : { A: [107, 107, 30], B: [76, 118, 6], C: [73, 73, 40], D: [104, 142, 30] }[st.beeld][k];
+  const as = pomp() ? plek().geiser : plek().sifon, begin = inBak() ? [as[0], as[1], 30][k] : { A: [107, 107, 30], B: [76, 118, 6], C: [73, 73, 40], D: [104, 142, 30] }[st.beeld][k];
   st.plek = Math.min(b, Math.max(a, begin));
 }
 
@@ -452,6 +452,9 @@ function schets(alleenId = false) {
     const q = zet(d, i);
     gl.uniform1i(U.soort, alleenId ? 2 : 0); gl.uniform4f(U.kleur, ...d.kleur, 1); gl.uniform1f(U.gloei, st.gekozen === d.naam ? 0.6 : 0);
     gl.bindVertexArray(q.vlak); gl.drawArrays(gl.TRIANGLES, 0, q.aantal);
+    // dicht snijvlak: zonder schijnt alles wat in de wand klemt erdoorheen, zoals de vinnen van de sproeikap
+    const r = { g: d.g, d: d.d, p: plekVan(d) };
+    if (geraakt(r)) { deksel(r, snedeAs(), st.plek, [snedeVlak(), ALLES], [HEEL, ALLES], alleenId ? 2 : 4); gl.uniform4fv(U.snede, snedeVlak()); }
   }
   gl.disable(gl.POLYGON_OFFSET_FILL);
   if (alleenId) return;
@@ -479,7 +482,7 @@ function onderdeelOp(px, py) {
   // buiten beeld tekenen met een eigen kleur per onderdeel, zonder afgevlakte randen
   const s = canvas.width / canvas.clientWidth, p = new Uint8Array(4), fb = gl.createFramebuffer(), rb = [gl.createRenderbuffer(), gl.createRenderbuffer()];
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-  [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([soort, plek], i) => {
+  [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH24_STENCIL8, gl.DEPTH_STENCIL_ATTACHMENT]].forEach(([soort, plek], i) => {
     gl.bindRenderbuffer(gl.RENDERBUFFER, rb[i]); gl.renderbufferStorage(gl.RENDERBUFFER, soort, canvas.width, canvas.height);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, plek, gl.RENDERBUFFER, rb[i]);
   });

@@ -59,7 +59,7 @@ De bedden hebben een brim. Die verbindt in de eerste laag de haken met de rest v
 2. Steek de verlengstukken in de kamer: **10 L één, 20 L twee, 30 L drie**. Ligt er een dikke bodemlaag in de bak, laat er dan één weg. Een dun laagje siliconen maakt de naden dicht.
 3. Steek de stijgbuis in het bovenste verlengstuk. Beide uiteinden zijn gelijk.
 4. Druk de stijgbuis van onderaf in de achtkantige sok in de bodem van het bed, tot hij stuit. De sok werkt net als die van de verlengstukken. Een volle kamer drijft omhoog, en dankzij de schouder in de sok houdt het gewicht van het bed hem nu tegen. Is de passing wat los, smeer dan een dun laagje siliconen rond het uiteinde.
-5. Druk de sproeikap op de buis in het bed, tot hij op de buis stuit. De buitenste rand valt over de schotel.
+5. Druk de sproeikap op de buis in het bed, tot hij op de buis stuit. De vier vinnen klemmen op de platte kanten van de buis. Hij past in acht standen; met TIDEY naar de voorhoek leest het het best. De buitenste rand valt over de schotel.
 6. Klik de klem om de stijgbuis en leg de luchtslang in het oog.
 
 ![Doorsnede van de sproeikap](renders/sproeikap.png)

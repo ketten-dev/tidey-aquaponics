@@ -212,6 +212,8 @@ Dezelfde dag nog verbeterd na een onafhankelijke narekening:
 
 De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 
+**Past de sproeikap wel op de buis?** Ja. In het model drukken de vier vinnen 0,05 mm in de buitenkant van de buis. Dat is een klempassing, geen fout: de kap van 2.0 klemde met dezelfde maat en paste (gezien), en de nieuwe klemt ruim twee keer zo soepel (berekend). De 3D-kijker liet eerst wel iets anders zien. Hij tekende in een doorsnede geen dicht snijvlak, waardoor de vinnen door de buiswand heen schenen. Dat is op 27 december 2026 hersteld; aan de printbestanden is niets veranderd.
+
 ![Doorsnede van Tidey 2.1 in een bak van 10 liter](renders/geschiedenis/tidey21_doorsnede.jpg)
 
 ## Wat we nog niet weten

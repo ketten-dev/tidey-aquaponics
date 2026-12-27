@@ -4,7 +4,7 @@ import path from 'node:path';
 import { samenstelling } from './samenstelling.js';
 import * as sifon from './sifon.js';
 import { glas, bed, BEDDEN } from './bed.js';
-import { sproeikap } from './geiser.js';
+import { sproeikap, KAPSTAND } from './geiser.js';
 import { box, union, diff, cyl, meshOf, at } from './lib.js';
 import { SIFON, GEISER, CREST, KUBUS, bodemZ, PEIL_VOL, VLOER } from './params.js';
 
@@ -40,13 +40,13 @@ scene('doorsnede', [...L.map(({ naam, s }) => ({ naam, s: s.trimByPlane([0, -1, 
 // 3 minibed met de sifon uit elkaar; de voorhoek is weggesneden
 const D = sifon.delen(), M = BEDDEN.mini, S = (s, z = 0) => at(s, M.sifon, z);
 scene('minibed', [{ naam: 'Minibed', s: diff(bed('mini'), box(...M.sifon, 0.01, 130, 130, 120)) }, { naam: 'StandpijpL', s: S(sifon.standpijp(CREST.L), 95) },
-  { naam: 'Kapje', s: S(sifon.kapje(), 95 + CREST.L + 22) }, { naam: 'Klok', s: S(D.Klok.s.rotate([0, 0, 45]), 195) }, { naam: 'Sproeikap', s: at(sproeikap(), M.geiser, 50) }],
+  { naam: 'Kapje', s: S(sifon.kapje(), 95 + CREST.L + 22) }, { naam: 'Klok', s: S(D.Klok.s.rotate([0, 0, 45]), 195) }, { naam: 'Sproeikap', s: at(sproeikap().rotate([0, 0, KAPSTAND]), M.geiser, 50) }],
   { camera: [690, 330, 400], doel: [52, 52, 118], lens: 82, breed: 1200, hoog: 1500 });
 // 4 geiser in doorsnede
 const zt = (s) => s.translate([-GEISER[0], -GEISER[1], 0]);
 scene('geiser', L.filter(({ naam }) => /Kamer|Voet|Verlengstuk/.test(naam)).map(({ naam, s }) => ({ naam, s: zt(s).trimByPlane([0, -1, 0], 0) })),
   { camera: [130, 520, -110], doel: [4, 0, bodemZ(10) + 48], lens: 150, breed: 1100, hoog: 1300 });
 // 5 sproeikap en aansluiting van de stijgbuis in doorsnede
-scene('sproeikap', L.filter(({ naam }) => /Groeibed|Sproeikap|Stijgbuis/.test(naam)).map(({ naam, s }) => ({ naam, s: zt(s).trimByPlane([0, -1, 0], 1.4).trimByPlane([-1, 0, 0], -38).trimByPlane([0, 0, 1], -40) })),
+scene('sproeikap', L.filter(({ naam }) => /Groeibed|Sproeikap|Stijgbuis/.test(naam)).map(({ naam, s }) => ({ naam, s: zt(s).trimByPlane([0, -1, 0], 0).trimByPlane([-1, 0, 0], -38).trimByPlane([0, 0, 1], -40) })),
   { camera: [150, 520, 190], doel: [3, 0, 40], lens: 128, breed: 1100, hoog: 1300 });
 console.log('scenes in', uit);

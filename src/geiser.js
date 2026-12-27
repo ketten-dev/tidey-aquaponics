@@ -19,6 +19,8 @@ const V_SOK = 12.0, V_AF = 15.6;                          // verlengstuk: sokdie
 /** Sproeikap als geluiddemper. bel = binnenklok (vangt de stoot en laat het water in de schotel zakken), mantel = over de schotelrand heen. */
 const KAP = { bel: { af: 30.0, wand: 1.6, z0: 68.5 }, mantel: { spleet: 0.9, wand: 2.4, z0: 64.0 }, zDak: 95.0, dak: 2.4, schuin: 4.0, vin: 1.6, kegel: { z: 85.0, r: 8.5 } };
 const Z_STIJG = Z_SOK - STIJG_LEN;                        // onderkant stijgbuis
+/** Stand van de kap in de bak: tekst leesbaar vanaf de voorhoek, vinnen op de diagonalen en dus buiten de doorsnedes. Hij past in acht standen. */
+export const KAPSTAND = 135;
 const VINHOEK = 30;                                       // 6 vinnen op 30 + 60k: hoeken van het zeskant
 
 // ---------------------------------------------------------------- hulpvormen
@@ -175,7 +177,7 @@ export function delen() {
     Voet: { s: v, om: false, mont: diep(v) },
     Stijgbuis: { s, om: (x) => printstand(x.rotate([0, -90, 0])), mont: () => [s] },          // liggend, dakje van de boring boven
     Verlengstuk: { s: e, om: true, mont: (l) => Array.from({ length: nVerleng(l) }, (_, i) => e.translate([0, 0, -i * STIJG.deel])) },
-    Sproeikap: { s: p, om: true, mont: () => [p] },
+    Sproeikap: { s: p, om: true, mont: () => [p.rotate([0, 0, KAPSTAND])] },
     Klem: { s: c, om: false, mont: () => [c.rotate([0, 0, 45])] },                             // slangoog naar de hoek van de bak
   };
 }

@@ -87,7 +87,7 @@ function tabel(maat, R, welk) {
   return (inhoudstabel[welk + maat] = { hs, v, som: v.at(-1), klok: mlTussen(R.klok, LAAG, rok) + mlTussen(R.kap, rok, C) });
 }
 /**
- * Weg door de sproeikap in een vlak net naast de vinnen: punten [afstand tot de as, z]. Water: om de kegel heen, langs de binnenklok in de
+ * Weg door de sproeikap in een vlak tussen de vinnen door: punten [afstand tot de as, z]. Water: om de kegel heen, langs de binnenklok in de
  * schotel. Lucht: onder de binnenklok door, over de schotelrand en door de spleet omlaag. Onder: langs de huls naar het bed, vanaf een gaatje.
  */
 const KAPPAD = {
@@ -258,8 +258,8 @@ export function geiserstippen(c, nu, t) {
   const langs = (pad, s) => { let k = 1; for (; k < pad.length; k++) { const l = Math.hypot(pad[k][0] - pad[k - 1][0], pad[k][1] - pad[k - 1][1]); if (s <= l) { const f = s / l; return pad[k - 1].map((w, n) => w + (pad[k][n] - w) * f); } s -= l; } return null; };
   const sinds = (p0) => (g.p - p0) * slag, vol = W.schotel ? W.schotel[1] : -1e4;
   for (let i = 0; i < 40; i++) {
-    const s = 190 * (sinds(t1) - (t2 - t1) * slag * spreid(i)), x = s > 0 && langs(c.kap.water, s); if (x && x[1] > vol) uit.push([(i % 2 ? 1 : -1) * x[0], -2.4 - 0.8 * toeval(i, 9), x[1], 1.3, 'druppel']);
-    const u = 420 * (sinds(t2) - 0.16 * spreid(i)), y = u > 0 && langs(c.kap.lucht, u); if (y) uit.push([(i % 2 ? 1 : -1) * y[0], -2.4 - 0.8 * toeval(i, 10), y[1], 1, 'lucht', 0.6]);
+    const s = 190 * (sinds(t1) - (t2 - t1) * slag * spreid(i)), x = s > 0 && langs(c.kap.water, s); if (x && x[1] > vol) uit.push([(i % 2 ? 1 : -1) * x[0], -1.2 - 0.6 * toeval(i, 9), x[1], 1.3, 'druppel']);
+    const u = 420 * (sinds(t2) - 0.16 * spreid(i)), y = u > 0 && langs(c.kap.lucht, u); if (y) uit.push([(i % 2 ? 1 : -1) * y[0], -1.2 - 0.6 * toeval(i, 10), y[1], 1, 'lucht', 0.6]);
   }
   for (let i = 0; i < 24; i++) {                              // de vier gaatjes staan op 45 graden; je ziet de achterste twee
     const na = ((g.p - t1 + 1) % 1) * slag, s = 60 * (na - 0.9 * spreid(i)), x = s > 0 && langs(c.kap.onder, s), hk = (i % 2 ? -45 : -135) * Math.PI / 180;
