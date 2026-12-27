@@ -1,4 +1,4 @@
-// Geiserpomp van de Pico 2: kamer met J-buis, voet, stijgbuis, verlengstuk, huls met schotel (in het bed), sproeikap en klem.
+// Geiserpomp van de Tidey: kamer met J-buis, voet, stijgbuis, verlengstuk, huls met schotel (in het bed), sproeikap en klem.
 // Alles rond de geiseras (0,0). Kamer en voet zijn in zt (hoogte boven de kombodem) getekend en gaan pas op het eind naar z.
 import { G, STIJG, STIJG_LEN, HULS, SCHOTEL, SLANG, PERS, KUBUS, VLOER, Z_SOK, bodemZ } from './params.js';
 import { cyl, cone, box, union, diff, common, hull, poly2, prism, revolve, fin, ngon, ngonBlock, polar, textTop, textSide, printstand, SQ2 } from './lib.js';
@@ -85,7 +85,7 @@ export function kamer() {
   const lijf = union(diff(union(huid, vinnen), cyl(G.ch, G.plafond - G.rand + 1, G.rand - 1)),
                      ngonBlock(6, TROM.af, G.plafond, G.top, TROM.cb, TROM.ct), pilaar(), jbuis());
   const zt = (G.plafond + TROM.cb + G.top - TROM.ct) / 2, r = TROM.af / 2;
-  return diff(lijf, jholte(), kanaal(), textSide('KETTEN', 4, r, zt, 60, 0.5), textSide('PICO', 4, r, zt, 120, 0.5), textSide('AIR>', 4, r, zt, 300, 0.5))
+  return diff(lijf, jholte(), kanaal(), textSide('KETTEN', 4, r, zt, 60, 0.5), textSide('TIDEY', 4, r, zt, 120, 0.5), textSide('AIR>', 4, r, zt, 300, 0.5))
     .translate([0, 0, bodemZ(10)]);
 }
 
@@ -149,7 +149,7 @@ export function sproeikap() {
   const splitser = cone(0.4, k.r, zDak - k.z + 0.01, k.z), ri = bel.af / 2, ro = ri + bel.wand;
   const blad = fin([[HA - PERS + 0.8, 66], [ri + 0.5, 70], [ri + 0.5, zDak + 0.5], [PUNT.r, zDak + 0.5], [PUNT.r, HULS.z], [HA - PERS, HULS.z], [HA - PERS, 66.8]], vin);
   const web = fin([[ro - 0.5, S.rand + 2], [mi / 2 + 0.5, S.rand + 2], [mi / 2 + 0.5, zDak + 0.5], [ro - 0.5, zDak + 0.5]], vin);
-  return union(buiten, koker(bel.af, 2 * ro, bel.z0), hoek, splitser, polar(blad, 4), polar(web, 4)).subtract(textTop('PICO', 7, z1));
+  return union(buiten, koker(bel.af, 2 * ro, bel.z0), hoek, splitser, polar(blad, 4), polar(web, 4)).subtract(textTop('TIDEY', 7, z1));
 }
 
 // ---------------------------------------------------------------- klem

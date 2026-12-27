@@ -16,7 +16,7 @@ const HIER = path.dirname(fileURLToPath(import.meta.url));
 const BASIS = path.join(HIER, 'orca_basis.json');
 export const ORCA_EXE = process.env.ORCA_EXE ?? 'J:\\PortableApps\\PortableApps\\OrcaSlicerPortable\\orca-slicer.exe';
 /** Eigen werkmap en datadir, los van %APPDATA%\OrcaSlicer. */
-export const WERK = process.env.PICO_ORCA_WERK ?? path.join(os.tmpdir(), 'pico2_orca');
+export const WERK = process.env.TIDEY_ORCA_WERK ?? path.join(os.tmpdir(), 'tidey_orca');
 
 export const PROFIEL = {
   machine: 'Bambu Lab P2S 0.4 nozzle', process: '0.20mm Standard @BBL P2S', filament: 'Generic PLA @BBL P2S',

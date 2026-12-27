@@ -1,6 +1,6 @@
 # Licentie
 
-Pico 2 © 2026 Ketten. Het ontwerp, de broncode, de printbestanden, de afbeeldingen en de teksten in deze repo vallen onder [Creative Commons Naamsvermelding-NietCommercieel-GelijkDelen 4.0 Internationaal](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.nl) (CC BY-NC-SA 4.0). De volledige tekst staat op <https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.nl>.
+Tidey © 2026 Ketten. Het ontwerp, de broncode, de printbestanden, de afbeeldingen en de teksten in deze repo vallen onder [Creative Commons Naamsvermelding-NietCommercieel-GelijkDelen 4.0 Internationaal](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.nl) (CC BY-NC-SA 4.0). De volledige tekst staat op <https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.nl>.
 
 Je mag het printen, aanpassen en delen, zolang je:
 

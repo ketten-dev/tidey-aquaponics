@@ -1,9 +1,9 @@
 {
-  "name": "pico-2",
+  "name": "tidey",
   "private": true,
   "license": "CC-BY-NC-SA-4.0",
   "type": "module",
   "engines": { "node": ">=22" },
-  "description": "Pico 2: 1-plant aquaponics op een Nano-Cube, volledig in code (Manifold-kernel in vendor/, zonder FreeCAD)",
+  "description": "Tidey: 1-plant aquaponics op een Nano-Cube, volledig in code (Manifold-kernel in vendor/, zonder FreeCAD)",
   "scripts": { "build": "node src/build.js", "check": "node src/check.js", "kijker": "node src/kijker.js" }
 }

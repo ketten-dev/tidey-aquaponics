@@ -1,4 +1,4 @@
-"""Renders van de Pico 2 met Blender (zonder venster):
+"""Renders van de Tidey met Blender (zonder venster):
 blender -b -P src/render.py -- <map met stl + scene.json> <uitvoer.png>
 scene.json: { delen: [{stl, kleur, ruw, glas}], camera: [x,y,z], doel: [x,y,z], lens, breed, hoog }"""
 import bpy, json, math, os, sys

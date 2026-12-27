@@ -1,19 +1,19 @@
 <!doctype html>
-<!-- Gemaakt door src/kijker.js uit github.com/ketten-dev/pico-2-aquaponics. Niet met de hand aanpassen. -->
+<!-- Gemaakt door src/kijker.js uit github.com/ketten-dev/tidey-aquaponics. Niet met de hand aanpassen. -->
 <html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pico 2 in 3D | Ketten</title>
-<meta name="description" content="Groeibed voor één plant op een nano-aquarium, met zelfstartende sifon en geiserpomp. Bekijk het 3D-geprinte ontwerp van alle kanten.">
-<link rel="canonical" href="https://ketten.nl/pico-2">
+<title>Tidey, eb-en-vloedbed in 3D | Ketten</title>
+<meta name="description" content="Eb-en-vloedbed voor één plant op een nano-aquarium, met zelfstartende sifon en geiserpomp. Bekijk het 3D-geprinte ontwerp van alle kanten.">
+<link rel="canonical" href="https://ketten.nl/tidey">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ketten">
 <meta property="og:locale" content="nl_NL">
-<meta property="og:url" content="https://ketten.nl/pico-2">
-<meta property="og:title" content="Pico 2 in 3D | Ketten">
-<meta property="og:description" content="Groeibed voor één plant op een nano-aquarium, met zelfstartende sifon en geiserpomp. Bekijk het 3D-geprinte ontwerp van alle kanten.">
-<meta property="og:image" content="https://ketten.nl/pico-2/pico-2-og.jpg">
+<meta property="og:url" content="https://ketten.nl/tidey">
+<meta property="og:title" content="Tidey, eb-en-vloedbed in 3D | Ketten">
+<meta property="og:description" content="Eb-en-vloedbed voor één plant op een nano-aquarium, met zelfstartende sifon en geiserpomp. Bekijk het 3D-geprinte ontwerp van alle kanten.">
+<meta property="og:image" content="https://ketten.nl/tidey/tidey-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Groen groeibed met de naam Ketten op de hoek van een glazen kubus, met daaronder de geiserpomp in het water">
@@ -91,7 +91,7 @@ canvas.bezig { cursor: grabbing; }
 </head>
 <body>
 <aside>
-  <h1>Pico 2 in 3D</h1>
+  <h1>Tidey in 3D</h1>
   <fieldset><legend>Bekijk</legend><div class="keuze" id="beeld"></div></fieldset>
   <div id="bakkeuze">
     <fieldset><legend>Bed</legend><div class="keuze" id="bed"></div></fieldset>
@@ -102,15 +102,15 @@ canvas.bezig { cursor: grabbing; }
   <p class="hulp" id="plaatinfo" style="margin-bottom:18px" hidden></p>
   <fieldset><legend>Doorsnede</legend><div class="keuze" id="snede"></div><input type="range" id="snedeplek" min="0" max="1000" aria-label="Plek van de doorsnede" hidden></fieldset>
   <section><h2>Onderdelen</h2><ul id="delen"></ul></section>
-  <section><h2>Zelf zoiets bouwen?</h2><p class="hulp">Dit is de negende versie. Lees eerst <a href="https://ketten.nl/pico-2/ontwikkeling">wat er bij de vorige acht misging</a>, met per fout de oorzaak en wat wel werkt.</p></section>
+  <section><h2>Zelf zoiets bouwen?</h2><p class="hulp">Dit is de negende versie. Lees eerst <a href="https://ketten.nl/tidey/ontwikkeling">wat er bij de vorige acht misging</a>, met per fout de oorzaak en wat wel werkt.</p></section>
   <section><h2>Waarom een startsifon?</h2><p class="hulp">Een hevel begint pas te zuigen als zijn pijp helemaal vol water staat. Het luchtpompje geeft maar een klein straaltje, en in een gewone pijp loopt dat langs de wand weg: er blijft lucht in en het bed blijft vol. Daarom heeft de standpijp bovenin een smalle keel, waarin zelfs een straaltje een prop vormt. Het kapje houdt de ruimte erboven klein, zodat er bijna geen lucht weg hoeft.</p></section>
   <p class="hulp">Slepen draait, scrollen zoomt, slepen met de rechtermuisknop verschuift. Klik op een onderdeel voor uitleg.</p>
   <p class="hulp" style="margin-top:12px" id="waterhulp">Het waterverloop is berekend voor 1 L/min lucht en nog niet nagemeten. Vullen en leeglopen gaan in beeld veel sneller dan in het echt; de echte duur staat onder elke fase. Met Ware snelheid zie je de ronde zoals hij in het echt gaat. Witte stipjes laten zien hoe het water gaat, gele hoe de lucht gaat; in de sifon is hun snelheid niet op schaal. De geiser van dichtbij speelt vertraagd, tenzij Ware snelheid aan staat. De hydrokorrels zijn weggelaten.</p>
-  <p class="hulp" style="margin-top:12px">De eerste versie is geprint en werkt. Wat je hier ziet is de verbeterde versie, die is nog niet geprint. Een ontwerp van <a href="https://ketten.nl">Ketten</a>. De handleiding en printbestanden staan op <a href="https://github.com/ketten-dev/pico-2-aquaponics">GitHub</a>.</p>
+  <p class="hulp" style="margin-top:12px">De eerste versie is geprint en werkt. Wat je hier ziet is de verbeterde versie, die is nog niet geprint. Tidey heette tot 27 december 2026 Pico 2. Een ontwerp van <a href="https://ketten.nl">Ketten</a>. De handleiding en printbestanden staan op <a href="https://github.com/ketten-dev/tidey-aquaponics">GitHub</a>.</p>
 </aside>
 <main>
   <div class="beeld">
-  <canvas id="c" tabindex="0" aria-label="3D-beeld van de Pico 2. Pijltjestoetsen draaien, plus en min zoomen."></canvas>
+  <canvas id="c" tabindex="0" aria-label="3D-beeld van de Tidey. Pijltjestoetsen draaien, plus en min zoomen."></canvas>
   <a class="terug" href="https://ketten.nl/"><span aria-hidden="true">← </span>Ketten</a>
   <div class="stand"><button data-stand="schuin">Schuin</button><button data-stand="voor">Voor</button><button data-stand="zij">Zij</button><button data-stand="boven">Boven</button></div>
   <div id="kaart" hidden></div>

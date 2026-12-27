@@ -1,4 +1,4 @@
-// Pico 2: sifon rond de eigen as (0,0). zitting() en korf() horen bij de bedden; de rest zijn losse delen.
+// Tidey: sifon rond de eigen as (0,0). zitting() en korf() horen bij de bedden; de rest zijn losse delen.
 import { SEG, VLOER, BORING_R, KEEL, CREST, PIJP_R, UITLOOP_Z, CONUS, CONUS_SPEL, RAND_R, TRECHTER_R, KAPJE, ZIT_R, BAJ, KLOK,
          SNORKEL, GOOT, KORF, PERS } from './params.js';
 import { SQ2, cyl, box, union, diff, hull, poly2, revolve, fin, ngonBlock, prism, polar, rad,
@@ -93,7 +93,7 @@ export function klok() {
   const sleuf = [120, 240].map((a) => sector(rh(k.ri - 1, ro + 1, z0 - 1, k.sleufH), a - 39, a + 39));
   // opschrift leesbaar vanaf de voorkant van het bed (richting +x+y); pijl = rechtsom vergrendelen
   const rp = 11.4, pt = (r, a) => [r * Math.cos(rad(a)), r * Math.sin(rad(a))];
-  const tekst = union(textTop('PICO', 5.5, zt, 0, 0.6, 0, 0.5), textTop('DICHT', 3.4, zt, 0, -6.6, 0, 0.5),
+  const tekst = union(textTop('TIDEY', 4.4, zt, 0, 0.6, 0, 0.5), textTop('DICHT', 3.4, zt, 0, -6.6, 0, 0.5),
     sector(rh(rp - 0.6, rp + 0.6, zt - 0.5, zt + 1), 44, 145),
     prism([pt(rp - 1.8, 45), pt(rp + 1.8, 45), pt(rp, 30)], zt - 0.5, zt + 1)).rotate([0, 0, 135]);
   return union(diff(union(rond, kant, buis, brug, vleugel.rotate([0, 0, 120]), vleugel.rotate([0, 0, 240])), hol, punt, kanaal, ...opening, ...sleuf, tekst),

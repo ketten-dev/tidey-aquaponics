@@ -1,8 +1,10 @@
-# Pico 2
+# Tidey
+
+**Eb-en-vloedbed van Ketten, om zelf te 3D-printen.** De naam is een samentrekking van *tide* (getij) en *tidy* (netjes). Tot 27 december 2026 heette dit ontwerp Pico 2.
 
 Groeibed voor één plant op de hoek van een Dennerle Nano-Cube, met een zelfstartende sifon en een geiserpomp op lucht. Alles is geprint. Je hebt alleen een luchtpompje, luchtslang 4/6 en wat aquariumsiliconen of zuurvrije vaseline nodig.
 
-![Pico 2 op een 10 L-kubus](renders/overzicht.png)
+![Tidey op een 10 L-kubus](renders/overzicht.png)
 
 **Status: de eerste versie is geprint en werkt.** Sifon en geiser geven samen een bed dat vanzelf vol- en leegloopt. De versie die hier staat moet de problemen oplossen die daarbij bovenkwamen: loslatende haken bij het printen, een lawaaiige geiser, een pomp die omhoog dreef en lucht die onder de kamer uit liep. Deze versie is met de computer gecontroleerd en slicet zonder fouten, maar is **nog niet geprint**. De debieten hieronder zijn berekend (geiser ±40 %), en hoeveel stiller hij is weten we pas als hij draait.
 
@@ -14,7 +16,7 @@ Lees dan eerst [CHANGELOG.md](CHANGELOG.md). Daarin staan de negen versies tot n
 
 Een hevel begint pas te zuigen als zijn pijp helemaal vol water staat. Het luchtpompje brengt maar 0,14 tot 0,25 liter water per minuut omhoog. In een gewone standpijp van 16 mm loopt zo'n straaltje langs de wand naar beneden: er blijft lucht in de pijp, de hevel start niet en het bed blijft vol. Daarvoor is vijf tot tien keer zoveel water nodig.
 
-Daarom zitten er drie dingen in Pico 2:
+Daarom zitten er drie dingen in Tidey:
 
 - **De smalle keel** (4,8 mm) in de standpijp. Daarin vormt zelfs een straaltje een prop, en die neemt de lucht mee naar beneden. Dit is het belangrijkste deel.
 - **Het kapje** over de pijp houdt de ruimte erboven klein. Er hoeft nog maar ongeveer 0,1 ml lucht weg in plaats van 2,5 tot 3 ml.
@@ -24,7 +26,7 @@ De grens ligt volgens de berekening rond 0,07 L/min (tussen 0,04 en 0,15). Een b
 
 ## In 3D bekijken
 
-Kijk op [ketten.nl/pico-2](https://ketten.nl/pico-2), of download [Pico2_3D.html](Pico2_3D.html) en dubbelklik erop. Je ziet het groeibed of het minibed in de bak en de vier printplaten, met doorsnede en uit elkaar. Met **Afspelen** zie je een hele ronde: vullen, starten, leeglopen en stoppen. **Sifon dichtbij**, **Geiser dichtbij** en **Kap dichtbij** laten zien welke weg het water en de lucht nemen; geiser en kap spelen dan vertraagd. Een hele ronde duurt in het echt één tot vijf minuten. In beeld gaat het vullen twee tot tien keer zo snel, tenzij je op **Ware snelheid** klikt. Dat waterverloop is berekend (`src/water.js`), niet gemeten. Het gedownloade bestand werkt zonder internet.
+Kijk op [ketten.nl/tidey](https://ketten.nl/tidey), of download [Tidey_3D.html](Tidey_3D.html) en dubbelklik erop. Je ziet het groeibed of het minibed in de bak en de vier printplaten, met doorsnede en uit elkaar. Met **Afspelen** zie je een hele ronde: vullen, starten, leeglopen en stoppen. **Sifon dichtbij**, **Geiser dichtbij** en **Kap dichtbij** laten zien welke weg het water en de lucht nemen; geiser en kap spelen dan vertraagd. Een hele ronde duurt in het echt één tot vijf minuten. In beeld gaat het vullen twee tot tien keer zo snel, tenzij je op **Ware snelheid** klikt. Dat waterverloop is berekend (`src/water.js`), niet gemeten. Het gedownloade bestand werkt zonder internet.
 
 ## Printen
 
@@ -32,10 +34,10 @@ Open de 3MF's in OrcaSlicer. Printer (P2S, 0,4), PLA en de instellingen per onde
 
 | Plaat | Inhoud | Tijd | PLA |
 |---|---|---|---|
-| `3mf/Pico2_plaat_A_minibed.3mf` | minibed | 5u01 | 152 g |
-| `3mf/Pico2_plaat_B_geiser.3mf` | geiser met sproeikap en drie verlengstukken | 3u58 | 84 g |
-| `3mf/Pico2_plaat_C_groeibed.3mf` | groeibed | 7u27 | 256 g |
-| `3mf/Pico2_plaat_D_sifon.3mf` | klok, kapje, drie standpijpen | 2u02 | 39 g |
+| `3mf/Tidey_plaat_A_minibed.3mf` | minibed | 5u01 | 152 g |
+| `3mf/Tidey_plaat_B_geiser.3mf` | geiser met sproeikap en drie verlengstukken | 3u57 | 84 g |
+| `3mf/Tidey_plaat_C_groeibed.3mf` | groeibed | 7u27 | 256 g |
+| `3mf/Tidey_plaat_D_sifon.3mf` | klok, kapje, drie standpijpen | 2u02 | 39 g |
 
 Met A, B en D heb je een compleet klein systeem om alles te testen. Print het groeibed daarna; geiser en sifon passen op allebei. Losse onderdelen staan in `3mf/los`.
 
@@ -116,7 +118,7 @@ Standpijp S/M/L laat het bed vollopen tot 4, 5 of 6 cm. Per ronde gaat er bij L 
 - De sleuven in de voorwand voeren water terug naar de bak als de sifon verstopt raakt. Houd ze vrij.
 - PLA wordt zacht vanaf ongeveer 50 °C: niet in de volle zon of heet afspoelen. Laat siliconen helemaal uitharden voordat er dieren bij komen.
 
-De onderdelen passen niet op de eerdere versie (`pico_1plant`), ook de klok niet.
+De onderdelen passen niet op Tidey 1 (toen Pico 1), ook de klok niet.
 
 ## Aanpassen
 
@@ -135,10 +137,10 @@ schrijft de 3MF's en meet printtijd en gewicht. Zonder `--slice` is OrcaSlicer n
 ```powershell
 node src/kijker.js
 ```
-maakt `Pico2_3D.html` opnieuw. Doe dit na `build.js`, want de platen komen uit de 3MF's.
+maakt `Tidey_3D.html` opnieuw. Doe dit na `build.js`, want de platen komen uit de 3MF's.
 
 ```powershell
-node src/site.js <pad-naar-de-site>/public/pico-2
+node src/site.js <pad-naar-de-site>/public/tidey
 ```
 zet de kijker en de changelog met beelden klaar voor ketten.nl.
 
@@ -149,4 +151,4 @@ zet de kijker en de changelog met beelden klaar voor ketten.nl.
 
 ## Licentie
 
-[CC BY-NC-SA 4.0](LICENSE.md): je mag Pico 2 printen, aanpassen en delen met naamsvermelding, maar niet commercieel gebruiken.
+[CC BY-NC-SA 4.0](LICENSE.md): je mag Tidey printen, aanpassen en delen met naamsvermelding, maar niet commercieel gebruiken.

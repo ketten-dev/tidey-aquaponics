@@ -1,4 +1,4 @@
-// 3D-kijker: node src/kijker.js [uitvoer.html]  ->  standaard Pico2_3D.html (een los bestand, werkt zonder internet).
+// 3D-kijker: node src/kijker.js [uitvoer.html]  ->  standaard Tidey_3D.html (een los bestand, werkt zonder internet).
 // "In de bak" komt uit samenstelling(); de platen worden uit de geschreven 3MF's gelezen, dus je ziet wat er geprint wordt.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,14 +62,14 @@ function lees3mf(pad) {
     return plaats(naam, { v, t });
   });
 }
-for (const [k, n] of Object.entries(PLATEN)) scenes[k] = lees3mf(path.join(ROOT, '3mf', `Pico2_plaat_${n}.3mf`));
+for (const [k, n] of Object.entries(PLATEN)) scenes[k] = lees3mf(path.join(ROOT, '3mf', `Tidey_plaat_${n}.3mf`));
 
 const slice = JSON.parse(fs.readFileSync(path.join(ROOT, '3mf', 'slice.json'), 'utf8'));
 const data = {
   meshes: meshes.map(pak), scenes, plaat: BEDPLAAT, plek: Object.fromEntries([['', 'groot'], ['m', 'mini']].map(([k, w]) => [k, { sifon: BEDDEN[w].sifon, geiser: BEDDEN[w].geiser }])), water, fasen: FASEN, slag: SLAG, sleuven: SLEUVEN, rond: ROND,
   info: Object.fromEntries(Object.entries(PLATEN).map(([k, n]) => [k, slice[n] ?? null])),
 };
-const uit = path.resolve(ROOT, process.argv[2] ?? 'Pico2_3D.html');
+const uit = path.resolve(ROOT, process.argv[2] ?? 'Tidey_3D.html');
 fs.mkdirSync(path.dirname(uit), { recursive: true });
 const html = fs.readFileSync(path.join(HIER, 'kijker.html'), 'utf8').replace('/*DATA*/null', () => JSON.stringify(data)).replace('/*TOESTAND*/null', () => toestand.toString()).replace('/*GEISERSTIPPEN*/null', () => geiserstippen.toString());
 fs.writeFileSync(uit, html);

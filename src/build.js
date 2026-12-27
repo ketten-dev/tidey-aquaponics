@@ -32,7 +32,7 @@ export const PLATEN = {
 
 fs.mkdirSync(path.join(UIT, 'los'), { recursive: true });
 for (const [n, s] of Object.entries(klaar)) if (!/bed$/.test(n)) schrijf3mf(path.join(UIT, 'los', n + '.3mf'), [item(n, 128, 128)]);
-const paden = Object.entries(PLATEN).map(([n, items]) => { const p = path.join(UIT, `Pico2_plaat_${n}.3mf`); schrijf3mf(p, items); console.log('geschreven', path.relative(ROOT, p), `(${items.length} delen)`); return [n, p]; });
+const paden = Object.entries(PLATEN).map(([n, items]) => { const p = path.join(UIT, `Tidey_plaat_${n}.3mf`); schrijf3mf(p, items); console.log('geschreven', path.relative(ROOT, p), `(${items.length} delen)`); return [n, p]; });
 
 if (process.argv.includes('--slice')) {
   const uit = await Promise.all(paden.map(async ([n, p]) => [n, await slice(p)]));

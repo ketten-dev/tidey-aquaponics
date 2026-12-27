@@ -1,6 +1,6 @@
-# Changelog: hoe Pico 2 is ontstaan
+# Changelog: hoe Tidey is ontstaan
 
-Pico 2 is een 3D-geprint groeibed dat vanzelf vol- en leegloopt: een sifon leegt het bed en een geiserpomp op lucht vult het weer. Tussen 31 oktober en 27 december 2026 zijn er negen versies gemaakt. Dit document legt uit wat er per versie misging en waarom de volgende anders is. Het is bedoeld voor iedereen die iets vergelijkbaars wil bouwen, en voor AI-assistenten die daarbij helpen.
+Tidey is een 3D-geprint groeibed dat vanzelf vol- en leegloopt: een sifon leegt het bed en een geiserpomp op lucht vult het weer. Tussen 31 oktober en 27 december 2026 zijn er negen versies gemaakt. Dit document legt uit wat er per versie misging en waarom de volgende anders is. Het is bedoeld voor iedereen die iets vergelijkbaars wil bouwen, en voor AI-assistenten die daarbij helpen.
 
 Bij elke les staat hoe zeker hij is:
 
@@ -8,13 +8,15 @@ Bij elke les staat hoe zeker hij is:
 - **Berekend**: volgt uit een rekenmodel, niet nagemeten.
 - **Geschat**: grove schatting.
 
-**Stand op 27 december 2026.** Pico 2.0 is geprint en werkt. Pico 2.1 moet de problemen van 2.0 oplossen, maar is nog niet geprint. Van de versies vóór Pico 2 is geen watertest vastgelegd.
+**Stand op 27 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen, maar is nog niet geprint. Van de versies vóór 2.0 is geen watertest vastgelegd.
+
+**Naam.** Tidey heette tot 27 december 2026 Pico 2. De versienummers zijn gelijk gebleven: Tidey 1 heette toen Pico 1 en Tidey 2.0 heette Pico 2. Op de eerste print staat dus nog PICO 2.
 
 ## Lessen: maak deze fouten niet opnieuw
 
 ### 1. Een gewone standpijp start niet op het straaltje van een luchtpompje
 
-- **Fout:** een standpijp van 11 tot 27 mm binnenmaat (alle versies vóór Pico 2).
+- **Fout:** een standpijp van 11 tot 27 mm binnenmaat (alle versies vóór 2.0).
 - **Oorzaak:** een klein straaltje loopt als een film langs de wand naar beneden. Er blijft lucht in de pijp, de hevel start niet en het bed blijft vol. Een pijp van 11 mm heeft minstens 0,47 L/min nodig, terwijl de geiser 0,07 tot 0,28 L/min geeft.
 - **Wat wel werkt:** een boring van 6 mm met vlak onder de rand een keel van 4,8 mm. Daarin vormt zelfs een straaltje een prop die de lucht meeneemt. De grens ligt rond 0,07 L/min (tussen 0,04 en 0,15).
 - **Zekerheid:** dat de sifon op de geiser start is gezien; de getallen zijn berekend.
@@ -35,13 +37,13 @@ Bij elke les staat hoe zeker hij is:
 
 ### 4. Een waterslot onder de pijp is niet nodig als de pijp smal genoeg is
 
-- **Fout:** een beker met water onder de standpijp om lucht buiten te houden (versie 1 tot en met Pico 1). Dat is een extra onderdeel dat ruimte onder het bed kost.
+- **Fout:** een beker met water onder de standpijp om lucht buiten te houden (versie 1 tot en met 6 en Tidey 1). Dat is een extra onderdeel dat ruimte onder het bed kost.
 - **Wat wel werkt:** in een pijp van 6 mm komt een luchtbel nauwelijks tegen het water in omhoog. De prop houdt de lucht zelf tegen.
-- **Zekerheid:** Pico 2.0 werkt zonder waterslot (gezien).
+- **Zekerheid:** Tidey 2.0 werkt zonder waterslot (gezien).
 
 ### 5. Vermijd schroefdraad, moeren en O-ringen als het bed boven de bak hangt
 
-- **Fout:** een doorvoer met geprinte draad, moer en O-ringen (versie 1 tot en met Pico 1).
+- **Fout:** een doorvoer met geprinte draad, moer en O-ringen (versie 1 tot en met 6 en Tidey 1).
 - **Oorzaak:** bij versie 4 kon de moer er niet op, omdat een luchtaansluiting in de weg zat. De draad zelf greep maar 0,3 tot 0,5 mm in elkaar in plaats van 0,95. FreeCAD maakt met `makeLongHelix` namelijk een licht conische draad als je de hoek niet zelf op 0 zet.
 - **Wat wel werkt:** een conus van 6 % en klemmende achtkantige sokken. Lekt er iets, dan valt het water gewoon terug in de bak.
 - **Zekerheid:** gezien in het model (draad en moer) en in de print (klemverbindingen).
@@ -55,35 +57,35 @@ Bij elke les staat hoe zeker hij is:
 
 ### 7. Zet de geiserkamer zo diep mogelijk
 
-- **Fout:** bij Pico 1 hing de luchtkamer 8 tot 18 cm boven de bodem van de bak.
+- **Fout:** bij Tidey 1 hing de luchtkamer 8 tot 18 cm boven de bodem van de bak.
 - **Oorzaak:** een geiserpomp duwt water omhoog met de waterdruk rond de kamer. Hoe ondieper hij hangt, hoe minder hij kan. In het patent van [Kondo (US6162020A)](https://patents.google.com/patent/US6162020A/en) geeft de pomp niets meer bij 29 % onderdompeling en is het rendement het best bij ongeveer 52 %. Dat is daar met een stijgbuis van 25 mm gemeten. Onderdompeling is de diepte gedeeld door diepte plus opvoerhoogte.
 - **Wat wel werkt:** de kamer vlak boven de bodem, met verlengstukken voor hogere bakken.
-- **Zekerheid:** bron plus berekening. Pico 2.0 pompt (gezien).
+- **Zekerheid:** bron plus berekening. Tidey 2.0 pompt (gezien).
 
 ### 8. Neem de stijgbuis niet te wijd
 
 - **Fout:** het eerste idee was een buis van 13,6 mm binnenmaat.
 - **Oorzaak:** één luchtbel moet de hele buis afsluiten. Een wijde buis vraagt ongeveer 100 ml lucht per stoot, een buis van 8 mm ongeveer 25 ml. Onder 6 mm wordt het onbetrouwbaar door de oppervlaktespanning. Een bruissteentje is niet nodig, een open slangetje werkt.
 - **Wat wel werkt:** 8 mm.
-- **Zekerheid:** geschat; de 8 mm van Pico 2.0 werkt (gezien).
+- **Zekerheid:** geschat; de 8 mm van Tidey 2.0 werkt (gezien).
 
 ### 9. Zet de geiserkamer vast tegen het gewicht van het bed
 
-- **Fout:** de kamer hing in Pico 2.0 aan een stijgbuis die los door een gat in het bed stak, met een klem eronder.
+- **Fout:** de kamer hing in Tidey 2.0 aan een stijgbuis die los door een gat in het bed stak, met een klem eronder.
 - **Oorzaak:** een kamer vol lucht drijft met 0,2 tot 0,3 N omhoog. Hij duwde de buis door het gat.
 - **Wat nu is gedaan:** de stijgbuis stuit van onderen op een schouder in een achtkantige sok in de bedbodem.
 - **Zekerheid:** het probleem is gezien, de oplossing is nog niet geprint.
 
 ### 10. Geef de luchtkamer ruimte onder het punt waar hij afgaat
 
-- **Fout:** er liep in Pico 2.0 af en toe lucht onder de kamer uit.
+- **Fout:** er liep in Tidey 2.0 af en toe lucht onder de kamer uit.
 - **Oorzaak:** na het afgaan zakt het water in de kamer nog door. Met ruwe geprinte wanden en deels dichte sleuven kwam het tot de onderrand. De stijgbuis had ook weinig tijd om weer te vullen: 0,55 van de 0,77 seconde.
 - **Wat nu is gedaan:** de kamer is 12 mm langer. In het slechtste berekende geval blijft er 11 mm over. Het kost 6 tot 9 % opbrengst.
 - **Zekerheid:** het lekken is gezien, de oorzaak is berekend, de oplossing is nog niet geprint.
 
 ### 11. Een geiserpomp is luid als de lucht vrij uit de buis klapt
 
-- **Fout:** een open sproeikap met één dunne wand (Pico 2.0).
+- **Fout:** een open sproeikap met één dunne wand (Tidey 2.0).
 - **Oorzaak:** na elke prop water komt er een bel lucht in één klap vrij.
 - **Wat nu is gedaan:** water en lucht gaan apart. Het water zakt via een schotel met vier gaatjes in de korrels. De lucht gaat onder een binnenrand door, door een spleet van 0,9 mm en dan omlaag. De mantel is 2,4 mm dik.
 - **Zekerheid:** het lawaai is gezien (gehoord). De demping is geschat: 9 tot 35 dB tussen 2 en 6 kHz, en bijna niets onder 1,5 kHz.
@@ -96,7 +98,7 @@ Bij elke les staat hoe zeker hij is:
 
 ### 13. Kleine losse eilandjes op de eerste laag laten los
 
-- **Fout:** twee keer dezelfde. In versie 3 kwam de ring van het primerbakje los, die op een smalle rand support rustte (ASA). In Pico 2.0 kwamen de haken van het bed los na ongeveer laag 5. Dat waren zes losse stukjes van 60 mm² (PLA).
+- **Fout:** twee keer dezelfde. In versie 3 kwam de ring van het primerbakje los, die op een smalle rand support rustte (ASA). In Tidey 2.0 kwamen de haken van het bed los na ongeveer laag 5. Dat waren zes losse stukjes van 60 mm² (PLA).
 - **Oorzaak:** te weinig hechting voor een deel dat pas veel hoger aan de rest vastgroeit.
 - **Wat nu is gedaan:** elke haak is één doorlopende strook van 351 tot 617 mm², met een brim die hem in de eerste laag aan het bed vastmaakt. Het controlescript keurt kleinere eilandjes af.
 - **Zekerheid:** beide mislukkingen zijn gezien, de oplossing is nog niet geprint.
@@ -109,9 +111,9 @@ Bij elke les staat hoe zeker hij is:
 
 ### 15. Reken het zwaartepunt van een hangend bed na
 
-- **Fout:** bij Pico 1 lag het zwaartepunt voorbij de steunlijn op het glas. Het bed zou de bak in kantelen.
+- **Fout:** bij Tidey 1 lag het zwaartepunt voorbij de steunlijn op het glas. Het bed zou de bak in kantelen.
 - **Wat wel werkt:** een driehoekig grondvlak, met de massa in de hoek. Het controlescript rekent dit na.
-- **Zekerheid:** berekend. Bij Pico 2.0 is in gebruik geen kantelen gemeld.
+- **Zekerheid:** berekend. Bij Tidey 2.0 is in gebruik geen kantelen gemeld.
 
 ### 16. Maak de uitloop van de standpijp kort, maar niet nul
 
@@ -122,9 +124,16 @@ Bij elke les staat hoe zeker hij is:
 
 ### 17. Wat in CAD past, is nog niet bewezen
 
-- **Fout:** versie 4 tot en met Pico 1 zijn uitgebreid op botsingen gecontroleerd en verder uitgewerkt, zonder een vastgelegde watertest. Pico 1 nam zo een sifon over die later op papier niet bleek te kunnen starten.
+- **Fout:** versie 4 tot en met 6 en Tidey 1 zijn uitgebreid op botsingen gecontroleerd en verder uitgewerkt, zonder een vastgelegde watertest. Tidey 1 nam zo een sifon over die later op papier niet bleek te kunnen starten.
 - **Wat wel werkt:** goedkoop printen in PLA, vroeg met water testen, en de stroming door een tweede, onafhankelijke berekening laten narekenen. Die vond bijvoorbeeld dat een prop water 0,8 seconde over de stijgbuis doet in plaats van 0,3.
 - **Zekerheid:** gezien in het verloop van dit project.
+
+### 18. Zoek je naam op voordat je hem in het ontwerp graveert
+
+- **Fout:** het ontwerp heette Pico 2, met het nummer erbij in de gravure.
+- **Oorzaak:** de Raspberry Pi Pico 2 is een bekend microcontrollerbord, en met borden uit die reeks worden ook plantenbakken en kweeksystemen aangestuurd. Mensen, zoekmachines en AI-assistenten halen die twee door elkaar.
+- **Wat nu is gedaan:** de naam is Tidey, van *tide* (getij) en *tidy* (netjes). Het versienummer staat niet meer in de gravure, zodat een nieuwe versie daar niet opnieuw voor geprint hoeft te worden.
+- **Zekerheid:** gezien in zoekresultaten.
 
 ## Versies, oudste eerst
 
@@ -160,7 +169,7 @@ De sifon kreeg een geiserpomp: een omgekeerde klok onder water die lucht verzame
 
 Het primerbakje en de mini-sifon vervielen. In plaats daarvan een smallere standpijp (19 mm, met een keel van 16,5 mm) met wervelribben. Het waterslot ging van 15 naar 10 mm.
 
-**Waarom niet genoeg:** de pijp was gemaakt voor 0,4 tot 1,0 L/min. De geiser van Pico 1 kwam later op naar schatting 0,08 tot 0,12 L/min (les 1).
+**Waarom niet genoeg:** de pijp was gemaakt voor 0,4 tot 1,0 L/min. De geiser van Tidey 1 kwam later op naar schatting 0,08 tot 0,12 L/min (les 1).
 
 ### Versie 6: instelbare luchtstoot (14 november 2026)
 
@@ -168,15 +177,15 @@ Een voet die je met de hand losmaakt en twee vulstukken waarmee je de lucht per 
 
 **Waarom vervangen:** het systeem bleef groot, met lijm, draad en O-ringen.
 
-### Pico 1: één plant op een nano-aquarium (27 en 28 november 2026)
+### Tidey 1, toen Pico 1: één plant op een nano-aquarium (27 en 28 november 2026)
 
 De techniek van versie 6 verkleind voor een Dennerle Nano-Cube van 10 tot 30 liter. Sifon en geiser staan naast elkaar in plaats van op één as. Nog steeds dertien delen, met draad, moer en waterslot.
 
 **Waarom vervangen:** bij het narekenen op 24 december bleek dat de sifon niet zou starten (les 1), de geiser te hoog hing (les 7) en het bed zou kantelen (les 15).
 
-![Doorsnede van Pico 1: standpijp van 11 mm met doorvoer, moer en waterslot onder het bed](renders/geschiedenis/pico1_doorsnede.jpg)
+![Doorsnede van Tidey 1: standpijp van 11 mm met doorvoer, moer en waterslot onder het bed](renders/geschiedenis/pico1_doorsnede.jpg)
 
-### Pico 2.0: opnieuw begonnen (24 december 2026)
+### Tidey 2.0, toen Pico 2: opnieuw begonnen (24 december 2026)
 
 Een nieuw ontwerp, volledig in code (Node.js met Manifold) in plaats van FreeCAD. Alles is geprint, zonder draad, moer, O-ringen, PVC of waterslot. Nieuw zijn de smalle standpijp met keel, het kapje, de snorkel die de sifon laat stoppen en verlengstukken voor de bakhoogte.
 
@@ -188,7 +197,7 @@ Dezelfde dag nog verbeterd na een onafhankelijke narekening:
 
 **Wat er gebeurde:** geprint in PLA en **het werkt**. Het bed loopt vanzelf vol en leeg. Vier dingen moesten beter: haken die loslieten bij het printen (les 13), lawaai (les 11), een pomp die omhoog drijft (les 9) en lucht die onder de kamer uit loopt (les 10).
 
-### Pico 2.1: verbeterd na de eerste print (27 december 2026)
+### Tidey 2.1: verbeterd na de eerste print (27 december 2026)
 
 | Onderdeel | Was (2.0) | Is (2.1) | Waarom |
 |---|---|---|---|
@@ -198,11 +207,12 @@ Dezelfde dag nog verbeterd na een onafhankelijke narekening:
 | Sproeikap | open, enkele wand | schotel en dubbele mantel | les 11 |
 | Uitloop standpijp | 28 mm | 8 mm | les 16 |
 | Waterpeil in de bak | 45 tot 50 mm onder de rand | 40 mm onder de rand | meer opbrengst |
+| Naam in de gravure | PICO 2 | TIDEY | les 18 |
 | Testpot | ronde pot, alleen voor de sifon | minibed met twee haken, sifon en geiser | les 14 en 17 |
 
 De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 
-![Doorsnede van Pico 2.1 in een bak van 10 liter](renders/geschiedenis/pico21_doorsnede.jpg)
+![Doorsnede van Tidey 2.1 in een bak van 10 liter](renders/geschiedenis/tidey21_doorsnede.jpg)
 
 ## Wat we nog niet weten
 
@@ -213,7 +223,7 @@ De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 
 ## Summary in English
 
-Pico 2 is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems but has not been printed yet. Main lessons from nine iterations:
+Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems but has not been printed yet. Main lessons from nine iterations:
 
 1. A standpipe with an 11 mm bore or wider does not start on the trickle from a small air pump. Use a 6 mm bore with a 4.8 mm throat just below the rim.
 2. A primer cup with a mini siphon does not remove air from the bell. With a narrow bore you do not need a water trap either.
@@ -223,13 +233,14 @@ Pico 2 is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, w
 6. Avoid printed threads, nuts and O-rings. If the bed hangs above the tank, small leaks fall back into it.
 7. Small isolated islands on the first layer come loose. Make them continuous and add a brim.
 8. A CAD model without collisions is not proof. Print cheaply and test with water early.
+9. Search for your product name before engraving it. Pico 2 is also a Raspberry Pi board that is used in plant projects.
 
 ## Bronnen
 
-- Ontwerp, code en printbestanden: [github.com/ketten-dev/pico-2-aquaponics](https://github.com/ketten-dev/pico-2-aquaponics)
-- Technische specificatie met alle maten: [ONTWERP.md](https://github.com/ketten-dev/pico-2-aquaponics/blob/main/ONTWERP.md)
-- 3D-kijker met waterverloop: [ketten.nl/pico-2](https://ketten.nl/pico-2)
-- Dit document als webpagina: [ketten.nl/pico-2/ontwikkeling](https://ketten.nl/pico-2/ontwikkeling)
+- Ontwerp, code en printbestanden: [github.com/ketten-dev/tidey-aquaponics](https://github.com/ketten-dev/tidey-aquaponics)
+- Technische specificatie met alle maten: [ONTWERP.md](https://github.com/ketten-dev/tidey-aquaponics/blob/main/ONTWERP.md)
+- 3D-kijker met waterverloop: [ketten.nl/tidey](https://ketten.nl/tidey)
+- Dit document als webpagina: [ketten.nl/tidey/ontwikkeling](https://ketten.nl/tidey/ontwikkeling)
 - Geiserpomp: patent [US6162020A, Masao Kondo, 2000](https://patents.google.com/patent/US6162020A/en)
 
 Licentie: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.nl), Ketten.

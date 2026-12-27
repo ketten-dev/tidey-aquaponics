@@ -1,4 +1,4 @@
-// Pico 2: alle gedeelde maten (mm). Assen: x en y vanaf de binnenhoek van het glas, z = 0 is de bovenkant van de bedbodem.
+// Tidey: alle gedeelde maten (mm). Assen: x en y vanaf de binnenhoek van het glas, z = 0 is de bovenkant van de bedbodem.
 // Sifondelen worden rond hun eigen as (0,0) gemodelleerd en met SIFON verplaatst; de geiser idem met GEISER.
 
 export const SEG = 96;                 // segmenten per cirkel

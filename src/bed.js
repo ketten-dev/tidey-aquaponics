@@ -75,7 +75,7 @@ const uitHuls = (g, q) => [naar(g, q, HULS.ro - 1), q], uitKorf = (q) => [naar(S
 /** Per bed de hartlijnen van de nerven: [van, tot, oploop bij van, oploop bij tot]. */
 export const BEDDEN = {
   groot: maten({ ...BED, van: ZADEL.van, tot: ZADEL.tot, sifon: SIFON, geiser: GEISER, sleuven: { n: 5, steek: PLOOI.steek },
-    plaat: { b: 92, h: 36, hoek: 7, z: 40, tekst: [['KETTEN', 14, 6], ['PICO 2', 7, -10.5]] },
+    plaat: { b: 92, h: 36, hoek: 7, z: 40, tekst: [['KETTEN', 14, 6], ['TIDEY', 8, -10.5]] },
     nerven: [
       [...uitHuls(GEISER, K1), 16, 0], [K1, K2, 0, 0], [...uitKorf(K1), 0, 0], [...uitKorf(K2), 0, 0],
       [K1, [0, 124], 0, RIB.op], [K1, [50, W0], 0, RIB.op], [K2, voorwand(-36), 0, RIB.op], [K2, voorwand(18), 0, RIB.op],
