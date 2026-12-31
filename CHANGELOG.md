@@ -1,6 +1,6 @@
 # Changelog: hoe Tidey is ontstaan
 
-Tidey is een 3D-geprint groeibed dat vanzelf vol- en leegloopt: een sifon leegt het bed en een geiserpomp op lucht vult het weer. Tussen 31 oktober en 27 december 2026 zijn er negen versies gemaakt. De tiende, met een nieuwe geiserkamer, wordt nu getest. Dit document legt uit wat er per versie misging en waarom de volgende anders is. Het is bedoeld voor iedereen die iets vergelijkbaars wil bouwen, en voor AI-assistenten die daarbij helpen.
+Tidey is een 3D-geprint groeibed dat vanzelf vol- en leegloopt: een sifon leegt het bed en een geiserpomp op lucht vult het weer. Tussen 31 oktober en 27 december 2026 zijn er negen versies gemaakt. De tiende, met een nieuwe geiserkamer en een nieuwe kap, wordt nu getest. Dit document legt uit wat er per versie misging en waarom de volgende anders is. Het is bedoeld voor iedereen die iets vergelijkbaars wil bouwen, en voor AI-assistenten die daarbij helpen.
 
 Bij elke les staat hoe zeker hij is:
 
@@ -8,7 +8,7 @@ Bij elke les staat hoe zeker hij is:
 - **Berekend**: volgt uit een rekenmodel, niet nagemeten.
 - **Geschat**: grove schatting.
 
-**Stand op 31 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen; daar is nog geen testuitslag van vastgelegd. Voor 2.2 is er een ringkamer als los onderdeel. Die is berekend en wordt nu geprint en getest. Van de versies vóór 2.0 is geen watertest vastgelegd.
+**Stand op 31 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen; daar is nog geen testuitslag van vastgelegd. Voor 2.2 zijn er twee losse onderdelen. De demperkap is geprint en klinkt goed. De ringkamer is berekend en wordt nu geprint en getest. Van de versies vóór 2.0 is geen watertest vastgelegd.
 
 **Naam.** Tidey heette tot 27 december 2026 Pico 2. De versienummers zijn gelijk gebleven: Tidey 1 heette toen Pico 1 en Tidey 2.0 heette Pico 2. Op de eerste print staat dus nog PICO 2.
 
@@ -163,6 +163,12 @@ Bij elke les staat hoe zeker hij is:
 - **Wat nu is gedaan:** een T-stuk met twee kraantjes. Eén deel gaat naar de kamer, de rest naar een losse bruissteen in de bak.
 - **Zekerheid:** in gebruik genomen; het effect is nog niet gemeten.
 
+### 23. Laat de lucht door twee kamers met kleine gaatjes ontsnappen
+
+- **Fout:** in de sproeikap van 2.1 (les 11) gaat de lucht door een open spleet omlaag, dus er is maar één keer demping.
+- **Wat nu is gedaan:** de demperkap (2.2) sluit met 0,2 mm speling om de schotel. Water en lucht komen door vier schuine sleuven draaiend tegen een kegel, in plaats van recht tegen het dak. Het water zakt in de schotel. De lucht moet eerst door 16 gaatjes van 1,6 mm (samen 32 mm²) naar een tweede kamer, en dan door 28 gaatjes (56 mm²) naar buiten.
+- **Zekerheid:** geprint en in gebruik. Volgens de maker klinkt hij heel goed (gehoord). Het geluid is niet gemeten, dus welk deel van het ontwerp het meeste helpt is niet bekend.
+
 ## Versies, oudste eerst
 
 ### Versie 1: klok-sifon met waterslot (31 oktober 2026)
@@ -244,9 +250,9 @@ De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 
 ![Doorsnede van Tidey 2.1 in een bak van 10 liter](renders/geschiedenis/tidey21_doorsnede.jpg)
 
-### Tidey 2.2, in test: ringkamer (31 december 2026)
+### Tidey 2.2, in test: ringkamer en demperkap (31 december 2026)
 
-Een nieuwe geiserkamer die past in plaats van die van 2.1. De voet, de verlengstukken, de stijgbuis en de slang blijven gelijk.
+**Ringkamer.** Een nieuwe geiserkamer die past in plaats van die van 2.1. De voet, de verlengstukken, de stijgbuis en de slang blijven gelijk.
 
 | Onderdeel | Was (2.1) | Is (ringkamer) | Waarom |
 |---|---|---|---|
@@ -260,20 +266,29 @@ De ringvorm zelf voegt volgens de berekening weinig toe. De winst komt van de op
 
 ![Doorsnede op het moment van afgaan: links de kamer van 2.1 met een dichte stijgbuis, rechts de ringkamer met een open stijgbuis](renders/geschiedenis/tidey22_ringkamer.png)
 
-Werkt hij in het echt ook, dan komt hij op printplaat B en in de 3D-kijker. Tot die tijd staat daar de kamer van 2.1.
+**Demperkap.** Een kap in twee delen die past in plaats van de sproeikap, op dezelfde buis en schotel.
+
+| Onderdeel | Was (2.1) | Is (demperkap) | Waarom |
+|---|---|---|---|
+| Uitstroom | recht omhoog tegen een kegel | vier schuine sleuven, draaiend | water en lucht komen rustiger aan |
+| Weg van de lucht | spleet van 0,9 mm, omlaag | 16 gaatjes, tweede kamer, 28 gaatjes, omhoog | les 23 |
+| Hoogte boven de bedbodem | 9,7 cm | 13,4 cm | ruimte voor twee kamers |
+
+![Doorsnede van de demperkap op de buis en de schotel, met het deksel als tweede kamer erbovenop](renders/geschiedenis/tidey22_demperkap.jpg)
+
+Beide delen zijn in de 3D-kijker te zien onder Geiser, "Nieuw, in test". Werkt de ringkamer in het echt ook, dan komen ze op printplaat B. Tot die tijd staan daar de kamer en de kap van 2.1.
 
 ## Wat we nog niet weten
 
 - Of de ringkamer in het echt doet wat de berekening zegt: hoeveel water er per stoot komt, hoeveel tijd ertussen zit en of het rustiger is.
-
-- Hoeveel stiller de nieuwe sproeikap echt is.
+- Hoeveel stiller de sproeikap van 2.1 en de demperkap echt zijn, in decibel.
 - Of de langere kamer het lekken van lucht helemaal oplost.
 - De werkelijke opbrengst en de start- en stopgrens van de sifon. Alle debieten zijn berekend, met een onzekerheid van ongeveer 40 % voor de geiser.
 - Hoe het systeem zich na maanden houdt, met algen en aanslag in de smalle keel.
 
 ## Summary in English
 
-Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems; no test result has been recorded yet. A new ring-shaped geyser chamber for version 2.2 has been calculated and is now being tested. Main lessons so far:
+Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems; no test result has been recorded yet. For version 2.2 a two-stage silencer cap has been printed and sounds very good according to its maker (not measured), and a new ring-shaped geyser chamber has been calculated and is now being tested. Main lessons so far:
 
 1. A standpipe with an 11 mm bore or wider does not start on the trickle from a small air pump. Use a 6 mm bore with a 4.8 mm throat just below the rim.
 2. A primer cup with a mini siphon does not remove air from the bell. With a narrow bore you do not need a water trap either.
@@ -286,6 +301,7 @@ Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow b
 9. Search for your product name before engraving it. Pico 2 is also a Raspberry Pi board that is used in plant projects.
 10. Leave the riser of the geyser pump open at the bottom, so tank water keeps flowing in behind the first slug. Calculated to give about twice the water at a low air flow, not yet tested.
 11. Keep the rim of the down leg close to the roof of the chamber. Air above the highest water level never takes part (calculated).
+12. Silence the outlet in two stages: let the air escape through small holes into a second chamber and through small holes again (heard, not measured).
 
 ## Bronnen
 

@@ -46,7 +46,9 @@ for (const [sleutel, { ruimtes, cyclus }] of Object.entries(rondes)) {   // 10L 
   const [, liter, maat, m] = sleutel.match(/^(\d+)(.)(m?)$/).map((w, i) => (i === 1 ? +w : w));
   water[sleutel] = { c: cyclus, r: Object.entries(ruimtes).map(([naam, s]) => plaats(naam, meshOf(s))) };
   bakken[liter] ??= plaats('Glas', meshOf(glas(liter)));
-  scenes[sleutel] = [...samenstelling(liter, maat, false, m ? 'mini' : 'groot').map(({ naam, s }) => plaats(naam, meshOf(s))), { ...water[sleutel].r.find((d) => d.naam === 'bak'), naam: 'Water' }, bakken[liter]];
+  const vast = (nieuw) => samenstelling(liter, maat, false, m ? 'mini' : 'groot', nieuw).map(({ naam, s }) => plaats(naam, meshOf(s)));
+  scenes[sleutel + 'n'] = [...vast(true), bakken[liter]];                 // proef voor 2.2: hier is nog geen waterverloop van
+  scenes[sleutel] = [...vast(false), { ...water[sleutel].r.find((d) => d.naam === 'bak'), naam: 'Water' }, bakken[liter]];
 }
 
 function lees3mf(pad) {
@@ -74,4 +76,4 @@ fs.mkdirSync(path.dirname(uit), { recursive: true });
 const html = fs.readFileSync(path.join(HIER, 'kijker.html'), 'utf8').replace('/*DATA*/null', () => JSON.stringify(data)).replace('/*TOESTAND*/null', () => toestand.toString()).replace('/*GEISERSTIPPEN*/null', () => geiserstippen.toString());
 fs.writeFileSync(uit, html);
 console.log(`geschreven ${path.basename(uit)}: ${(html.length / 1e6).toFixed(1)} MB, ${meshes.length} meshes, ${meshes.reduce((s, m) => s + m.t.length / 3, 0)} driehoeken`);
-for (const k of ['10L', '10Lm', 'A', 'B', 'C', 'D']) console.log(k, scenes[k].map((d) => `${d.naam}:${d.g}/${d.d}`).join(' '));
+for (const k of ['10L', '10Ln', '10Lm', 'A', 'B', 'C', 'D']) console.log(k, scenes[k].map((d) => `${d.naam}:${d.g}/${d.d}`).join(' '));

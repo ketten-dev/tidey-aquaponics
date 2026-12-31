@@ -8,7 +8,7 @@ Groeibed voor één plant op de hoek van een Dennerle Nano-Cube, met een zelfsta
 
 **Status: de eerste versie is geprint en werkt.** Sifon en geiser geven samen een bed dat vanzelf vol- en leegloopt. De versie die hier staat moet de problemen oplossen die daarbij bovenkwamen: loslatende haken bij het printen, een lawaaiige geiser, een pomp die omhoog dreef en lucht die onder de kamer uit liep. Deze versie is met de computer gecontroleerd en slicet zonder fouten, maar is **nog niet geprint**. De debieten hieronder zijn berekend (geiser ±40 %), en hoeveel stiller hij is weten we pas als hij draait.
 
-**Nieuw en in test: de [ringkamer](#proef-de-ringkamer).** Die pompt volgens de berekening ongeveer twee keer zoveel water met dezelfde lucht. Hij is nog niet getest, dus printplaat B bevat nog de gewone kamer.
+**Nieuw en in test: een [ringkamer](#proef-de-ringkamer) en een [demperkap](#proef-de-demperkap).** De ringkamer pompt volgens de berekening ongeveer twee keer zoveel water met dezelfde lucht, maar is nog niet getest. De demperkap is geprint en klinkt heel goed. Printplaat B bevat nog de gewone kamer en sproeikap.
 
 ## Wil je zelf zoiets ontwerpen?
 
@@ -116,6 +116,14 @@ Tot 1,25 à 1,5 L/min spuit hij in stoten: bij 0,5 L/min elke vijf seconden, bij
 | 30 L | 0,18 | 0,25 | 0,47 | 0,45 | 0,47 |
 
 Hij heeft dus minder lucht nodig. Begin met het kraantje bijna dicht en draai open tot er elke 5 tot 10 seconden een stoot komt. Stuur de rest van de lucht met een T-stuk naar een bruissteen. Start de sifon niet, geef dan iets meer lucht; slaat hij niet meer af, geef dan minder. **Deze getallen zijn berekend en nog niet nagemeten** (±40 %).
+
+## Proef: de demperkap
+
+![Doorsnede van de demperkap](renders/geschiedenis/tidey22_demperkap.jpg)
+
+`3mf/los/Demperkap.3mf` (1u24, 32 g) en `3mf/los/Demperdeksel.3mf` (45 min, 12 g) passen samen in plaats van de sproeikap. Print ze zoals ze in het bestand staan, zonder support en met de deur open. Schuif de kap over de buis tot hij niet verder kan: de rand valt dan om de schotel. Druk het deksel erbovenop. Het geheel is 3,7 cm hoger dan de gewone sproeikap. Komt er water uit de gaatjes bovenin, geef dan minder lucht en kijk of de vier gaatjes in de schotel open zijn.
+
+De kap is geprint en klinkt volgens de maker heel goed. Het geluid is niet gemeten.
 
 ## Stap 3: groeibed plaatsen
 

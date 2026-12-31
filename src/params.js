@@ -54,6 +54,19 @@ export const STIJG = { af: 12.0, boring: 4.0, zTop: 80.0, deel: 50.0 };   // ach
 export const HULS = { ro: 8.9, sok: 16.0, hals: 16.0, z: STIJG.zTop };   // ro tot hoogte hals, daarboven sleutelwijdte STIJG.af
 /** Schotel op de huls: vangt het water onder de sproeikap op en laat het door vier gaatjes langs de huls weglopen. */
 export const SCHOTEL = { af: 40.0, wand: 1.6, z1: 67.0, rand: 72.0, steil: 1.1, gat: 1.5, rGat: 8.4 };
+/**
+ * Demperkap (proef voor 2.2): past in plaats van de sproeikap op dezelfde buis en schotel. Maten in printstand, dus ondersteboven.
+ * Water en lucht komen door vier schuine sleuven draaiend tegen een kegel. De lucht gaat daarna door gaatjes naar een tweede kamer, het deksel, en pas dan naar buiten.
+ */
+export const DEMPER = {
+  af: 46.6, wand: 2.3, vloer: 2.8, H: 51.8,
+  rand: { af: 40.4, z: 43.3, schuin: 1.5 },                                            // onderrand om de schotel: 0,2 mm speling, dus de lucht moet naar boven
+  kegel: { steel: 4.6, r: 16.5, z: 30.8, dik: 3.6 }, kop: { af: 15.2, sok: 12.1, z: 46.8, bodem: 27.6, top: 35.6 },
+  sleuf: { uit: 2.0, z: [26.6, 27.8, 37.3], b: [0, 1.2, 0.5] },            // uit = naast de as; b = halve breedte op die hoogtes
+  gat: 0.8, gaten: [[10, 15.5, 18], [6, 9.5, 0]],                         // [aantal, straal, eerste hoek]
+  zit: 117.15,                                                            // bovenkant van de kap boven het bed als hij op de buis rust
+  deksel: { H: 19.8, af: 43.7, hals: 3.0, z: 15.5, schuin: 1.2, gaten: [[14, 16.0, 90], [10, 11.0, 0], [4, 5.5, 45]] },   // hals = pasrand boven op de kap, sleutelwijdte 0,1 kleiner
+};
 export const G = (() => {
   const ch = 18.0, wand = 1.8;         // kamer: binnenstraal, wand
   const been = 3.5, kern = STIJG.boring, H = 8.0;        // valbeen straal, valhoogte: lager geeft kortere stoten met minder lucht

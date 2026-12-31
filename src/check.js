@@ -4,13 +4,14 @@ import * as geiser from './geiser.js';
 import * as bed from './bed.js';
 import { samenstelling } from './samenstelling.js';
 import { printstand, overhang, maat, meshOf } from './lib.js';
-import { BEDPLAAT, KUBUS, bodemZ, RING, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, VLOER, ZADEL, SCHOTEL, G } from './params.js';
+import { BEDPLAAT, KUBUS, bodemZ, RING, DEMPER, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, VLOER, ZADEL, SCHOTEL, G } from './params.js';
 import { alleRondes, toestand, geiserstippen, stroompad, MOMENT, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
 import { box, cyl, union, at, rad } from './lib.js';
 
 // paren die elkaar licht mogen raken (klempassing), met het maximale overlapvolume in mm3
 const KLEM = [['Kapje', 'Standpijp', 25], ['Sproeikap', 'Groeibed', 40], ['Sproeikap', 'Minibed', 40], ['Stijgbuis', 'Groeibed', 60], ['Stijgbuis', 'Minibed', 60], ['Voet', 'Kamer', 80], ['Klem', 'Stijgbuis', 40], ['Verlengstuk', 'Kamer', 40],
-  ['Verlengstuk', 'Stijgbuis', 40], ['Verlengstuk', 'Verlengstuk', 40], ['Stijgbuis', 'Kamer', 40]];
+  ['Verlengstuk', 'Stijgbuis', 40], ['Verlengstuk', 'Verlengstuk', 40], ['Stijgbuis', 'Kamer', 40],
+  ['Demperkap', 'Groeibed', 2], ['Demperkap', 'Minibed', 2], ['Ringkamer', 'Voet', 80], ['Ringkamer', 'Verlengstuk', 40], ['Ringkamer', 'Stijgbuis', 40]];
 const mag = (A, B, a = A.replace(/^geiser/i, '').toLowerCase(), b = B.replace(/^geiser/i, '').toLowerCase()) => KLEM.map(([p, q, v]) => [p.toLowerCase(), q.toLowerCase(), v]).find(([p, q]) => (a.startsWith(p) && b.startsWith(q)) || (a.startsWith(q) && b.startsWith(p)))?.[2] ?? 0.5;
 let fout = 0;
 const meld = (ok, t) => { if (!ok) fout++; console.log((ok ? '  ok   ' : '  FOUT ') + t); };
@@ -63,6 +64,16 @@ meld(G.trip - G.rand > 28 && G.voet > 5, `kamer: ${(G.trip - G.rand).toFixed(0)}
   const door = open(RING.boring + RING.wand / 2, RING.kruin - 8, RING.kruin), boven = open(RING.ri + RING.beker / 2, rand, rand + 8);
   meld(door > 50 && boven > 150, `ringkamer: doorgangen ${door.toFixed(0)} mm2, over de rand ${boven.toFixed(0)} mm2`);
   meld(RING.kruin - G.rand > 18 && G.plafond - rand > 9 && G.plafond - rand < 12, `ringkamer: ${(RING.kruin - G.rand).toFixed(0)} mm water onder het ontsteekpeil, ${(G.plafond - rand).toFixed(1)} mm tussen rand en dak`);
+}
+for (const welk of ['groot', 'mini']) {
+  // demperkap: rust op de buis, sluit om de schotel, en de lucht krijgt per trap een vrije weg
+  const L = samenstelling(20, 'L', false, welk, true), S = (n) => L.find((d) => d.naam === n).s, kap = S('Demperkap'), rest = L.filter((d) => d.naam !== 'Demperkap' && raakt(kap, d.s)).map((d) => [d.naam, kap.intersect(d.s).volume()]);
+  const zak = kap.translate([0, 0, -1]).intersect(S(welk === 'mini' ? 'Minibed' : 'Groeibed')).volume(), om = SCHOTEL.rand - (DEMPER.zit - DEMPER.H), los = (DEMPER.rand.af - SCHOTEL.af) / 2;
+  meld(rest.every(([n, v]) => v <= mag('Demperkap', n)) && zak > 15 && om > 5 && los > 0.15 && los < 0.4, `demperkap op ${welk === 'mini' ? 'minibed' : 'groeibed'}: rust op de buis, ${om.toFixed(1)} mm om de schotel met ${los.toFixed(1)} mm speling`);
+}
+{
+  const opp = (l) => l.reduce((s, [n]) => s + n * Math.PI * DEMPER.gat ** 2, 0), { z, b } = DEMPER.sleuf, sleuf = 4 * (b[1] * (z[1] - z[0]) + (b[1] + b[2]) * (z[2] - z[1])), buis = Math.PI * G.kern ** 2;
+  meld(sleuf > 1.2 * buis && opp(DEMPER.gaten) > 25 && opp(DEMPER.deksel.gaten) > opp(DEMPER.gaten), `demperkap: sleuven ${sleuf.toFixed(0)} mm2 (buis ${buis.toFixed(0)}), gaatjes ${opp(DEMPER.gaten).toFixed(0)} en ${opp(DEMPER.deksel.gaten).toFixed(0)} mm2`);
 }
 console.log('Waterverloop (berekend, 1 L/min lucht)');
 const DUUR = FASEN.reduce((s, f) => s + f[1], 0);

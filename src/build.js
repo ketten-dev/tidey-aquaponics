@@ -17,7 +17,7 @@ const klaar = Object.fromEntries(Object.entries(D).map(([n, d]) => [n, typeof d.
 // instellingen per deel. Bed: 2 lussen vullen de wand van 1,75 al met 4 lijnen; meer lussen kost alleen tijd. De brim verbindt de haken in de
 // eerste laag met de rest van het bed. Sproeikap: massieve wanden, want gewicht houdt geluid tegen.
 const PER = {
-  Groeibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Minibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Sproeikap: { wall_loops: 6 },
+  Groeibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Minibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Sproeikap: { wall_loops: 6 }, Demperkap: { wall_loops: 6 }, Demperdeksel: { wall_loops: 6 },
   StandpijpS: BRIM, StandpijpM: BRIM, StandpijpL: BRIM, Verlengstuk: BRIM, Klok: { wall_loops: 3 }, Stijgbuis: BRIM,
 };
 const item = (deel, x, y, rot = 0, naam = deel) => ({ naam, solid: klaar[deel], x, y, rot, perObject: PER[deel] ?? {} });

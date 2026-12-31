@@ -1,6 +1,7 @@
 // Geiserpomp van de Tidey: kamer met J-buis, voet, stijgbuis, verlengstuk, huls met schotel (in het bed), sproeikap en klem.
+// Proef voor 2.2: ringkamer (in plaats van de kamer) en demperkap met deksel (in plaats van de sproeikap).
 // Alles rond de geiseras (0,0). Kamer en voet zijn in zt (hoogte boven de kombodem) getekend en gaan pas op het eind naar z.
-import { G, RING, STIJG, STIJG_LEN, HULS, SCHOTEL, SLANG, PERS, KUBUS, VLOER, Z_SOK, bodemZ } from './params.js';
+import { G, RING, DEMPER, STIJG, STIJG_LEN, HULS, SCHOTEL, SLANG, PERS, KUBUS, VLOER, Z_SOK, bodemZ } from './params.js';
 import { cyl, cone, box, union, diff, common, hull, poly2, prism, revolve, fin, ngon, ngonBlock, polar, textTop, textSide, printstand, SQ2 } from './lib.js';
 
 // ---------------------------------------------------------------- maten die alleen hier gelden
@@ -180,6 +181,33 @@ export function sproeikap() {
   return union(buiten, koker(bel.af, 2 * ro, bel.z0), hoek, splitser, polar(blad, 4), polar(web, 4)).subtract(textTop('TIDEY', 7, z1));
 }
 
+// ---------------------------------------------------------------- demperkap met deksel (proef voor 2.2)
+const gaten = (lijst) => lijst.flatMap(([n, r, a]) => polar(cyl(DEMPER.gat, DEMPER.vloer + 2, -1, r), n, a));
+/** Van printstand naar gebruik: omgedraaid, met de bovenkant op hoogte z. */
+const opKop = (s, z) => s.rotate([180, 0, 0]).translate([0, 0, z]);
+
+/** Eerste kamer: past om de buis en de schotel. Het water draait langs de kegel naar beneden, de lucht gaat door de gaatjes omhoog. */
+export function demperkap() {
+  const { af, wand, vloer, H, rand, kegel: k, kop, sleuf: q, deksel } = DEMPER, binnen = af - 2 * wand, hals = deksel.af - 0.1, zr = rand.z + rand.schuin;
+  const huid = union(prism(ngon(8, hals), 0, deksel.hals + 0.001), hull(plak(hals, deksel.hals), plak(af, deksel.hals + (af - hals) / 2)), prism(ngon(8, af), deksel.hals + (af - hals) / 2, H));
+  const holte = union(prism(ngon(8, binnen), vloer, rand.z), hull(plak(binnen, rand.z - 0.001), plak(rand.af, zr)), prism(ngon(8, rand.af), zr, H + 1));
+  // de kegel heeft een kom rondom de kop; onder de kop is hij massief
+  const zk = k.z - (k.r - k.steel), rk = kop.af / 2, zKom = k.z - (k.r - k.dik) + rk, schotel = cone(k.steel, k.r, k.r - k.steel, zk).subtract(cone(rk, k.r - k.dik + 1, k.r - k.dik - rk + 1, zKom));
+  const boring = union(cone(0.4, G.kern - 0.2, G.kern - 0.6, kop.bodem - G.kern + 0.6), cyl(G.kern, kop.top - kop.bodem + 0.01, kop.bodem),
+    hull(cyl(G.kern, 0.001, kop.top), plak(kop.sok, kop.top + 2.2)), prism(ngon(8, kop.sok), kop.top + 2.2, kop.z + 1));
+  const [z0, z1, z2] = q.z, [, b1, b2] = q.b, ruit = [[-q.uit, z0], [-q.uit + b1, z1], [-q.uit + b2, z2], [-q.uit - b2, z2], [-q.uit - b1, z1]];
+  const kern = diff(union(schotel, prism(ngon(8, kop.af), zKom - 0.01, kop.z)), boring);
+  const sleuven = common(union(polar(langsX(ruit, 0, kop.af), 4, 45)), prism(ngon(8, kop.af + 0.01), z0 - 1, kop.z));
+  return opKop(union(diff(huid, holte, gaten(DEMPER.gaten)), cyl(k.steel, zk - vloer + 0.6, vloer - 0.1), diff(kern, sleuven)), DEMPER.zit);
+}
+
+/** Tweede kamer: klemt om de hals boven op de kap. */
+export function demperdeksel() {
+  const { af, wand, vloer, deksel: d } = DEMPER, binnen = af - 2 * wand, z1 = d.z + d.schuin, top = DEMPER.zit - d.hals - 0.05 + d.H;
+  const holte = union(prism(ngon(8, binnen), vloer, d.z), hull(plak(binnen, d.z - 0.001), plak(d.af, z1)), prism(ngon(8, d.af), z1, d.H + 1));
+  return opKop(diff(ngonBlock(8, af, 0, d.H, 1.4), holte, gaten(d.gaten)), top).subtract(textTop('TIDEY', 5, top, 0, 0, 0, 0.5));
+}
+
 // ---------------------------------------------------------------- klem
 export function klem() {
   const z1 = -VLOER - 0.2, w = 1.8, h = 8, ha = HA - PERS, ro = ha + w, tip = 5.0, xt = ha + ha * Math.tan(Math.PI / 8) - tip;
@@ -195,16 +223,19 @@ export function klem() {
 /** 10/20/30 L: 1/2/3 verlengstukken. */
 export const nVerleng = (l) => (KUBUS[l] - 200) / STIJG.deel;
 
+/** mont = plek in de bak bij 10/20/30 L. nieuw = plek in de proefopstelling voor 2.2; wat `oud` is, valt daar weg. */
 export function delen() {
-  const k = kamer(), v = voet(), s = stijgbuis(), e = verlengstuk(), p = sproeikap(), c = klem();
+  const k = kamer(), r = ringkamer(), dk = demperkap(), dd = demperdeksel(), geen = () => [], v = voet(), s = stijgbuis(), e = verlengstuk(), p = sproeikap(), c = klem();
   const diep = (x) => (l) => [x.translate([0, 0, bodemZ(l) - bodemZ(10)])];
   return {
-    Kamer: { s: k, om: true, mont: diep(k) },
-    Ringkamer: { s: ringkamer(), om: true, mont: () => [] },                                   // los deel: past in plaats van Kamer
+    Kamer: { s: k, om: true, mont: diep(k), oud: true },
+    Ringkamer: { s: r, om: true, mont: geen, nieuw: diep(r) },
     Voet: { s: v, om: false, mont: diep(v) },
     Stijgbuis: { s, om: (x) => printstand(x.rotate([0, -90, 0])), mont: () => [s] },          // liggend, dakje van de boring boven
     Verlengstuk: { s: e, om: true, mont: (l) => Array.from({ length: nVerleng(l) }, (_, i) => e.translate([0, 0, -i * STIJG.deel])) },
-    Sproeikap: { s: p, om: true, mont: () => [p.rotate([0, 0, KAPSTAND])] },
+    Sproeikap: { s: p, om: true, mont: () => [p.rotate([0, 0, KAPSTAND])], oud: true },
+    Demperkap: { s: dk, om: true, mont: geen, nieuw: () => [dk.rotate([0, 0, KAPSTAND])] },
+    Demperdeksel: { s: dd, om: true, mont: geen, nieuw: () => [dd.rotate([0, 0, KAPSTAND])] },
     Klem: { s: c, om: false, mont: () => [c.rotate([0, 0, 45])] },                             // slangoog naar de hoek van de bak
   };
 }

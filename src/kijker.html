@@ -97,6 +97,8 @@ canvas.bezig { cursor: grabbing; }
     <fieldset><legend>Bed</legend><div class="keuze" id="bed"></div></fieldset>
     <fieldset><legend>Bak</legend><div class="keuze" id="liter"></div></fieldset>
     <fieldset><legend>Standpijp</legend><div class="keuze" id="maat"></div></fieldset>
+    <fieldset><legend>Geiser</legend><div class="keuze" id="geiser"></div></fieldset>
+    <p class="hulp" id="nieuwhulp" style="margin-bottom:18px" hidden>Proef voor versie 2.2. De kap met twee dempkamers is geprint en klinkt volgens de maker heel goed; het geluid is niet gemeten. De ringkamer is berekend en wordt nu getest. Daarom is hier nog geen waterverloop van.</p>
     <section><h2><label for="uiteen">Uit elkaar</label></h2><input type="range" id="uiteen" min="0" max="100" value="0"></section>
   </div>
   <p class="hulp" id="plaatinfo" style="margin-bottom:18px" hidden></p>
@@ -106,7 +108,7 @@ canvas.bezig { cursor: grabbing; }
   <section><h2>Waarom een startsifon?</h2><p class="hulp">Een hevel begint pas te zuigen als zijn pijp helemaal vol water staat. Het luchtpompje geeft maar een klein straaltje, en in een gewone pijp loopt dat langs de wand weg: er blijft lucht in en het bed blijft vol. Daarom heeft de standpijp bovenin een smalle keel, waarin zelfs een straaltje een prop vormt. Het kapje houdt de ruimte erboven klein, zodat er bijna geen lucht weg hoeft.</p></section>
   <p class="hulp">Slepen draait, scrollen zoomt, slepen met de rechtermuisknop verschuift. Klik op een onderdeel voor uitleg.</p>
   <p class="hulp" style="margin-top:12px" id="waterhulp">Het waterverloop is berekend voor 1 L/min lucht en nog niet nagemeten. Vullen en leeglopen gaan in beeld veel sneller dan in het echt; de echte duur staat onder elke fase. Met Ware snelheid zie je de ronde zoals hij in het echt gaat. Witte stipjes laten zien hoe het water gaat, gele hoe de lucht gaat; in de sifon is hun snelheid niet op schaal. De geiser van dichtbij speelt vertraagd, tenzij Ware snelheid aan staat. De hydrokorrels zijn weggelaten.</p>
-  <p class="hulp" style="margin-top:12px">De eerste versie is geprint en werkt. Wat je hier ziet is de verbeterde versie, die is nog niet geprint. Tidey heette tot 27 december 2026 Pico 2. Een ontwerp van <a href="https://ketten.nl">Ketten</a>. De handleiding en printbestanden staan op <a href="https://github.com/ketten-dev/tidey-aquaponics">GitHub</a>.</p>
+  <p class="hulp" style="margin-top:12px">De eerste versie is geprint en werkt. Wat je hier ziet is de verbeterde versie 2.1; daar is nog geen testuitslag van vastgelegd. Tidey heette tot 27 december 2026 Pico 2. Een ontwerp van <a href="https://ketten.nl">Ketten</a>. De handleiding en printbestanden staan op <a href="https://github.com/ketten-dev/tidey-aquaponics">GitHub</a>.</p>
 </aside>
 <main>
   <div class="beeld">
@@ -142,6 +144,9 @@ const SOORT = {
   Stijgbuis: ['#e5cb95', 'B', 'Klemt van onderen in het bed. De lucht duwt de pomp omhoog, en het gewicht van het bed houdt hem tegen.'],
   Verlengstuk: ['#8b9196', 'B', 'Past de hoogte aan de bak aan: één stuk bij 10 L, twee bij 20 L, drie bij 30 L.'],
   Sproeikap: ['#c8512c', 'B', 'Dempt het geluid. Het water zakt via een schotel met vier gaatjes in de korrels. De lucht moet twee keer een hoek om voordat hij vrijkomt.'],
+  Ringkamer: ['#e08b36', 'los', 'Verzamelt lucht, net als de kamer. De lucht zakt in een ring rondom de stijgbuis. Die is onderaan open, zodat er tijdens een stoot water uit de bak nastroomt.'],
+  Demperkap: ['#c8512c', 'los', 'Water en lucht komen door vier schuine sleuven draaiend tegen een kegel. Het water zakt in de schotel, de lucht gaat door gaatjes omhoog naar het deksel.'],
+  Demperdeksel: ['#8b9196', 'los', 'De tweede dempkamer. Pas door de gaatjes hierin komt de lucht vrij.'],
   Klem: ['#5f6469', 'B', 'Geleidt de luchtslang langs de stijgbuis.'],
   Glas: ['#bfe0dc', '', 'De bak zelf, niet om te printen.', 0.2],
   Water: ['#4a9cc0', '', 'Water in de bak, het bed, de sifon en de geiser. Speel de ronde af om te zien hoe het loopt.', 0.3],
@@ -151,7 +156,7 @@ const titel = (naam) => naam.replace(/^(Standpijp|Verlengstuk)(.)$/, '$1 $2');
 /** Verplaatsing in mm als alles uit elkaar staat. n = aantal verlengstukken. */
 function uiteen(naam, n) {
   const i = +(naam.match(/^Verlengstuk(\d)$/)?.[1] ?? 1);
-  return { Klok: 245, Kapje: 160, Standpijp: 130, Sproeikap: 55, Klem: -55, Stijgbuis: -100, Verlengstuk: -100 - 28 * i, Kamer: -128 - 28 * n, Voet: -160 - 28 * n }[soort(naam)] ?? 0;
+  return { Klok: 245, Kapje: 160, Standpijp: 130, Sproeikap: 55, Demperkap: 55, Demperdeksel: 95, Klem: -55, Stijgbuis: -100, Verlengstuk: -100 - 28 * i, Kamer: -128 - 28 * n, Ringkamer: -128 - 28 * n, Voet: -160 - 28 * n }[soort(naam)] ?? 0;
 }
 
 // ---------------------------------------------------------------- WebGL
@@ -253,11 +258,11 @@ const raster = (() => {
 })();
 
 // ---------------------------------------------------------------- toestand
-const st = { beeld: 'bak', bed: '', liter: '10', maat: 'L', uiteen: 0, snede: 'geen', plek: 0, uit: new Set(), gekozen: null, t: 0, speelt: false, dicht: '', ware: false };
+const st = { beeld: 'bak', bed: '', liter: '10', maat: 'L', geiser: '', uiteen: 0, snede: 'geen', plek: 0, uit: new Set(), gekozen: null, t: 0, speelt: false, dicht: '', ware: false };
 const cam = { yaw: 0, pitch: 0, r: 1, doel: [0, 0, 0] };
-const inBak = () => st.beeld === 'bak';
+const inBak = () => st.beeld === 'bak', nieuw = () => inBak() && st.geiser === 'n';   // nieuw: proef voor 2.2, zonder waterverloop
 const sleutel = () => st.liter + st.maat + st.bed, plek = () => D.plek[st.bed], pomp = () => st.dicht === 'geiser' || st.dicht === 'kap';
-const scene = () => D.scenes[inBak() ? sleutel() : st.beeld];
+const scene = () => D.scenes[inBak() ? sleutel() + st.geiser : st.beeld];
 let delen = [];
 function maakDelen() {
   const lijst = scene(), n = lijst.filter((d) => d.naam.startsWith('Verlengstuk')).length;
@@ -380,8 +385,8 @@ function assen() {
   const v = kijk(), x = [-Math.sin(cam.yaw), Math.cos(cam.yaw), 0];
   return [x, [v[1] * x[2] - v[2] * x[1], v[2] * x[0] - v[0] * x[2], v[0] * x[1] - v[1] * x[0]], v];
 }
-function pas() {                                             // alles in beeld, met marge
-  const [a, b] = kader(), [x, y, v] = assen(), th = Math.tan(FOV / 2), as = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+function pas(lijst) {                                        // alles in beeld, met marge
+  const [a, b] = kader(lijst), [x, y, v] = assen(), th = Math.tan(FOV / 2), as = canvas.clientWidth / Math.max(1, canvas.clientHeight);
   cam.doel = a.map((w, k) => (w + b[k]) / 2);
   let r = 1;
   for (let i = 0; i < 8; i++) {
@@ -424,7 +429,7 @@ const snedeBereik = () => { const [a, b] = kader(delen.filter((d) => d.alpha ===
 function snedeStart() {                                      // begin door de hartlijn van sifon of geiser
   if (st.snede === 'geen') return;
   const [a, b] = snedeBereik(), k = snedeAs();
-  const as = pomp() ? plek().geiser : plek().sifon, begin = inBak() ? [as[0], as[1], 30][k] : { A: [107, 107, 30], B: [76, 118, 6], C: [73, 73, 40], D: [104, 142, 30] }[st.beeld][k];
+  const as = pomp() || nieuw() ? plek().geiser : plek().sifon, begin = inBak() ? [as[0], as[1], 30][k] : { A: [107, 107, 30], B: [76, 118, 6], C: [73, 73, 40], D: [104, 142, 30] }[st.beeld][k];
   st.plek = Math.min(b, Math.max(a, begin));
 }
 
@@ -509,7 +514,7 @@ function kaart() {
   if (!d) return;
   const t = document.createElement('strong'), u = document.createElement('p'), m = document.createElement('p');
   t.textContent = titel(d.naam); u.textContent = d.uitleg; m.className = 'maat';
-  m.textContent = `${d.l.map(getal).join(' × ')} mm${d.plaat ? `, plaat ${d.plaat}` : ''}`;
+  m.textContent = `${d.l.map(getal).join(' × ')} mm${d.plaat === 'los' ? ', los printbestand' : d.plaat ? `, plaat ${d.plaat}` : ''}`;
   $('kaart').replaceChildren(t, u, m);
 }
 function lijst() {
@@ -596,9 +601,11 @@ for (const [id, wat] of DICHT) $(id).addEventListener('click', () => {
   openWater(); document.querySelector('#snede input[value=voor]').checked = true; st.snede = 'voor'; st.dicht = wat; snedeStart(); snedeUI();
   dichtUI(); dichtbij(); teken();
 });
+/** Alleen de geiser in beeld, van de voet tot en met de kap. */
+function opPomp() { pas(delen.filter((d) => ['Voet', 'Ringkamer', 'Demperkap', 'Demperdeksel'].includes(d.naam))); teken(); }
 function wissel(pasBeeld) {
   maakDelen(); lijst(); if (!delen.some((d) => d.naam === st.gekozen)) { st.gekozen = null; kaart(); }
-  $('bakkeuze').hidden = $('speler').hidden = $('waterhulp').hidden = !inBak(); if (inBak()) waterUI(); else speel(false);
+  $('bakkeuze').hidden = !inBak(); $('speler').hidden = $('waterhulp').hidden = !inBak() || nieuw(); $('nieuwhulp').hidden = !nieuw(); if (inBak()) waterUI(); if (!inBak() || nieuw()) speel(false);
   const p = $('plaatinfo'), i = D.info[st.beeld]; p.hidden = !i;
   const tien = i ? Math.round(i.minuten / 10) * 10 : 0;
   if (i) p.textContent = `Ongeveer ${Math.floor(tien / 60)}u${String(tien % 60).padStart(2, '0')} printen, ${Math.round(i.gram)} g PLA. Het raster is de printplaat van 256 × 256 mm.`;
@@ -607,8 +614,13 @@ function wissel(pasBeeld) {
 }
 keuze('beeld', { bak: 'In de bak', A: 'Plaat A', B: 'Plaat B', C: 'Plaat C', D: 'Plaat D' }, 'beeld', () => { st.uit.clear(); st.uiteen = 0; $('uiteen').value = 0; wissel(true); });
 keuze('bed', { '': 'Groeibed', m: 'Minibed' }, 'bed', () => { houdPlek(); wissel(true); });
-keuze('liter', { 10: '10 L', 20: '20 L', 30: '30 L' }, 'liter', () => { houdPlek(); wissel(false); st.dicht ? dichtbij() : pas(); });
+keuze('liter', { 10: '10 L', 20: '20 L', 30: '30 L' }, 'liter', () => { houdPlek(); wissel(false); nieuw() ? opPomp() : st.dicht ? dichtbij() : pas(); });
 keuze('maat', { S: 'S, 4 cm', M: 'M, 5 cm', L: 'L, 6 cm' }, 'maat', () => { houdPlek(); wissel(false); });
+keuze('geiser', { '': 'Versie 2.1', n: 'Nieuw, in test' }, 'geiser', () => {
+  if (st.uiteen) { st.uiteen = 0; $('uiteen').value = 0; }
+  if (nieuw()) { document.querySelector('#snede input[value=voor]').checked = true; st.snede = 'voor'; }   // de verschillen zitten vanbinnen
+  wissel(true); if (nieuw()) opPomp();
+});
 keuze('snede', SNEDE, 'snede', () => { snedeStart(); snedeUI(); stand(st.snede === 'geen' ? 'schuin' : st.snede); });
 $('uiteen').addEventListener('input', (e) => { st.uiteen = e.target.value / 100; if (st.uiteen) speel(false); st.dicht = ''; dichtUI(); pas(); snedeUI(); teken(); });
 $('snedeplek').addEventListener('input', (e) => { const [a, b] = snedeBereik(); st.plek = a + (b - a) * e.target.value / 1000; teken(); });
