@@ -98,7 +98,7 @@ canvas.bezig { cursor: grabbing; }
     <fieldset><legend>Bak</legend><div class="keuze" id="liter"></div></fieldset>
     <fieldset><legend>Standpijp</legend><div class="keuze" id="maat"></div></fieldset>
     <fieldset><legend>Geiser</legend><div class="keuze" id="geiser"></div></fieldset>
-    <p class="hulp" id="nieuwhulp" style="margin-bottom:18px" hidden>Proef voor versie 2.2, met een kiembakje aan de rand. De kap met twee dempkamers is geprint en klinkt volgens de maker heel goed; het geluid is niet gemeten. De ringkamer is berekend en wordt nu getest. Daarom is hier nog geen waterverloop van.</p>
+    <p class="hulp" id="nieuwhulp" style="margin-bottom:18px" hidden>Proef voor versie 2.2, met een kiembakje aan de rand van het groeibed. Dat bakje is nog niet geprint. De kap met twee dempkamers is geprint en klinkt volgens de maker heel goed; het geluid is niet gemeten. De ringkamer is berekend en wordt nu getest. Daarom is hier nog geen waterverloop van.</p>
     <section><h2><label for="uiteen">Uit elkaar</label></h2><input type="range" id="uiteen" min="0" max="100" value="0"></section>
   </div>
   <p class="hulp" id="plaatinfo" style="margin-bottom:18px" hidden></p>
@@ -604,7 +604,7 @@ for (const [id, wat] of DICHT) $(id).addEventListener('click', () => {
   dichtUI(); dichtbij(); teken();
 });
 /** Alleen de geiser in beeld, van de voet tot en met de kap. */
-function opPomp() { pas(delen.filter((d) => ['Voet', 'Ringkamer', 'Demperkap', 'Demperdeksel'].includes(d.naam))); teken(); }
+function opPomp() { pas(delen.filter((d) => ['Voet', 'Ringkamer', 'Demperkap', 'Demperdeksel', 'Kiembakje'].includes(d.naam))); teken(); }
 function wissel(pasBeeld) {
   maakDelen(); lijst(); if (!delen.some((d) => d.naam === st.gekozen)) { st.gekozen = null; kaart(); }
   $('bakkeuze').hidden = !inBak(); $('speler').hidden = $('waterhulp').hidden = !inBak() || nieuw(); $('nieuwhulp').hidden = !nieuw(); if (inBak()) waterUI(); if (!inBak() || nieuw()) speel(false);
@@ -620,7 +620,7 @@ keuze('liter', { 10: '10 L', 20: '20 L', 30: '30 L' }, 'liter', () => { houdPlek
 keuze('maat', { S: 'S, 4 cm', M: 'M, 5 cm', L: 'L, 6 cm' }, 'maat', () => { houdPlek(); wissel(false); });
 keuze('geiser', { '': 'Versie 2.1', n: 'Nieuw, in test' }, 'geiser', () => {
   if (st.uiteen) { st.uiteen = 0; $('uiteen').value = 0; }
-  if (nieuw()) { document.querySelector('#snede input[value=voor]').checked = true; st.snede = 'voor'; }   // de verschillen zitten vanbinnen
+  if (nieuw()) { document.querySelector('#snede input[value=zij]').checked = true; st.snede = 'zij'; }   // van opzij gaat de snede door de geiser en het kiembakje
   wissel(true); if (nieuw()) opPomp();
 });
 keuze('snede', SNEDE, 'snede', () => { snedeStart(); snedeUI(); stand(st.snede === 'geen' ? 'schuin' : st.snede); });
