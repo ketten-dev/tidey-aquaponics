@@ -59,7 +59,7 @@ export const KIEM = {
   sleuf: { n: 3, b: 7.0, rij: 3, dam: 4.0 },
   opschrift: { diepte: 0.5, tekst: [['KETTEN', 9, -12], ['TIDEY KIEM *', 5, -24]] },
 };
-/** Minibed: dezelfde sifon en geiser in een bakje voor in de hoek. De sifon staat op de diagonaal, net vrij van de sproeikap. */
+/** Minibed: dezelfde sifon en geiser in een bakje voor in de hoek. De sifon staat op de diagonaal, net vrij van de kap. */
 export const MINI = { w: 106.0, achter: 18.0, voor: 28.0, van: 20.0, tot: 103.0, sifon: [67.5, 67.5], geiser: [30.0, 30.0] };
 
 // ---------------------------------------------------------------- geiser (rond de eigen as; zt = hoogte boven kombodem)
@@ -67,10 +67,10 @@ export const GEISER = [32.0, 32.0];
 export const STIJG = { af: 12.0, boring: 4.0, zTop: 80.0, deel: 50.0 };   // achtkant, sleutelwijdte 12; boring = straal; zTop = uitstroom boven het bed
 /** Het bed is zelf het bovenste stuk van de stijgbuis: van onderen een sok zoals in de verlengstukken, daarboven een achtkante pijp. De pomp kan dus niet omhoog. */
 export const HULS = { ro: 8.9, sok: 16.0, hals: 16.0, z: STIJG.zTop };   // ro tot hoogte hals, daarboven sleutelwijdte STIJG.af
-/** Schotel op de huls: vangt het water onder de sproeikap op en laat het door vier gaatjes langs de huls weglopen. */
+/** Schotel op de huls: vangt het water onder de kap op en laat het door vier gaatjes langs de huls weglopen. */
 export const SCHOTEL = { af: 40.0, wand: 1.6, z1: 67.0, rand: 72.0, steil: 1.1, gat: 1.5, rGat: 8.4 };
 /**
- * Demperkap (proef voor 2.2): past in plaats van de sproeikap op dezelfde buis en schotel. Maten in printstand, dus ondersteboven.
+ * Demperkap: schuift over de buis en sluit om de schotel. Maten in printstand, dus ondersteboven.
  * Water en lucht komen door vier schuine sleuven draaiend tegen een kegel. De lucht gaat daarna door gaatjes naar een tweede kamer, het deksel, en pas dan naar buiten.
  */
 export const DEMPER = {
@@ -82,39 +82,19 @@ export const DEMPER = {
   zit: 117.15,                                                            // bovenkant van de kap boven het bed als hij op de buis rust
   deksel: { H: 19.8, af: 43.7, hals: 3.0, z: 15.5, schuin: 1.2, gaten: [[14, 16.0, 90], [10, 11.0, 0], [4, 5.5, 45]] },   // hals = pasrand boven op de kap, sleutelwijdte 0,1 kleiner
 };
-export const G = (() => {
-  const ch = 18.0, wand = 1.8;         // kamer: binnenstraal, wand
-  const been = 3.5, kern = STIJG.boring, H = 8.0;        // valbeen straal, valhoogte: lager geeft kortere stoten met minder lucht
-  const K = 1 + (been / kern) ** 2;    // 1,77: kamerpeil zakt zoveel sneller dan het beenpeil
-  const voet = 7.0, rand = 15.0;       // onderkant voet en kamerrand boven de kombodem; 7 mm: de buisdelen mogen elk een paar mm minder ver in elkaar gaan
-  const trip = rand + 30.33;           // kamerpeil bij ontsteken. Het zakt daarna nog door: bij ruwe wanden en halfdichte sleuven tot 19 mm, dus er blijft 11 mm over
-  const drempel = trip + K * H;        // onderkant vensters valbeen
-  const kruin = drempel - H;           // bovenkant U-doorgang
-  const plafond = drempel + 15.0;      // luchtbuffer: houdt het pulseren in stand tot ca. 1 L/min lucht
-  const dak = 7.5;
-  return { ch, wand, been, kern, H, K, voet, rand, trip, drempel, kruin, plafond, dak, top: plafond + dak,
-           doorH: 6.0, doorB: 6.2, tussen: 1.5, jwand: 1.4, sok: 10.0 };
-})();
-/** Ringkamer (proef voor 2.2): valbeen als ring om een stijgbuis die onderaan open is. Hij past in plaats van de kamer; dak, sok en slang zijn gelijk. */
-export const RING = {
-  boring: 3.6, wand: 1.6,              // stijgbuis in de kamer
-  onder: 16.0,                         // open onderkant, 1 mm boven de kamerrand: tijdens een stoot stroomt hier bakwater na
-  ri: 8.5, beker: 1.6,                 // binnenstraal en wand van de ring
-  kruin: 36.0,                         // bovenkant doorgangen = kamerpeil bij ontsteken, want in een open buis blijft het peil gelijk aan dat van de bak
-  H: 28.0,                             // valhoogte. De rand komt zo 10,5 mm onder het plafond; het water klimt er 7 tot 9 mm bovenuit, dus er blijft bijna geen dode lucht staan
-  doorN: 6, doorB: 2.4, doorH: 4.4, spijl: 2.0, plat: 1.2,
-};
 /**
- * Stille kamer (proef voor 2.2, door de maker getest op 20 L). Zelfde buitenmaten, dak, sok en slang als de kamer; van binnen smaller, met een klein valbeen naast een stijgbuis die onderaan open is.
- * Daardoor zit er per stoot weinig lucht in. De buizen erboven lopen van 7,2 naar 8,0 mm boring en worden dus naar boven toe wijder.
+ * Kamer: smal, met een klein valbeen naast een stijgbuis die onderaan open is. Daardoor zit er per stoot weinig lucht in. Door de maker getest op 20 L: stil.
+ * Hoogtes zijn boven de kombodem. De buizen erboven lopen van 7,2 naar 8,0 mm boring en worden dus naar boven toe wijder.
  */
-export const STIL = {
-  ch: 15.0, trap: [23.0, 26.0],        // binnenstraal; tussen deze hoogtes gaat de wand onder 45 gr van de voetmaat naar deze maat
-  boring: 3.6, wand: 1.4,              // stijgbuis, open op de kamerrand
+export const G = {
+  ri: 18.0, ch: 15.0, trap: [23.0, 26.0], wand: 1.8,       // binnenstraal bij de voet en daarboven; tussen de hoogtes van trap onder 45 gr
+  voet: 7.0, rand: 15.0,               // onderkant voet en kamerrand; 7 mm: de buisdelen mogen elk een paar mm minder ver in elkaar gaan
+  plafond: 74.455, dak: 7.5, top: 81.955, sok: 10.0,
+  boring: 3.6, buiswand: 1.4,          // stijgbuis (straal), open op de kamerrand
   been: 3.0, x: -8.2,                  // valbeen: straal en hart
   kruin: 31.1, door: { b: 5.0, h: 8.7 },   // doorgang aan de kant van het been; hij loopt onder 45 gr omhoog naar de buis toe
   drempel: 47.5, raam: { x0: -2.5, x1: 2.0, hy: 1.8, plat: 1.2 },
-  buis: { onder: 3.6, midden: 3.8, boven: 4.0 },   // boring (straal) van de buizen: onder en boven in de stijgbuis, en waar die in tweeën gaat
+  buis: { onder: 3.6, midden: 3.8, boven: 4.0 },   // boring (straal) van de stijgbuis: onder, waar hij in tweeën gaat, en boven
 };
 // bovenste stuk is voor elke kubus gelijk; per 50 mm bakhoogte komt er een verlengstuk bij (10 L: 1, 20 L: 2, 30 L: 3)
 export const Z_SOK = HULS.sok - VLOER;                    // bovenkant van de stijgbuis in de sok van het bed

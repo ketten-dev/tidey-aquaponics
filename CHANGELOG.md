@@ -1,6 +1,6 @@
 # Changelog: hoe Tidey is ontstaan
 
-Tidey is een 3D-geprint groeibed dat vanzelf vol- en leegloopt: een sifon leegt het bed en een geiserpomp op lucht vult het weer. Tussen 31 oktober en 27 december 2026 zijn er negen versies gemaakt. De tiende, met een nieuwe geiserkamer en een nieuwe kap, is als losse onderdelen geprint en werkt. Dit document legt uit wat er per versie misging en waarom de volgende anders is. Het is bedoeld voor iedereen die iets vergelijkbaars wil bouwen, en voor AI-assistenten die daarbij helpen.
+Tidey is een 3D-geprint groeibed dat vanzelf vol- en leegloopt: een sifon leegt het bed en een geiserpomp op lucht vult het weer. Tussen 31 oktober en 31 december 2026 zijn er tien versies gemaakt. Dit document legt uit wat er per versie misging en waarom de volgende anders is. Het is bedoeld voor iedereen die iets vergelijkbaars wil bouwen, en voor AI-assistenten die daarbij helpen.
 
 Bij elke les staat hoe zeker hij is:
 
@@ -8,7 +8,7 @@ Bij elke les staat hoe zeker hij is:
 - **Berekend**: volgt uit een rekenmodel, niet nagemeten.
 - **Geschat**: grove schatting.
 
-**Stand op 31 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen; daar is nog geen testuitslag van vastgelegd. Voor 2.2 zijn er losse onderdelen. De demperkap is geprint en klinkt goed. De ringkamer is geprint en werkt goed, maar met het oog is er geen duidelijk verschil met de vorige kamer. De stille kamer met conische buizen is nu in gebruik op een bak van 20 L: volgens de maker helemaal stil, met nog redelijk wat water. Het eerste model van het kiembakje is geprint en past goed op de rand; het tweede model is ontworpen en nog niet geprint. Van de versies vóór 2.0 is geen watertest vastgelegd.
+**Stand op 31 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moest de problemen van 2.0 oplossen; daar is geen testuitslag van vastgelegd. Tidey 2.2 heeft een stille geiser en een kap met twee dempkamers. Die zijn allebei geprint en in gebruik op een bak van 20 L: volgens de maker helemaal stil, met nog redelijk wat water. Bij 2.2 horen ook kiembakjes. Het eerste model daarvan is geprint en past goed op de rand; het tweede model is nog niet geprint. Van de versies vóór 2.0 is geen watertest vastgelegd.
 
 **Naam.** Tidey heette tot 27 december 2026 Pico 2. De versienummers zijn gelijk gebleven: Tidey 1 heette toen Pico 1 en Tidey 2.0 heette Pico 2. Op de eerste print staat dus nog PICO 2.
 
@@ -139,9 +139,9 @@ Bij elke les staat hoe zeker hij is:
 
 - **Fout:** in Tidey 2.0 en 2.1 is de stijgbuis onderaan dicht. Hij vult zich alleen via het valbeen.
 - **Oorzaak:** na de eerste prop water komt er geen water meer bij, dus daarna gaat er alleen nog lucht omhoog.
-- **Wat nu is gedaan:** de buis van de ringkamer (2.2) loopt door tot onder in de kamer en is daar open. Tijdens een stoot stroomt er bakwater na. Bij 20 L en 0,35 L/min lucht komt er zo ongeveer 0,18 L/min water boven, tegen 0,09 bij 2.1.
+- **Wat nu is gedaan:** in 2.2 loopt de buis door tot onder in de kamer en is hij daar open. Eerst is dat geprobeerd in de ringkamer. Tijdens een stoot stroomt er bakwater na. Bij 20 L en 0,35 L/min lucht komt er zo ongeveer 0,18 L/min water boven, tegen 0,09 bij 2.1.
 - **Extra voordeel:** in een open buis blijft het water op de hoogte van het bakpeil staan. De pomp gaat dus af zodra het water in de kamer tot de bovenkant van de doorgangen is gezakt, hoe wijd het valbeen ook is.
-- **Zekerheid:** dat de ringkamer werkt is gezien (31 december 2026). Dat hij meer water geeft is alleen berekend. De maker ziet geen duidelijk verschil met de vorige kamer, en de opbrengst is niet gemeten.
+- **Zekerheid:** dat de ringkamer werkt is gezien (31 december 2026). De stille kamer, ook met een open buis, werkt ook. Dat er meer water komt is alleen berekend. De maker zag bij de ringkamer geen duidelijk verschil met de vorige kamer, en de opbrengst is niet gemeten.
 
 ### 20. Maak het valbeen niet wijd als de stijgbuis onderaan dicht is
 
@@ -274,9 +274,19 @@ De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 
 ![Doorsnede van Tidey 2.1 in een bak van 10 liter](renders/geschiedenis/tidey21_doorsnede.jpg)
 
-### Tidey 2.2, in test: stille kamer, ringkamer, demperkap en kiembakje (31 december 2026)
+### Tidey 2.2: stille geiser, demperkap en kiembakjes (31 december 2026)
 
-**Ringkamer.** Een nieuwe geiserkamer die past in plaats van die van 2.1. De voet, de verlengstukken, de stijgbuis en de slang blijven gelijk.
+| Onderdeel | Was (2.1) | Is (2.2) | Waarom |
+|---|---|---|---|
+| Geiserkamer | ruim, stijgbuis onderaan dicht | smal, stijgbuis onderaan open | les 19 en 27 |
+| Buizen | 8 mm, stijgbuis in één stuk | 7,2 mm onderin tot 8,0 mm bovenin, stijgbuis in twee delen | naar boven toe wijder |
+| Lucht | ongeveer 1 L/min | 0,35 tot 0,5 L/min, de rest naar een bruissteen | les 22 |
+| Kap | sproeikap, lucht door een spleet omlaag | demperkap met deksel, lucht door twee rijen gaatjes omhoog | les 23 |
+| Kiembakjes | geen | S, M en L op een eigen printplaat | les 24, 25 en 26 |
+
+Het bed, de sifon, de voet en de klem zijn gelijk gebleven. Hieronder staat hoe het zo gekomen is. Er waren eerst drie geisers naast elkaar. Alleen de stille is gebleven. De kamer en de sproeikap van 2.1 en de ringkamer staan nog in de [versie van 31 december 2026](https://github.com/ketten-dev/tidey-aquaponics/tree/511c5d8/3mf).
+
+**Ringkamer, vervallen.** Een geiserkamer die paste in plaats van die van 2.1, op dezelfde voet, verlengstukken, stijgbuis en slang. Hij is geprint en werkte goed, maar met het oog was er geen duidelijk verschil met de vorige kamer. De stille kamer geeft volgens de berekening evenveel water met half zoveel lucht per stoot, en is volgens de maker stil.
 
 | Onderdeel | Was (2.1) | Is (ringkamer) | Waarom |
 |---|---|---|---|
@@ -286,7 +296,7 @@ De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 | Lucht boven de rand | 15 mm | 10,5 mm | les 21 |
 | Valhoogte | 8 mm | 28 mm | grotere stoten, minder vaak |
 
-De ringvorm zelf voegt volgens de berekening weinig toe. De winst komt van de open onderkant.
+De ringvorm zelf voegt volgens de berekening weinig toe. De winst komt van de open onderkant, en die heeft de stille kamer ook.
 
 ![Doorsnede op het moment van afgaan: links de kamer van 2.1 met een dichte stijgbuis, rechts de ringkamer met een open stijgbuis](renders/geschiedenis/tidey22_ringkamer.png)
 
@@ -304,7 +314,7 @@ De ringvorm zelf voegt volgens de berekening weinig toe. De winst komt van de op
 
 In gebruik op een bak van 20 L: helemaal stil en toch redelijk wat water (gehoord en gezien, niet gemeten).
 
-**Demperkap.** Een kap in twee delen die past in plaats van de sproeikap, op dezelfde buis en schotel.
+**Demperkap.** Een kap in twee delen op dezelfde buis en schotel. Hij vervangt de sproeikap.
 
 | Onderdeel | Was (2.1) | Is (demperkap) | Waarom |
 |---|---|---|---|
@@ -333,21 +343,21 @@ Aan het glas hangt de bodem 56 mm (S), 46 mm (M) of 36 mm (L) onder de glasrand.
 
 ![Links een kiembakje aan het groeibed en een aan het glas van de bak, rechts de maten L, M en S in elkaar](renders/geschiedenis/tidey22_kiembakje_v2.jpg)
 
-De stille kamer, de demperkap en het kiembakje zijn in de 3D-kijker te zien onder Geiser, "Nieuw, in test". Ze komen op een printplaat zodra versie 2.2 af is. Tot die tijd staan daar de kamer en de kap van 2.1.
+Plaat B bevat nu de stille geiser met de demperkap, en plaat E de drie kiembakjes. In de [3D-kijker](https://ketten.nl/tidey) hang je een kiembakje in het bed of aan het glas, en zie je het waterverloop van de nieuwe geiser.
 
 ## Wat we nog niet weten
 
-- Of de ringkamer echt twee keer zoveel water geeft, zoals berekend. Hij werkt, maar met het oog is geen duidelijk verschil te zien. De hoeveelheid water per stoot en de tijd ertussen zijn niet gemeten.
-- Hoeveel stiller de sproeikap van 2.1, de demperkap en de stille kamer echt zijn, in decibel.
+- Hoeveel water de stille geiser echt geeft, en hoeveel tijd er tussen de stoten zit. Allebei zijn alleen berekend.
+- Hoeveel stiller de demperkap en de stille kamer echt zijn, in decibel, en welke van de twee het meeste doet.
 - Of de stille kamer ook in een bak van 10 of 30 L stil is, en wat de conische buizen daaraan bijdragen.
-- Of de langere kamer het lekken van lucht helemaal oplost.
+- Of er bij de stille kamer nog lucht onder de rand uit kan lopen. Volgens de berekening zakt het water tot 12 mm boven die rand.
 - De werkelijke opbrengst en de start- en stopgrens van de sifon. Alle debieten zijn berekend, met een onzekerheid van ongeveer 40 % voor de geiser.
 - Hoe goed zaadjes in het kiembakje kiemen, en of een gewone schuurspons veilig is voor de vissen. Sommige sponzen bevatten een antibacterieel middel.
 - Hoe het systeem zich na maanden houdt, met algen en aanslag in de smalle keel.
 
 ## Summary in English
 
-Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems; no test result has been recorded yet. For version 2.2 a two-stage silencer cap has been printed and sounds very good according to its maker (not measured), and a new ring-shaped geyser chamber has been printed and works well, although its maker sees no clear difference from the previous chamber (output not measured). A narrower chamber with a tapered riser is now in use on a 20 L tank: completely silent according to its maker, with a reasonable amount of water (not measured). Main lessons so far:
+Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 was meant to fix its problems; no test result has been recorded. Version 2.2 has a narrower geyser chamber with a riser that is open at the bottom and widens towards the top, and a two-stage silencer cap. Both have been printed and are in use on a 20 L tank: completely silent according to its maker, with a reasonable amount of water (not measured). A ring-shaped chamber was tried first and also worked, but showed no clear difference from the previous one and has been dropped. Version 2.2 also adds seed trays in three depths that nest into each other; the current model has not been printed yet. Main lessons so far:
 
 1. A standpipe with an 11 mm bore or wider does not start on the trickle from a small air pump. Use a 6 mm bore with a 4.8 mm throat just below the rim.
 2. A primer cup with a mini siphon does not remove air from the bell. With a narrow bore you do not need a water trap either.

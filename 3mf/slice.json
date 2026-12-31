@@ -5,9 +5,9 @@
   "lagen": 452
  },
  "B_geiser": {
-  "minuten": 237.15,
-  "gram": 84.14,
-  "lagen": 335
+  "minuten": 309.8,
+  "gram": 103.19,
+  "lagen": 364
  },
  "C_groeibed": {
   "minuten": 447.25,
@@ -18,5 +18,10 @@
   "minuten": 121.86666666666666,
   "gram": 39.28,
   "lagen": 359
+ },
+ "E_kiembakjes": {
+  "minuten": 175.91666666666666,
+  "gram": 92.75,
+  "lagen": 301
  }
 }

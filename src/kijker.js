@@ -3,20 +3,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { samenstelling } from './samenstelling.js';
+import { samenstelling, kiemDelen } from './samenstelling.js';
+import { kiembakje, kiemVloer, stapHoogte, STAP } from './kiem.js';
 import { glas, BEDDEN } from './bed.js';
-import { meshOf } from './lib.js';
+import { meshOf, union } from './lib.js';
 import { alleRondes, toestand, geiserstippen, FASEN, SLAG, SLEUVEN, ROND } from './water.js';
 import { unzip } from './orca.js';
-import { BEDPLAAT } from './params.js';
+import { BEDPLAAT, BED, CREST, GLASRAND_Z } from './params.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HIER, '..');
-const PLATEN = { A: 'A_minibed', B: 'B_geiser', C: 'C_groeibed', D: 'D_sifon' };
+const PLATEN = { A: 'A_minibed', B: 'B_geiser', C: 'C_groeibed', D: 'D_sifon', E: 'E_kiembakjes' };
 
 // ---------------------------------------------------------------- meshes, elk maar een keer opgeslagen
 const meshes = [];
-/** Standen waarin een bestaande mesh hergebruikt mag worden: gewoon, of 180 graden om x of y gedraaid. */
-const DRAAI = [[1, 1, 1], [1, -1, -1], [-1, 1, -1]];
+/** Standen waarin een bestaande mesh hergebruikt mag worden: gewoon, of 180 graden om x, y of z gedraaid. */
+const DRAAI = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
 function plaats(naam, { v, t }) {
   const n = v.length / 3, min = [0, 1, 2].map((k) => { let m = Infinity; for (let i = k; i < v.length; i += 3) m = Math.min(m, v[i]); return m; });
   const max = [0, 1, 2].map((k) => { let m = -Infinity; for (let i = k; i < v.length; i += 3) m = Math.max(m, v[i]); return m; });
@@ -46,9 +47,7 @@ for (const [sleutel, { ruimtes, cyclus }] of Object.entries(rondes)) {   // 10L 
   const [, liter, maat, m] = sleutel.match(/^(\d+)(.)(m?)$/).map((w, i) => (i === 1 ? +w : w));
   water[sleutel] = { c: cyclus, r: Object.entries(ruimtes).map(([naam, s]) => plaats(naam, meshOf(s))) };
   bakken[liter] ??= plaats('Glas', meshOf(glas(liter)));
-  const vast = (nieuw) => samenstelling(liter, maat, false, m ? 'mini' : 'groot', nieuw).map(({ naam, s }) => plaats(naam, meshOf(s)));
-  scenes[sleutel + 'n'] = [...vast(true), bakken[liter]];                 // proef voor 2.2: hier is nog geen waterverloop van
-  scenes[sleutel] = [...vast(false), { ...water[sleutel].r.find((d) => d.naam === 'bak'), naam: 'Water' }, bakken[liter]];
+  scenes[sleutel] = [...samenstelling(liter, maat, false, m ? 'mini' : 'groot').map(({ naam, s }) => plaats(naam, meshOf(s))), { ...water[sleutel].r.find((d) => d.naam === 'bak'), naam: 'Water' }, bakken[liter]];
 }
 
 function lees3mf(pad) {
@@ -66,9 +65,20 @@ function lees3mf(pad) {
 }
 for (const [k, n] of Object.entries(PLATEN)) scenes[k] = lees3mf(path.join(ROOT, '3mf', `Tidey_plaat_${n}.3mf`));
 
+// kiembakjes: in het bed (even hoog als de standpijp) of over het glas, met het water eromheen; en de drie maten in elkaar
+const kiem = { bed: {}, glas: {}, vloer: {} };
+for (const m of Object.keys(CREST)) {
+  const zet = (lijst) => lijst.map((d) => plaats(d.naam, meshOf(d.s))), lijst = kiemDelen(m);
+  kiem.bed[m] = { delen: zet(lijst), r: plaats('bed', meshOf(rondes['10' + m].ruimtes.bed.subtract(union(lijst.map((d) => d.s))))) };
+  for (const l of [10, 20, 30]) kiem.glas[l + m] = { delen: zet(kiemDelen(m, l)) };   // het bakwater blijft hier heel: scheelt 0,7 MB, en je ziet het alleen in een doorsnede door het bakje
+  kiem.vloer[m] = kiemVloer(m) + GLASRAND_Z - BED.h;         // hoogte van de bodem aan het glas
+}
+let stapel = 0, onder = null;
+scenes.K = ['L', 'M', 'S'].map((m, i) => { const s = kiembakje(m); stapel += onder ? stapHoogte(onder, m) : 0; onder = m; return plaats('Kiembakje' + m, meshOf(s.translate([-i * STAP.in, 0, stapel - s.boundingBox().min[2]]))); });
+
 const slice = JSON.parse(fs.readFileSync(path.join(ROOT, '3mf', 'slice.json'), 'utf8'));
 const data = {
-  meshes: meshes.map(pak), scenes, plaat: BEDPLAAT, plek: Object.fromEntries([['', 'groot'], ['m', 'mini']].map(([k, w]) => [k, { sifon: BEDDEN[w].sifon, geiser: BEDDEN[w].geiser }])), water, fasen: FASEN, slag: SLAG, sleuven: SLEUVEN, rond: ROND,
+  meshes: meshes.map(pak), draai: DRAAI, scenes, kiem, plaat: BEDPLAAT, plek: Object.fromEntries([['', 'groot'], ['m', 'mini']].map(([k, w]) => [k, { sifon: BEDDEN[w].sifon, geiser: BEDDEN[w].geiser }])), water, fasen: FASEN, slag: SLAG, sleuven: SLEUVEN, rond: ROND,
   info: Object.fromEntries(Object.entries(PLATEN).map(([k, n]) => [k, slice[n] ?? null])),
 };
 const uit = path.resolve(ROOT, process.argv[2] ?? 'Tidey_3D.html');
@@ -76,4 +86,5 @@ fs.mkdirSync(path.dirname(uit), { recursive: true });
 const html = fs.readFileSync(path.join(HIER, 'kijker.html'), 'utf8').replace('/*DATA*/null', () => JSON.stringify(data)).replace('/*TOESTAND*/null', () => toestand.toString()).replace('/*GEISERSTIPPEN*/null', () => geiserstippen.toString());
 fs.writeFileSync(uit, html);
 console.log(`geschreven ${path.basename(uit)}: ${(html.length / 1e6).toFixed(1)} MB, ${meshes.length} meshes, ${meshes.reduce((s, m) => s + m.t.length / 3, 0)} driehoeken`);
-for (const k of ['10L', '10Ln', '10Lm', 'A', 'B', 'C', 'D']) console.log(k, scenes[k].map((d) => `${d.naam}:${d.g}/${d.d}`).join(' '));
+for (const k of ['10L', '10Lm', 'A', 'B', 'C', 'D', 'E', 'K']) console.log(k, scenes[k].map((d) => `${d.naam}:${d.g}/${d.d}`).join(' '));
+for (const [k, d] of [...Object.entries(kiem.bed), ...Object.entries(kiem.glas)]) console.log(k, d.delen.map((p) => `${p.naam}:${p.g}/${p.d}`).join(' '), d.r ? `water:${d.r.g}` : '');

@@ -132,7 +132,7 @@ export function glas(liter = 10) {
   return diff(blok(0, z0 - GLAS, GLASRAND_Z - z0 + GLAS), blok(GLAS, z0, GLASRAND_Z - z0 + 1));
 }
 
-/** Vrije ruimte voor hydrokorrels tussen twee hoogtes: buiten korf, huls, schotel en sproeikap. */
+/** Vrije ruimte voor hydrokorrels tussen twee hoogtes: buiten korf, huls, schotel en kap. */
 export const lecaRuimte = (z0, z1, welk = 'groot') => diff(binnenruimte(z0, z1, welk), bed(welk), cyl(KORF.ri + KORF.wand, z1 - z0 + 2, z0 - 1, ...BEDDEN[welk].sifon), at(geiservrij(), BEDDEN[welk].geiser));
 export const lecaVolume = (z = 78, welk = 'groot') => lecaRuimte(0, z, welk).volume() / 1000;
 

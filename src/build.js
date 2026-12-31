@@ -1,4 +1,4 @@
-// Bouwt alle onderdelen en schrijft de Orca-projecten: vier platen en elk deel los.
+// Bouwt alle onderdelen en schrijft de Orca-projecten: vijf platen en elk deel los.
 //   node src/build.js            3MF's schrijven
 //   node src/build.js --slice    ook slicen: tijd, gram en waarschuwingen (OrcaSlicer nodig)
 import fs from 'node:fs';
@@ -16,20 +16,21 @@ const D = { ...sifon.delen(), ...geiser.delen(), ...bed.delen(), ...kiem.delen()
 const klaar = Object.fromEntries(Object.entries(D).map(([n, d]) => [n, typeof d.om === 'function' ? d.om(d.s) : printstand(d.s, d.om)]));
 
 // instellingen per deel. Bed: 2 lussen vullen de wand van 1,75 al met 4 lijnen; meer lussen kost alleen tijd. De brim verbindt de haken in de
-// eerste laag met de rest van het bed. Sproeikap: massieve wanden, want gewicht houdt geluid tegen.
+// eerste laag met de rest van het bed. Kap en deksel: massieve wanden, want gewicht houdt geluid tegen.
 const PER = {
-  Groeibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Minibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Sproeikap: { wall_loops: 6 }, Demperkap: { wall_loops: 6 }, Demperdeksel: { wall_loops: 6 },
-  StandpijpS: BRIM, StandpijpM: BRIM, StandpijpL: BRIM, Verlengstuk: BRIM, Klok: { wall_loops: 3 }, Stijgbuis: BRIM, StijgbuisOnder: BRIM, StijgbuisBoven: BRIM, VerlengstukSmal: BRIM,
+  Groeibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Minibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Demperkap: { wall_loops: 6 }, Demperdeksel: { wall_loops: 6 },
+  StandpijpS: BRIM, StandpijpM: BRIM, StandpijpL: BRIM, Klok: { wall_loops: 3 }, Verlengstuk: BRIM, StijgbuisOnder: BRIM, StijgbuisBoven: BRIM,
   KiembakjeS: BRIM, KiembakjeM: BRIM, KiembakjeL: BRIM,
 };
 const item = (deel, x, y, rot = 0, naam = deel) => ({ naam, solid: klaar[deel], x, y, rot, perObject: PER[deel] ?? {} });
 
 export const PLATEN = {
   'A_minibed': [item('Minibed', 128, 128)],
-  'B_geiser': [item('Stijgbuis', 128, 178), item('Kamer', 76, 118), item('Voet', 138, 118), item('Sproeikap', 194, 118), item('Klem', 194, 78),
-    ...[1, 2, 3].map((i) => item('Verlengstuk', 60 + 34 * i, 76, 0, 'Verlengstuk' + i))],
+  'B_geiser': [item('Demperkap', 62, 170), item('Kamer', 122, 170), item('Voet', 182, 170), item('Demperdeksel', 62, 112), ...[1, 2, 3].map((i) => item('Verlengstuk', 88 + 30 * i, 122, 0, 'Verlengstuk' + i)),
+    item('StijgbuisOnder', 118, 92), item('StijgbuisBoven', 148, 92), item('Klem', 182, 92)],
   'C_groeibed': [item('Groeibed', 128, 128)],
   'D_sifon': [item('Klok', 104, 142), item('Kapje', 150, 142), item('StandpijpS', 98, 100), item('StandpijpM', 128, 100), item('StandpijpL', 158, 100)],
+  'E_kiembakjes': [item('KiembakjeS', 47, 128), item('KiembakjeM', 128, 128), item('KiembakjeL', 207, 128)],
 };
 
 fs.mkdirSync(path.join(UIT, 'los'), { recursive: true });

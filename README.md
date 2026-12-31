@@ -6,9 +6,7 @@ Groeibed voor één plant op de hoek van een Dennerle Nano-Cube, met een zelfsta
 
 ![Tidey op een 10 L-kubus](renders/overzicht.png)
 
-**Status: de eerste versie is geprint en werkt.** Sifon en geiser geven samen een bed dat vanzelf vol- en leegloopt. De versie die hier staat moet de problemen oplossen die daarbij bovenkwamen: loslatende haken bij het printen, een lawaaiige geiser, een pomp die omhoog dreef en lucht die onder de kamer uit liep. Deze versie is met de computer gecontroleerd en slicet zonder fouten, maar is **nog niet geprint**. De debieten hieronder zijn berekend (geiser ±40 %), en hoeveel stiller hij is weten we pas als hij draait.
-
-**Nieuw en in test: een [stille geiser](#proef-de-stille-geiser) en een [demperkap](#proef-de-demperkap).** Allebei zijn ze geprint en ze werken. De maker gebruikt de stille geiser nu op een bak van 20 L: helemaal stil, en er komt nog redelijk wat water boven. De eerdere [ringkamer](#proef-de-ringkamer) werkt ook. De demperkap klinkt heel goed. Printplaat B bevat nog de gewone kamer en sproeikap. Er is ook een [kiembakje](#proef-het-kiembakje) voor aan de rand van het groeibed of het glas, in drie maten die in elkaar passen. Het eerste model past goed, het tweede is nog niet geprint.
+**Status: in gebruik op een bak van 20 L.** Sifon en geiser geven samen een bed dat vanzelf vol- en leegloopt. Dit is versie 2.2, met een stille geiser: volgens de maker hoor je hem niet, en er komt nog redelijk wat water boven. Het geluid en de opbrengst zijn niet gemeten. De debieten hieronder zijn berekend (geiser ±40 %). Bij 10 en 30 L is de stille geiser nog niet geprobeerd, en de [kiembakjes](#kiembakjes) zijn in deze vorm nog niet geprint.
 
 ## Wil je zelf zoiets ontwerpen?
 
@@ -16,7 +14,7 @@ Lees dan eerst [CHANGELOG.md](CHANGELOG.md). Daarin staan alle versies tot nu to
 
 ## Waarom een startsifon?
 
-Een hevel begint pas te zuigen als zijn pijp helemaal vol water staat. Het luchtpompje brengt maar 0,14 tot 0,25 liter water per minuut omhoog. In een gewone standpijp van 16 mm loopt zo'n straaltje langs de wand naar beneden: er blijft lucht in de pijp, de hevel start niet en het bed blijft vol. Daarvoor is vijf tot tien keer zoveel water nodig.
+Een hevel begint pas te zuigen als zijn pijp helemaal vol water staat. De geiser brengt maar 0,15 tot 0,3 liter water per minuut omhoog. In een gewone standpijp van 16 mm loopt zo'n straaltje langs de wand naar beneden: er blijft lucht in de pijp, de hevel start niet en het bed blijft vol. Daarvoor is vijf tot tien keer zoveel water nodig.
 
 Daarom zitten er drie dingen in Tidey:
 
@@ -28,7 +26,7 @@ De grens ligt volgens de berekening rond 0,07 L/min (tussen 0,04 en 0,15). Een b
 
 ## In 3D bekijken
 
-Kijk op [ketten.nl/tidey](https://ketten.nl/tidey), of download [Tidey_3D.html](Tidey_3D.html) en dubbelklik erop. Je ziet het groeibed of het minibed in de bak en de vier printplaten, met doorsnede en uit elkaar. Met **Afspelen** zie je een hele ronde: vullen, starten, leeglopen en stoppen. **Sifon dichtbij**, **Geiser dichtbij** en **Kap dichtbij** laten zien welke weg het water en de lucht nemen; geiser en kap spelen dan vertraagd. Een hele ronde duurt in het echt één tot vijf minuten. In beeld gaat het vullen twee tot tien keer zo snel, tenzij je op **Ware snelheid** klikt. Dat waterverloop is berekend (`src/water.js`), niet gemeten. Het gedownloade bestand werkt zonder internet.
+Kijk op [ketten.nl/tidey](https://ketten.nl/tidey), of download [Tidey_3D.html](Tidey_3D.html) en dubbelklik erop. Je ziet het groeibed of het minibed in de bak, de kiembakjes en de vijf printplaten, met doorsnede en uit elkaar. Onder **Kiembakje** hang je maat S, M of L in het bed of aan het glas, en bij **Kiembakjes** schuif je ze in elkaar. Met **Afspelen** zie je een hele ronde: vullen, starten, leeglopen en stoppen. **Sifon dichtbij**, **Geiser dichtbij** en **Kap dichtbij** laten zien welke weg het water en de lucht nemen; geiser en kap spelen dan vertraagd. Een hele ronde duurt in het echt één tot vijf minuten. In beeld gaat het vullen twee tot tien keer zo snel, tenzij je op **Ware snelheid** klikt. Dat waterverloop is berekend (`src/water.js`), niet gemeten. Het gedownloade bestand werkt zonder internet.
 
 ## Printen
 
@@ -37,15 +35,22 @@ Open de 3MF's in OrcaSlicer. Printer (P2S, 0,4), PLA en de instellingen per onde
 | Plaat | Inhoud | Tijd | PLA |
 |---|---|---|---|
 | `3mf/Tidey_plaat_A_minibed.3mf` | minibed | 5u01 | 152 g |
-| `3mf/Tidey_plaat_B_geiser.3mf` | geiser met sproeikap en drie verlengstukken | 3u57 | 84 g |
+| `3mf/Tidey_plaat_B_geiser.3mf` | geiser: kamer, voet, stijgbuis in twee delen, drie verlengstukken, demperkap met deksel, klem | 5u10 | 103 g |
 | `3mf/Tidey_plaat_C_groeibed.3mf` | groeibed | 7u27 | 256 g |
 | `3mf/Tidey_plaat_D_sifon.3mf` | klok, kapje, drie standpijpen | 2u02 | 39 g |
+| `3mf/Tidey_plaat_E_kiembakjes.3mf` | kiembakjes S, M en L | 2u56 | 93 g |
 
-Met A, B en D heb je een compleet klein systeem om alles te testen. Print het groeibed daarna; geiser en sifon passen op allebei. Losse onderdelen staan in `3mf/los`.
+Met A, B en D heb je een compleet klein systeem om alles te testen. Print het groeibed daarna; geiser en sifon passen op allebei. Plaat E is een extraatje. Losse onderdelen staan in `3mf/los`.
 
 De bedden hebben een brim. Die verbindt in de eerste laag de haken met de rest van het bed en vult ook de gleuf waar straks het glas in valt. Snijd de brim daar na het printen helemaal weg, anders zakt het bed niet over het glas.
 
-**Heb je de eerste versie al geprint?** De klok, het kapje, de voet, de verlengstukken en de klem zijn hetzelfde gebleven. De oude standpijpen passen ook nog, ze steken alleen verder uit. Nieuw zijn het bed, de kamer, de stijgbuis en de sproeikap. Die vier horen bij elkaar en passen niet op de oude.
+**Heb je al een oudere versie?**
+
+- **Van 2.1:** het bed, de sifon, de voet en de klem blijven. Print plaat B voor de rest: de kamer, de buizen, de verlengstukken en de kap zijn nieuw. De oude verlengstukken passen wel, maar hun boring is 8 mm en dan loopt de buis niet meer naar boven toe wijder.
+- **Van 2.0:** print ook een nieuw bed. De buis klemt sinds 2.1 van onderen in het bed. De oude standpijpen passen nog, ze steken alleen verder uit.
+- **De losse proefdelen van 2.2:** die zijn precies gelijk. `StilleKamer` heet nu `Kamer` en `VerlengstukSmal` heet `Verlengstuk`.
+
+De kamer en de sproeikap van 2.1 en de ringkamer staan niet meer in deze map. Je vindt ze nog in de [versie van 31 december 2026](https://github.com/ketten-dev/tidey-aquaponics/tree/511c5d8/3mf).
 
 ## Eerst meten
 
@@ -59,14 +64,16 @@ De bedden hebben een brim. Die verbindt in de eerste laag de haken met de rest v
 
 1. Druk de voet onder de kamer en de luchtslang op de tuit.
 2. Steek de verlengstukken in de kamer: **10 L één, 20 L twee, 30 L drie**. Ligt er een dikke bodemlaag in de bak, laat er dan één weg. Een dun laagje siliconen maakt de naden dicht.
-3. Steek de stijgbuis in het bovenste verlengstuk. Beide uiteinden zijn gelijk.
-4. Druk de stijgbuis van onderaf in de achtkantige sok in de bodem van het bed, tot hij stuit. De sok werkt net als die van de verlengstukken. Een volle kamer drijft omhoog, en dankzij de schouder in de sok houdt het gewicht van het bed hem nu tegen. Is de passing wat los, smeer dan een dun laagje siliconen rond het uiteinde.
-5. Druk de sproeikap op de buis in het bed, tot hij op de buis stuit. De vier vinnen klemmen op de platte kanten van de buis. Hij past in acht standen; met TIDEY naar de voorhoek leest het het best. De buitenste rand valt over de schotel.
+3. Steek de onderste helft van de stijgbuis in het bovenste verlengstuk, en de bovenste helft daarin. **De pijl op de bovenste helft wijst omhoog.** De uiteinden zien er hetzelfde uit, maar de wijde kant hoort in het bed.
+4. Druk de stijgbuis van onderaf in de achtkantige sok in de bodem van het bed, tot hij stuit. De sok werkt net als die van de verlengstukken. Een volle kamer drijft omhoog, en dankzij de schouder in de sok houdt het gewicht van het bed hem tegen. Is de passing wat los, smeer dan een dun laagje siliconen rond het uiteinde.
+5. Schuif de demperkap over de buis in het bed tot hij niet verder kan. De rand valt dan om de schotel. Hij past in acht standen. Druk het deksel erbovenop, met TIDEY naar de voorhoek.
 6. Klik de klem om de stijgbuis en leg de luchtslang in het oog.
 
-![Doorsnede van de sproeikap](renders/sproeikap.png)
+**Waarom deze kamer stil is.** De kamer is smal en de buis waardoor de lucht naar beneden gaat ook. Daardoor gaat er per stoot weinig lucht mee: ongeveer 21 ml, tegen 35 ml in versie 2.1. De stijgbuis is onderaan open, dus tijdens een stoot stroomt er bakwater na. De buizen worden naar boven toe wijder, van 7,2 naar 8,0 mm. Welk van die drie het meeste helpt, is niet bekend.
 
-**Waarom de sproeikap zo groot is.** Bij elke stoot schiet er eerst water en dan een bel lucht uit de buis. In de oude kap klapte die lucht zo naar buiten. Nu valt het water in een schotel en zakt het door vier gaatjes van 3 mm langs de buis in de korrels. De lucht moet eerst onder de binnenste rand door, dan door een smalle spleet over de schotelrand en pas daarna naar beneden. Dat vlakt de plof af en dempt vooral het hoge gespetter. Lage tonen dempt een kap van dit formaat nauwelijks. Leg de korrels tot tegen de mantel, dat scheelt ook.
+![Doorsnede van de demperkap](renders/demperkap.png)
+
+**Waarom de kap zo groot is.** Bij elke stoot schiet er eerst water en dan een bel lucht uit de buis. Water en lucht draaien door vier schuine sleuven tegen een kegel. Het water valt in een schotel en zakt door vier gaatjes van 3 mm langs de buis in de korrels. De lucht moet eerst door 16 kleine gaatjes naar een tweede kamer, en dan door 28 gaatjes in het deksel naar buiten. De kap steekt 13,4 cm boven de bodem van het bed uit. Komt er water uit de gaatjes bovenin, geef dan minder lucht en kijk of de vier gaatjes in de schotel open zijn.
 
 ## Stap 2: testen met het minibed
 
@@ -74,7 +81,7 @@ De bedden hebben een brim. Die verbindt in de eerste laag de haken met de rest v
 
 1. Smeer de conus van standpijp L (cijfer 6) dun in met vaseline en druk hem met een draai in het bed. De pijp steekt 8 mm onder het bed uit.
 2. Klik het kapje op de pijp. Zet de klok erop met de snorkel iets linksom van het gootje en draai hem rechtsom vast (pijl DICHT).
-3. Hang het minibed in de hoek van de bak en vul de bak tot 40 mm onder de rand. Zet de lucht aan op ongeveer 1 L/min.
+3. Hang het minibed in de hoek van de bak en vul de bak tot 40 mm onder de rand. Zet de lucht aan op 0,35 tot 0,5 L/min, zie [Lucht instellen](#lucht-instellen).
 4. Kijk of het bed vijf keer achter elkaar vol- en leegloopt. Volgens de berekening duurt een ronde bij 10 L ongeveer twee minuten.
 5. Wil je alleen de sifon testen, hang het bed dan over een lege bak en laat gelijkmatig 90 ml water per minuut inlopen (120 ml voor 20 en 30 L).
 
@@ -93,70 +100,27 @@ Goed is: hij start nadat het water de rand van de pijp bereikt, loopt in één k
 
 ## Lucht instellen
 
-Stel de lucht in op ongeveer 1 L/min. Meten gaat met een omgekeerde fles van 0,5 L onder water: die moet in 30 seconden vol zijn. Bij een bak van 10 L is 0,5 L/min lucht waarschijnlijk te weinig om de sifon te starten. Een grotere pomp heeft een T-stuk met kraantje nodig om lucht af te blazen.
+Geef de kamer maar een deel van de lucht: 0,35 tot 0,5 L/min. Zet een T-stuk met twee kraantjes in de slang en stuur de rest naar een bruissteen in de bak. Begin met het kraantje bijna dicht en draai het open tot er elke 3 tot 4 seconden een stoot komt.
 
-| Berekende opbrengst | 0,5 L/min lucht | 1 L/min | 1,25 L/min | 1,5 L/min |
-|---|---|---|---|---|
-| 10 L | 0,07 L/min | 0,15 | 0,17 | 0,20 |
-| 20 L | 0,10 | 0,20 | 0,22 | 0,71, doorlopend |
-| 30 L | 0,13 | 0,25 | 0,28 | 0,86, doorlopend |
+Meten gaat met een omgekeerde fles van 0,5 L onder water: die moet in 60 tot 90 seconden vol zijn.
 
-Tot 1,25 à 1,5 L/min spuit hij in stoten: bij 0,5 L/min elke vijf seconden, bij 1 L/min elke tweeënhalve seconde. Daarboven wordt het een doorlopende stroom, met drie tot vier keer zoveel water. Start de sifon niet betrouwbaar, zet de lucht dan iets hoger. Blijf bij 20 en 30 L onder 1,25 L/min: een doorlopende stroom voert meer water aan dan de sifon onderin kan afvoeren (0,55 L/min), en dan slaat hij niet meer af. Meer lucht maakt ook meer geluid. Wordt de geiser na een tijd zwakker, maak dan de sleuven in de voet schoon.
-
-## Proef: de stille geiser
-
-![Links de gewone kamer, rechts de stille kamer met een open stijgbuis en een smal valbeen](renders/geschiedenis/tidey22_stille_kamer.jpg)
-
-Een smallere kamer met buizen die naar boven toe wijder worden: 7,2 mm in de kamer en 8,0 mm in het bed. Ze passen op de voet, de slang en het bed van versie 2.1.
-
-| Bestand | Aantal | In plaats van | Printen |
-|---|---|---|---|
-| `3mf/los/StilleKamer.3mf` | 1 | kamer | 1u21, 25 g |
-| `3mf/los/VerlengstukSmal.3mf` | 10 L één, 20 L twee, 30 L drie | verlengstuk | 58 min, 6 g per stuk |
-| `3mf/los/StijgbuisOnder.3mf` | 1 | onderste helft van de stijgbuis | 1u05, 7 g |
-| `3mf/los/StijgbuisBoven.3mf` | 1 | bovenste helft van de stijgbuis | 1u01, 5 g |
-
-Print alles zoals het in het bestand staat, zonder support en met de deur open. De buizen staan rechtop en hebben een brim. Zet ze samen op één plaat, dan gaat het sneller. Steek van onder naar boven in elkaar: kamer, smalle verlengstukken, stijgbuis onder, stijgbuis boven. **De pijl op het bovenste stuk wijst omhoog.** De uiteinden daarvan zien er hetzelfde uit, maar de wijde kant hoort in het bed.
-
-| Berekende opbrengst | 0,35 L/min lucht | 0,5 L/min | 1 L/min | 1,25 L/min | 1,5 L/min |
+| Berekende opbrengst | 0,35 L/min lucht | 0,5 L/min | 0,75 L/min | 1 L/min | 1,25 L/min |
 |---|---|---|---|---|---|
-| 10 L | 0,14 L/min | 0,18 | 0,26 | 0,44 | 0,46 |
-| 20 L | 0,20 | 0,28 | 0,48 | 0,47 | 0,51 |
-| 30 L | 0,20 | 0,32 | 0,50 | 0,53 | 0,55 |
+| 10 L | 0,15 L/min | 0,18 | 0,25 | 0,28 | 0,43 |
+| 20 L | 0,21 | 0,27 | 0,29 | 0,47 | 0,48 |
+| 30 L | 0,22 | 0,30 | 0,31 | 0,50 | 0,52 |
 
-De stoten zijn klein en volgen elkaar snel op: bij 20 L en 0,35 L/min lucht elke 4 seconden ongeveer 12 ml water. Er gaat dan ongeveer 21 ml lucht mee, tegen 35 ml bij de gewone kamer en 39 ml bij de ringkamer. **Deze getallen zijn berekend en niet nagemeten** (±40 %).
+De stoten zijn klein en volgen elkaar snel op: bij 20 L en 0,35 L/min lucht elke 4 seconden ongeveer 13 ml water. **Deze getallen zijn berekend en niet nagemeten** (±40 %).
 
-De maker gebruikt deze geiser op een bak van 20 L en krijgt hem helemaal stil, met nog redelijk wat water (31 december 2026). Het geluid en de opbrengst zijn niet gemeten. Bij 10 en 30 L is hij nog niet geprobeerd.
+- **De sifon start niet:** geef iets meer lucht.
+- **De sifon slaat niet meer af:** geef minder lucht. Onderin voert hij maar 0,55 L/min af. Blijf daarom bij 20 en 30 L onder 0,75 L/min.
+- **De geiser wordt na een tijd zwakker:** maak de sleuven in de voet schoon.
 
-## Proef: de ringkamer
-
-![Links de gewone kamer, rechts de ringkamer](renders/geschiedenis/tidey22_ringkamer.png)
-
-`3mf/los/Ringkamer.3mf` past in plaats van de gewone kamer (1u22, 30 g, zonder support, deur open). Voet, verlengstukken, stijgbuis en slang blijven gelijk. De lucht zakt in een ring rondom de stijgbuis, en die buis is onderaan open. Zo stroomt er tijdens een stoot bakwater na.
-
-| Berekende opbrengst | 0,35 L/min lucht | 0,5 L/min | 1 L/min | 1,25 L/min | 1,5 L/min |
-|---|---|---|---|---|---|
-| 10 L | 0,14 L/min | 0,20 | 0,30 | 0,38 | 0,40 |
-| 20 L | 0,18 | 0,21 | 0,37 | 0,42 | 0,45 |
-| 30 L | 0,18 | 0,25 | 0,47 | 0,45 | 0,47 |
-
-Hij heeft dus minder lucht nodig. Begin met het kraantje bijna dicht en draai open tot er elke 5 tot 10 seconden een stoot komt. Stuur de rest van de lucht met een T-stuk naar een bruissteen. Start de sifon niet, geef dan iets meer lucht; slaat hij niet meer af, geef dan minder. **Deze getallen zijn berekend en nog niet nagemeten** (±40 %).
-
-De ringkamer is op 31 december 2026 geprint en werkt goed. De maker ziet geen duidelijk verschil met de vorige kamer. Wil je het zeker weten, vang dan met allebei de kamers een minuut lang het water op, met dezelfde stand van het kraantje.
-
-## Proef: de demperkap
-
-![Doorsnede van de demperkap](renders/geschiedenis/tidey22_demperkap.jpg)
-
-`3mf/los/Demperkap.3mf` (1u24, 32 g) en `3mf/los/Demperdeksel.3mf` (45 min, 12 g) passen samen in plaats van de sproeikap. Print ze zoals ze in het bestand staan, zonder support en met de deur open. Schuif de kap over de buis tot hij niet verder kan: de rand valt dan om de schotel. Druk het deksel erbovenop. Het geheel is 3,7 cm hoger dan de gewone sproeikap. Komt er water uit de gaatjes bovenin, geef dan minder lucht en kijk of de vier gaatjes in de schotel open zijn.
-
-De kap is geprint en klinkt volgens de maker heel goed. Het geluid is niet gemeten.
-
-## Proef: het kiembakje
+## Kiembakjes
 
 ![Links een kiembakje aan de rand van het groeibed en een aan het glas van de bak, rechts de maten L, M en S in elkaar](renders/geschiedenis/tidey22_kiembakje_v2.jpg)
 
-Een bakje voor zaadjes. Het hangt binnen over de rand van het groeibed, aan de kant van het glas, of over het glas van de bak zelf.
+Een bakje voor zaadjes. Het hangt binnen over de rand van het groeibed, aan de kant van het glas, of over het glas van de bak zelf. De drie maten staan samen op plaat E en ook los in `3mf/los`.
 
 | Bestand | In het groeibed | Aan het glas | Hoogte | Printen |
 |---|---|---|---|---|
@@ -185,7 +149,7 @@ Het eerste model is geprint en past goed op de rand van het groeibed. Dit tweede
 1. Zet de geiser in het bed zoals in stap 1. Hang het lege bed met de haken over de achterhoek van de bak. De luchtslang loopt achter de schuine hoek langs.
 2. Plaats de standpijp, het kapje en de klok zoals bij het minibed. De korf eromheen houdt de korrels weg.
 3. Vul de bak met leeg bed tot 40 mm onder de glasrand. Zit het bed vol, dan zakt het peil in een 10 L-bak ongeveer 15 mm.
-4. Vul het bed met gespoelde hydrokorrels (1,7 L), tot tegen de mantel van de sproeikap. Leg zwaardere stenen in de achterhoek: dat maakt het bed stabieler.
+4. Vul het bed met gespoelde hydrokorrels (1,7 L), tot tegen de kap van de geiser. Leg zwaardere stenen in de achterhoek: dat maakt het bed stabieler.
 
 Standpijp S/M/L laat het bed vollopen tot 4, 5 of 6 cm. Per ronde gaat er bij L ongeveer 0,6 L doorheen.
 
