@@ -8,7 +8,7 @@ Groeibed voor één plant op de hoek van een Dennerle Nano-Cube, met een zelfsta
 
 **Status: de eerste versie is geprint en werkt.** Sifon en geiser geven samen een bed dat vanzelf vol- en leegloopt. De versie die hier staat moet de problemen oplossen die daarbij bovenkwamen: loslatende haken bij het printen, een lawaaiige geiser, een pomp die omhoog dreef en lucht die onder de kamer uit liep. Deze versie is met de computer gecontroleerd en slicet zonder fouten, maar is **nog niet geprint**. De debieten hieronder zijn berekend (geiser ±40 %), en hoeveel stiller hij is weten we pas als hij draait.
 
-**Nieuw en in test: een [ringkamer](#proef-de-ringkamer) en een [demperkap](#proef-de-demperkap).** De ringkamer pompt volgens de berekening ongeveer twee keer zoveel water met dezelfde lucht, maar is nog niet getest. De demperkap is geprint en klinkt heel goed. Printplaat B bevat nog de gewone kamer en sproeikap. Er is ook een [kiembakje](#proef-het-kiembakje) voor aan de rand van het groeibed; dat is nog niet geprint.
+**Nieuw en in test: een [ringkamer](#proef-de-ringkamer) en een [demperkap](#proef-de-demperkap).** Allebei zijn ze geprint en ze werken. De ringkamer pompt volgens de berekening ongeveer twee keer zoveel water met dezelfde lucht, maar met het oog is geen duidelijk verschil te zien. De demperkap klinkt heel goed. Printplaat B bevat nog de gewone kamer en sproeikap. Er is ook een [kiembakje](#proef-het-kiembakje) voor aan de rand van het groeibed; dat is nog niet geprint.
 
 ## Wil je zelf zoiets ontwerpen?
 
@@ -116,6 +116,8 @@ Tot 1,25 à 1,5 L/min spuit hij in stoten: bij 0,5 L/min elke vijf seconden, bij
 | 30 L | 0,18 | 0,25 | 0,47 | 0,45 | 0,47 |
 
 Hij heeft dus minder lucht nodig. Begin met het kraantje bijna dicht en draai open tot er elke 5 tot 10 seconden een stoot komt. Stuur de rest van de lucht met een T-stuk naar een bruissteen. Start de sifon niet, geef dan iets meer lucht; slaat hij niet meer af, geef dan minder. **Deze getallen zijn berekend en nog niet nagemeten** (±40 %).
+
+De ringkamer is op 31 december 2026 geprint en werkt goed. De maker ziet geen duidelijk verschil met de vorige kamer. Wil je het zeker weten, vang dan met allebei de kamers een minuut lang het water op, met dezelfde stand van het kraantje.
 
 ## Proef: de demperkap
 

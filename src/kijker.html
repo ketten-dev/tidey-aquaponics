@@ -66,6 +66,7 @@ canvas.bezig { cursor: grabbing; }
 #kaart .maat { color: var(--zacht); font-size: 13px; font-variant-numeric: tabular-nums; }
 .stand { position: absolute; right: 16px; top: 16px; display: flex; gap: 6px; }
 .stand button, .terug { font: inherit; color: var(--tekst); background: var(--vlak); border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
+.ingebed .terug { display: none; }
 .terug { position: absolute; left: 16px; top: 16px; color: var(--aan); text-decoration: none; }
 [hidden] { display: none !important; }
 @media (max-width: 1240px) { .dicht span { display: none; } }
@@ -90,6 +91,10 @@ canvas.bezig { cursor: grabbing; }
 </style>
 </head>
 <body>
+<script>
+// Ingebed in een pagina van de site: geen eigen terugknop, en links openen in het hele venster.
+if (window.parent !== window) { document.documentElement.classList.add('ingebed'); document.head.append(Object.assign(document.createElement('base'), { target: '_top' })); }
+</script>
 <aside>
   <h1>Tidey in 3D</h1>
   <fieldset><legend>Bekijk</legend><div class="keuze" id="beeld"></div></fieldset>
@@ -98,7 +103,7 @@ canvas.bezig { cursor: grabbing; }
     <fieldset><legend>Bak</legend><div class="keuze" id="liter"></div></fieldset>
     <fieldset><legend>Standpijp</legend><div class="keuze" id="maat"></div></fieldset>
     <fieldset><legend>Geiser</legend><div class="keuze" id="geiser"></div></fieldset>
-    <p class="hulp" id="nieuwhulp" style="margin-bottom:18px" hidden>Proef voor versie 2.2, met een kiembakje aan de rand van het groeibed. Dat bakje is nog niet geprint. De kap met twee dempkamers is geprint en klinkt volgens de maker heel goed; het geluid is niet gemeten. De ringkamer is berekend en wordt nu getest. Daarom is hier nog geen waterverloop van.</p>
+    <p class="hulp" id="nieuwhulp" style="margin-bottom:18px" hidden>Proef voor versie 2.2, met een kiembakje aan de rand van het groeibed. Dat bakje is nog niet getest. De kap met twee dempkamers en de ringkamer zijn geprint en werken. De kap klinkt volgens de maker heel goed; het geluid is niet gemeten. Van de ringkamer is hier nog geen waterverloop.</p>
     <section><h2><label for="uiteen">Uit elkaar</label></h2><input type="range" id="uiteen" min="0" max="100" value="0"></section>
   </div>
   <p class="hulp" id="plaatinfo" style="margin-bottom:18px" hidden></p>
@@ -108,7 +113,7 @@ canvas.bezig { cursor: grabbing; }
   <section><h2>Waarom een startsifon?</h2><p class="hulp">Een hevel begint pas te zuigen als zijn pijp helemaal vol water staat. Het luchtpompje geeft maar een klein straaltje, en in een gewone pijp loopt dat langs de wand weg: er blijft lucht in en het bed blijft vol. Daarom heeft de standpijp bovenin een smalle keel, waarin zelfs een straaltje een prop vormt. Het kapje houdt de ruimte erboven klein, zodat er bijna geen lucht weg hoeft.</p></section>
   <p class="hulp">Slepen draait, scrollen zoomt, slepen met de rechtermuisknop verschuift. Klik op een onderdeel voor uitleg.</p>
   <p class="hulp" style="margin-top:12px" id="waterhulp">Het waterverloop is berekend voor 1 L/min lucht en nog niet nagemeten. Vullen en leeglopen gaan in beeld veel sneller dan in het echt; de echte duur staat onder elke fase. Met Ware snelheid zie je de ronde zoals hij in het echt gaat. Witte stipjes laten zien hoe het water gaat, gele hoe de lucht gaat; in de sifon is hun snelheid niet op schaal. De geiser van dichtbij speelt vertraagd, tenzij Ware snelheid aan staat. De hydrokorrels zijn weggelaten.</p>
-  <p class="hulp" style="margin-top:12px">De eerste versie is geprint en werkt. Wat je hier ziet is de verbeterde versie 2.1; daar is nog geen testuitslag van vastgelegd. Tidey heette tot 27 december 2026 Pico 2. Een ontwerp van <a href="https://ketten.nl">Ketten</a>. De handleiding en printbestanden staan op <a href="https://github.com/ketten-dev/tidey-aquaponics">GitHub</a>.</p>
+  <p class="hulp" style="margin-top:12px">De eerste versie is geprint en werkt. Wat je hier ziet is de verbeterde versie 2.1. De nieuwste delen vind je onder Geiser, bij Nieuw, in test. Tidey heette tot 27 december 2026 Pico 2. Een ontwerp van <a href="https://ketten.nl">Ketten</a>. De handleiding en printbestanden staan op <a href="https://github.com/ketten-dev/tidey-aquaponics">GitHub</a>.</p>
 </aside>
 <main>
   <div class="beeld">
@@ -658,6 +663,8 @@ canvas.addEventListener('keydown', (e) => {
 });
 new ResizeObserver(teken).observe(canvas);
 wissel(true);
+// De pagina eromheen toont tot dit bericht een plaatje.
+if (window.parent !== window) requestAnimationFrame(() => requestAnimationFrame(() => window.parent.postMessage({ type: 'tidey:klaar' }, location.origin)));
 </script>
 </body>
 </html>
