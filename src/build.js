@@ -19,7 +19,7 @@ const klaar = Object.fromEntries(Object.entries(D).map(([n, d]) => [n, typeof d.
 // eerste laag met de rest van het bed. Sproeikap: massieve wanden, want gewicht houdt geluid tegen.
 const PER = {
   Groeibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Minibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Sproeikap: { wall_loops: 6 }, Demperkap: { wall_loops: 6 }, Demperdeksel: { wall_loops: 6 },
-  StandpijpS: BRIM, StandpijpM: BRIM, StandpijpL: BRIM, Verlengstuk: BRIM, Klok: { wall_loops: 3 }, Stijgbuis: BRIM,
+  StandpijpS: BRIM, StandpijpM: BRIM, StandpijpL: BRIM, Verlengstuk: BRIM, Klok: { wall_loops: 3 }, Stijgbuis: BRIM, StijgbuisOnder: BRIM, StijgbuisBoven: BRIM, VerlengstukSmal: BRIM,
   KiembakjeS: BRIM, KiembakjeM: BRIM, KiembakjeL: BRIM,
 };
 const item = (deel, x, y, rot = 0, naam = deel) => ({ naam, solid: klaar[deel], x, y, rot, perObject: PER[deel] ?? {} });

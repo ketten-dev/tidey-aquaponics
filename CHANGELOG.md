@@ -8,7 +8,7 @@ Bij elke les staat hoe zeker hij is:
 - **Berekend**: volgt uit een rekenmodel, niet nagemeten.
 - **Geschat**: grove schatting.
 
-**Stand op 31 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen; daar is nog geen testuitslag van vastgelegd. Voor 2.2 zijn er twee losse onderdelen. De demperkap is geprint en klinkt goed. De ringkamer is geprint en werkt goed, maar met het oog is er geen duidelijk verschil met de vorige kamer. Het kiembakje is ontworpen en wordt nu geprint. Van de versies vóór 2.0 is geen watertest vastgelegd.
+**Stand op 31 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen; daar is nog geen testuitslag van vastgelegd. Voor 2.2 zijn er losse onderdelen. De demperkap is geprint en klinkt goed. De ringkamer is geprint en werkt goed, maar met het oog is er geen duidelijk verschil met de vorige kamer. De stille kamer met conische buizen is nu in gebruik op een bak van 20 L: volgens de maker helemaal stil, met nog redelijk wat water. Het eerste model van het kiembakje is geprint en past goed op de rand; het tweede model is ontworpen en nog niet geprint. Van de versies vóór 2.0 is geen watertest vastgelegd.
 
 **Naam.** Tidey heette tot 27 december 2026 Pico 2. De versienummers zijn gelijk gebleven: Tidey 1 heette toen Pico 1 en Tidey 2.0 heette Pico 2. Op de eerste print staat dus nog PICO 2.
 
@@ -173,7 +173,25 @@ Bij elke les staat hoe zeker hij is:
 
 - **Fout:** het eerste ontwerp van het kiembakje hing aan de schuine voorwand, met een halve schuurspons erin. Zonder korrels in het bed kwam het zwaartepunt daardoor 3 tot 4 mm buiten de steunlijn. Het bed kan dan van het glas kantelen.
 - **Wat nu is gedaan:** het bakje hangt aan de zijwand boven het glas, met een derde spons. Het zwaartepunt blijft met korrels bijna 8 mm binnen de steunlijn, en zonder korrels bijna 16 mm. Dat is iets beter dan zonder bakje. `check.js` rekent dit na.
-- **Zekerheid:** berekend. Het bakje is nog niet geprint.
+- **Zekerheid:** berekend. Het bakje is geprint en past, maar het kantelen is niet nagemeten.
+
+### 25. Laat een haak op de printplaat beginnen
+
+- **Fout:** een haak die over een rand valt, heeft altijd een lip die aan de onderkant los begint. Met de bodem op de plaat zou die lip in de lucht starten. Het eerste kiembakje moest daarom op zijn zijkant geprint worden, en toen hing de andere zijkant boven een brug van 25,5 mm.
+- **Wat nu is gedaan:** de lip loopt als een schort door tot op de printplaat, naast de bodem. Er begint niets meer in de lucht en de langste brug is 8,5 mm, het dak van de gleuf. Dezelfde oplossing als bij de haken van het bed (les 13).
+- **Zekerheid:** de brug van het eerste model is gezien. Het nieuwe model is geslicet, nog niet geprint.
+
+### 26. Maak van drie maten één stapel
+
+- **Probleem:** bakjes passen alleen in elkaar als alle wanden schuin lopen. Een schuine achterwand hangt niet vlak tegen het glas, en dan hangt het bakje scheef. Een stapel van gelijke bakjes is ook niet zo nuttig: van elke hoogte heb je er meestal maar één nodig.
+- **Wat nu is gedaan:** S, M en L zijn vanaf de bovenrand precies gelijk en verschillen alleen in diepte. Daardoor past M in L, en S in M. Elk volgend bakje komt 18 mm hoger en 1,5 mm naar binnen, dus de achterwand mag recht blijven. De voorkant, de zijkanten en het schort vangen dat op met een helling van 5 tot 11 graden. Een richel rondom rust op de rand van het vorige bakje, zodat de wanden 0,3 mm vrij blijven en niet klemmen.
+- **Zekerheid:** berekend.
+
+### 27. Geef elke stoot weinig lucht als de geiser stil moet zijn
+
+- **Fout:** een ruime kamer. Bij 20 L en 0,35 L/min lucht gaat er in 2.1 per stoot ongeveer 35 ml lucht mee en bij de ringkamer 39 ml. Die lucht komt boven in één keer vrij.
+- **Wat wel werkt:** de stille kamer (2.2) is smaller en heeft een klein valbeen naast een open stijgbuis. Er gaat ongeveer 21 ml lucht per stoot mee. De stoten komen elke 4 in plaats van elke 6 tot 7 seconden. Daardoor is de opbrengst toch ongeveer 0,20 L/min, tegen 0,09 bij 2.1 en 0,18 bij de ringkamer. De buizen worden naar boven toe wijder, van 7,2 naar 8,0 mm.
+- **Zekerheid:** dat hij stil is en redelijk wat water geeft, is gehoord en gezien door de maker op een bak van 20 L. De getallen zijn berekend. Dat de kleinere luchtstoot de reden is, is een vermoeden. Wat de wijder wordende buizen bijdragen is niet bekend: volgens de berekening geven ze niet meer water dan een rechte buis van 8 mm.
 
 ## Versies, oudste eerst
 
@@ -256,7 +274,7 @@ De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 
 ![Doorsnede van Tidey 2.1 in een bak van 10 liter](renders/geschiedenis/tidey21_doorsnede.jpg)
 
-### Tidey 2.2, in test: ringkamer, demperkap en kiembakje (31 december 2026)
+### Tidey 2.2, in test: stille kamer, ringkamer, demperkap en kiembakje (31 december 2026)
 
 **Ringkamer.** Een nieuwe geiserkamer die past in plaats van die van 2.1. De voet, de verlengstukken, de stijgbuis en de slang blijven gelijk.
 
@@ -272,6 +290,20 @@ De ringvorm zelf voegt volgens de berekening weinig toe. De winst komt van de op
 
 ![Doorsnede op het moment van afgaan: links de kamer van 2.1 met een dichte stijgbuis, rechts de ringkamer met een open stijgbuis](renders/geschiedenis/tidey22_ringkamer.png)
 
+**Stille kamer met conische buizen.** Door de maker geprint en getest, en daarna nagebouwd in de code van dit project. Hij past op dezelfde voet en slang en in hetzelfde bed.
+
+| Onderdeel | Was (2.1) | Is (stille kamer) | Waarom |
+|---|---|---|---|
+| Binnenmaat kamer | 36 mm | 30 mm, onderaan 36 mm voor de voet | minder lucht per stoot (les 27) |
+| Onderkant stijgbuis | dicht | open | les 19 |
+| Valbeen | 7 mm | 6 mm | minder lucht per stoot (les 27) |
+| Boring van de buizen | 8 mm | 7,2 mm onderin, 8,0 mm bovenin | wordt naar boven toe wijder |
+| Stijgbuis | één stuk, liggend geprint | twee stukken, staand geprint | ronde boring, zonder dakje |
+
+![Doorsnede: links de kamer van 2.1, rechts de stille kamer met een open stijgbuis en een smal valbeen](renders/geschiedenis/tidey22_stille_kamer.jpg)
+
+In gebruik op een bak van 20 L: helemaal stil en toch redelijk wat water (gehoord en gezien, niet gemeten).
+
 **Demperkap.** Een kap in twee delen die past in plaats van de sproeikap, op dezelfde buis en schotel.
 
 | Onderdeel | Was (2.1) | Is (demperkap) | Waarom |
@@ -282,16 +314,32 @@ De ringvorm zelf voegt volgens de berekening weinig toe. De winst komt van de op
 
 ![Doorsnede van de demperkap op de buis en de schotel, met het deksel als tweede kamer erbovenop](renders/geschiedenis/tidey22_demperkap.jpg)
 
-**Kiembakje.** Een bakje voor zaadjes dat binnen over de rand van het groeibed hangt. Er past een stuk spons van 70 × 36 mm in (een schuurspons van 110 × 70 mm in drieën) of twee steenwolpluggen van 36 mm. Er zijn drie hoogtes, een per standpijp. De bodem ligt 8 mm onder de overlooprand, dus elke vloed maakt de onderkant van de spons nat en de bovenkant blijft boven water. Het hangt boven het glas en niet aan de voorkant (les 24).
+**Kiembakje, eerste model.** Een bakje voor zaadjes dat binnen over de rand van het groeibed hangt. Er past een stuk spons van 70 × 36 mm in (een schuurspons van 110 × 70 mm in drieën) of twee steenwolpluggen van 36 mm. Er zijn drie hoogtes, een per standpijp. De bodem ligt 8 mm onder de overlooprand, dus elke vloed maakt de onderkant van de spons nat en de bovenkant blijft boven water. Het hangt boven het glas en niet aan de voorkant (les 24).
 
-![Het kiembakje met spons aan de zijwand van het groeibed](renders/geschiedenis/tidey22_kiembakje.jpg)
+![Het eerste kiembakje met spons aan de zijwand van het groeibed](renders/geschiedenis/tidey22_kiembakje.jpg)
 
-De ringkamer, de demperkap en het kiembakje zijn in de 3D-kijker te zien onder Geiser, "Nieuw, in test". De ringkamer en de demperkap werken allebei. Ze komen op printplaat B zodra versie 2.2 af is. Tot die tijd staan daar de kamer en de kap van 2.1.
+Geprint: het past netjes op de rand van het groeibed. Bij het printen hing een korte zijkant in de lucht.
+
+**Kiembakje, tweede model.** Zelfde binnenmaat en dezelfde drie hoogtes, maar anders opgebouwd.
+
+| Onderdeel | Was (eerste model) | Is (tweede model) | Waarom |
+|---|---|---|---|
+| Printstand | op zijn zijkant, brug van 25,5 mm | bodem op de plaat, brug van 8,5 mm | les 25 |
+| Haak | volgt de schuine rand van het bed | rechte gleuf van 6,5 mm met een schort | past op het bed (5,95 mm breed) en op glas van 5 mm |
+| Wanden | recht, 1,6 mm | schuin, 1,2 mm, met een richel | L, M en S passen in elkaar: samen 76 mm hoog (les 26) |
+| Printtijd | 1u31 tot 1u38 | 1u01 tot 1u16 | |
+
+Aan het glas hangt de bodem 56 mm (S), 46 mm (M) of 36 mm (L) onder de glasrand. In een bak van 20 L die tot 40 mm onder de rand gevuld is, staat er bij S altijd 6 tot 16 mm water in de spons. M wordt om en om nat en droog, en L hangt te hoog. Dit is berekend.
+
+![Links een kiembakje aan het groeibed en een aan het glas van de bak, rechts de maten L, M en S in elkaar](renders/geschiedenis/tidey22_kiembakje_v2.jpg)
+
+De stille kamer, de demperkap en het kiembakje zijn in de 3D-kijker te zien onder Geiser, "Nieuw, in test". Ze komen op een printplaat zodra versie 2.2 af is. Tot die tijd staan daar de kamer en de kap van 2.1.
 
 ## Wat we nog niet weten
 
 - Of de ringkamer echt twee keer zoveel water geeft, zoals berekend. Hij werkt, maar met het oog is geen duidelijk verschil te zien. De hoeveelheid water per stoot en de tijd ertussen zijn niet gemeten.
-- Hoeveel stiller de sproeikap van 2.1 en de demperkap echt zijn, in decibel.
+- Hoeveel stiller de sproeikap van 2.1, de demperkap en de stille kamer echt zijn, in decibel.
+- Of de stille kamer ook in een bak van 10 of 30 L stil is, en wat de conische buizen daaraan bijdragen.
 - Of de langere kamer het lekken van lucht helemaal oplost.
 - De werkelijke opbrengst en de start- en stopgrens van de sifon. Alle debieten zijn berekend, met een onzekerheid van ongeveer 40 % voor de geiser.
 - Hoe goed zaadjes in het kiembakje kiemen, en of een gewone schuurspons veilig is voor de vissen. Sommige sponzen bevatten een antibacterieel middel.
@@ -299,7 +347,7 @@ De ringkamer, de demperkap en het kiembakje zijn in de 3D-kijker te zien onder G
 
 ## Summary in English
 
-Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems; no test result has been recorded yet. For version 2.2 a two-stage silencer cap has been printed and sounds very good according to its maker (not measured), and a new ring-shaped geyser chamber has been printed and works well, although its maker sees no clear difference from the previous chamber (output not measured). Main lessons so far:
+Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems; no test result has been recorded yet. For version 2.2 a two-stage silencer cap has been printed and sounds very good according to its maker (not measured), and a new ring-shaped geyser chamber has been printed and works well, although its maker sees no clear difference from the previous chamber (output not measured). A narrower chamber with a tapered riser is now in use on a 20 L tank: completely silent according to its maker, with a reasonable amount of water (not measured). Main lessons so far:
 
 1. A standpipe with an 11 mm bore or wider does not start on the trickle from a small air pump. Use a 6 mm bore with a 4.8 mm throat just below the rim.
 2. A primer cup with a mini siphon does not remove air from the bell. With a narrow bore you do not need a water trap either.
@@ -314,6 +362,9 @@ Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow b
 11. Keep the rim of the down leg close to the roof of the chamber. Air above the highest water level never takes part (calculated).
 12. Silence the outlet in two stages: let the air escape through small holes into a second chamber and through small holes again (heard, not measured).
 13. Hang a wet seed tray over the glass, not on the front wall of the bed. On the front wall it can tip an empty bed off the glass (calculated).
+14. Let the lip of a hook start on the print bed. A lip that starts in mid-air needs support or forces you to print the part on its side with a long bridge.
+15. To nest trays that hang from a flat back wall, offset each tray slightly forward as well as up. The back wall can then stay vertical while the front and the lip are tapered. Make the sizes identical from the rim down, so that different depths fit into each other (calculated).
+16. For a silent geyser pump, use less air per burst: a narrow chamber with a small down leg next to a riser that is open at the bottom. Calculated at about 21 ml of air per burst instead of 35 to 39 ml, with about as much water per minute as the ring chamber. The riser widens from 7.2 mm at the bottom to 8.0 mm at the top; how much that adds is unknown (silence heard, not measured).
 
 ## Bronnen
 

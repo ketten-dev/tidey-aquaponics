@@ -103,7 +103,7 @@ if (window.parent !== window) { document.documentElement.classList.add('ingebed'
     <fieldset><legend>Bak</legend><div class="keuze" id="liter"></div></fieldset>
     <fieldset><legend>Standpijp</legend><div class="keuze" id="maat"></div></fieldset>
     <fieldset><legend>Geiser</legend><div class="keuze" id="geiser"></div></fieldset>
-    <p class="hulp" id="nieuwhulp" style="margin-bottom:18px" hidden>Proef voor versie 2.2, met een kiembakje aan de rand van het groeibed. Dat bakje is nog niet getest. De kap met twee dempkamers en de ringkamer zijn geprint en werken. De kap klinkt volgens de maker heel goed; het geluid is niet gemeten. Van de ringkamer is hier nog geen waterverloop.</p>
+    <p class="hulp" id="nieuwhulp" style="margin-bottom:18px" hidden>Proef voor versie 2.2: de stille kamer met buizen die naar boven toe wijder worden, en een kap met twee dempkamers. De maker gebruikt deze geiser in een bak van 20 L en krijgt hem helemaal stil; het geluid is niet gemeten. Aan de rand van het groeibed hangt een kiembakje. Dat is een nieuw model dat nog niet geprint is; het vorige paste goed. Van deze geiser is hier nog geen waterverloop.</p>
     <section><h2><label for="uiteen">Uit elkaar</label></h2><input type="range" id="uiteen" min="0" max="100" value="0"></section>
   </div>
   <p class="hulp" id="plaatinfo" style="margin-bottom:18px" hidden></p>
@@ -146,24 +146,27 @@ const SOORT = {
   Klok: ['#e08b36', 'D', 'Laat het bed in één keer leeglopen. Via de snorkel aan de zijkant komt er daarna lucht bij en stopt hij.'],
   Kamer: ['#e08b36', 'B', 'Verzamelt lucht en laat die in één stoot los, zodat er water omhoog komt.'],
   Voet: ['#5f6469', 'B', 'Zit onder de kamer. De bakbodem blijft vrij, zodat er altijd water bij kan.'],
+  StijgbuisOnder: ['#c8512c', 'los', 'Onderste helft van de stijgbuis. De boring loopt van 7,2 naar 7,6 mm en wordt dus naar boven toe wijder.'],
+  StijgbuisBoven: ['#e5cb95', 'los', 'Bovenste helft van de stijgbuis, van 7,6 naar 8,0 mm. Klemt van onderen in het bed, met de pijl omhoog.'],
   Stijgbuis: ['#e5cb95', 'B', 'Klemt van onderen in het bed. De lucht duwt de pomp omhoog, en het gewicht van het bed houdt hem tegen.'],
+  VerlengstukSmal: ['#8b9196', 'los', 'Verlengstuk met een boring van 7,2 mm, even wijd als de buis in de stille kamer. Eén stuk bij 10 L, twee bij 20 L, drie bij 30 L.'],
   Verlengstuk: ['#8b9196', 'B', 'Past de hoogte aan de bak aan: één stuk bij 10 L, twee bij 20 L, drie bij 30 L.'],
   Sproeikap: ['#c8512c', 'B', 'Dempt het geluid. Het water zakt via een schotel met vier gaatjes in de korrels. De lucht moet twee keer een hoek om voordat hij vrijkomt.'],
-  Ringkamer: ['#e08b36', 'los', 'Verzamelt lucht, net als de kamer. De lucht zakt in een ring rondom de stijgbuis. Die is onderaan open, zodat er tijdens een stoot water uit de bak nastroomt.'],
+  StilleKamer: ['#e08b36', 'los', 'Smallere kamer met een klein valbeen naast een open stijgbuis. Er zit per stoot ongeveer half zoveel lucht in als in de gewone kamer (berekend). Met de conische buizen erbij is hij volgens de maker stil.'],
   Demperkap: ['#c8512c', 'los', 'Water en lucht komen door vier schuine sleuven draaiend tegen een kegel. Het water zakt in de schotel, de lucht gaat door gaatjes omhoog naar het deksel.'],
   Demperdeksel: ['#8b9196', 'los', 'De tweede dempkamer. Pas door de gaatjes hierin komt de lucht vrij.'],
-  Kiembakje: ['#e5cb95', 'los', 'Hangt over de rand, aan de kant van het glas. Er past een derde schuurspons in, of twee steenwolpluggen. Elke vloed maakt de onderkant nat.'],
+  Kiembakje: ['#e5cb95', 'los', 'Hangt over de rand van het bed of over het glas van de bak. Er past een derde schuurspons in, of twee steenwolpluggen. Elke vloed maakt de onderkant nat. De bakjes S, M en L passen in elkaar.'],
   Spons: ['#d8c25a', '', 'Stuk spons van 70 × 36 mm om zaadjes op te laten kiemen. Niet om te printen.'],
   Klem: ['#5f6469', 'B', 'Geleidt de luchtslang langs de stijgbuis.'],
   Glas: ['#bfe0dc', '', 'De bak zelf, niet om te printen.', 0.2],
   Water: ['#4a9cc0', '', 'Water in de bak, het bed, de sifon en de geiser. Speel de ronde af om te zien hoe het loopt.', 0.3],
 };
 const soort = (naam) => Object.keys(SOORT).find((k) => naam.startsWith(k));
-const titel = (naam) => naam.replace(/^(Standpijp|Verlengstuk)(.)$/, '$1 $2');
+const titel = (naam) => naam.replace(/^(Standpijp|Verlengstuk)(.)$/, '$1 $2').replace(/^VerlengstukSmal(.?)$/, 'Verlengstuk smal $1').replace(/^Stijgbuis(Onder|Boven)$/, (_, w) => 'Stijgbuis ' + w.toLowerCase()).replace('StilleKamer', 'Stille kamer').trim();
 /** Verplaatsing in mm als alles uit elkaar staat. n = aantal verlengstukken. */
 function uiteen(naam, n) {
-  const i = +(naam.match(/^Verlengstuk(\d)$/)?.[1] ?? 1);
-  return { Klok: 245, Kapje: 160, Standpijp: 130, Sproeikap: 55, Demperkap: 55, Demperdeksel: 95, Kiembakje: 70, Spons: 125, Klem: -55, Stijgbuis: -100, Verlengstuk: -100 - 28 * i, Kamer: -128 - 28 * n, Ringkamer: -128 - 28 * n, Voet: -160 - 28 * n }[soort(naam)] ?? 0;
+  const i = +(naam.match(/^Verlengstuk(?:Smal)?(\d)$/)?.[1] ?? 1);
+  return { Klok: 245, Kapje: 160, Standpijp: 130, Sproeikap: 55, Demperkap: 55, Demperdeksel: 95, Kiembakje: 70, Spons: 125, Klem: -55, StijgbuisBoven: -72, StijgbuisOnder: -100, Stijgbuis: -100, VerlengstukSmal: -100 - 28 * i, Verlengstuk: -100 - 28 * i, Kamer: -128 - 28 * n, StilleKamer: -128 - 28 * n, Voet: -160 - 28 * n }[soort(naam)] ?? 0;
 }
 
 // ---------------------------------------------------------------- WebGL
@@ -609,7 +612,7 @@ for (const [id, wat] of DICHT) $(id).addEventListener('click', () => {
   dichtUI(); dichtbij(); teken();
 });
 /** Alleen de geiser in beeld, van de voet tot en met de kap. */
-function opPomp() { pas(delen.filter((d) => ['Voet', 'Ringkamer', 'Demperkap', 'Demperdeksel', 'Kiembakje'].includes(d.naam))); teken(); }
+function opPomp() { pas(delen.filter((d) => ['Voet', 'StilleKamer', 'Demperkap', 'Demperdeksel', 'Kiembakje'].includes(d.naam))); teken(); }
 function wissel(pasBeeld) {
   maakDelen(); lijst(); if (!delen.some((d) => d.naam === st.gekozen)) { st.gekozen = null; kaart(); }
   $('bakkeuze').hidden = !inBak(); $('speler').hidden = $('waterhulp').hidden = !inBak() || nieuw(); $('nieuwhulp').hidden = !nieuw(); if (inBak()) waterUI(); if (!inBak() || nieuw()) speel(false);

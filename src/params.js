@@ -47,12 +47,17 @@ export const NOOD_Z = 70.0;            // drempel noodoverloop in de voorwand
 /**
  * Kiembakje voor een derde schuurspons (hele: 110 x 70 mm, dus 70 x 36) of twee steenwolpluggen van 36 mm. d = diepte naar binnen vanaf het buitenvlak van de wand.
  * De plek is de zijwand boven het glas: daar valt het gewicht binnen de steunpunten van het bed. Aan de schuine voorwand zou een nat bakje het bed naar binnen laten kantelen.
+ * S, M en L zijn vanaf de bovenrand gelijk en alleen verschillend van diepte; de binnenmaat hier geldt op de bodem van S. Daardoor passen ze in elkaar: L onder, dan M, dan S.
+ * De bovenrand van het bed is van opzij 5,95 breed en het glas 5,0: een rechte gleuf van 6,5 past dus op allebei.
  */
 export const KIEM = {
-  lang: 72.0, diep: 37.5, hoek: 6.0, wand: 1.6, vloer: 1.8, top: 84.0, d0: 5.0, nat: 8.0, plek: 115.0,   // nat: zo hoog komt de vloed in de spons; plek: y in het bed
-  haak: { z45: 79.4, d45: 5.6, binnen: -1.9, buiten: -4.7, over: 88.3, lip: 84.0, dik: 2.0, top: 90.5 },
-  steun: { d: 2.1, b: 5.0, h: 10.0, uit: 18.0 },                          // twee voetjes tegen de wand, zodat het bakje recht hangt; 36 mm uit elkaar, dus ze passen ook tussen de groeven
+  lang: 72.0, diep: 37.5, hoek: 6.0, wand: 1.2, vloer: 1.6, top: 84.0, nat: 8.0, plek: 115.0,   // nat: zo hoog komt de vloed in de spons; plek: y in het bed
+  gleuf: { buiten: -4.5, binnen: 2.0, dak: 88.3 }, dak: 2.4, schort: 1.6,
+  vouw: { half: 43.0, midden: 30.0, uit: 2.0 },                           // het schort staat in het midden 2 mm verder naar buiten; het raakt de rand dus alleen aan de einden
+  stap: 18.0, spel: 0.3,                                                  // stapelen: de rand van elk volgend bakje komt zoveel hoger, met zoveel lucht tussen de wanden
+  richel: 1.4,                                                            // rondom de buitenkant: hiermee rust het bakje op de rand van het vorige
   sleuf: { n: 3, b: 7.0, rij: 3, dam: 4.0 },
+  opschrift: { diepte: 0.5, tekst: [['KETTEN', 9, -12], ['TIDEY KIEM *', 5, -24]] },
 };
 /** Minibed: dezelfde sifon en geiser in een bakje voor in de hoek. De sifon staat op de diagonaal, net vrij van de sproeikap. */
 export const MINI = { w: 106.0, achter: 18.0, voor: 28.0, van: 20.0, tot: 103.0, sifon: [67.5, 67.5], geiser: [30.0, 30.0] };
@@ -98,6 +103,18 @@ export const RING = {
   kruin: 36.0,                         // bovenkant doorgangen = kamerpeil bij ontsteken, want in een open buis blijft het peil gelijk aan dat van de bak
   H: 28.0,                             // valhoogte. De rand komt zo 10,5 mm onder het plafond; het water klimt er 7 tot 9 mm bovenuit, dus er blijft bijna geen dode lucht staan
   doorN: 6, doorB: 2.4, doorH: 4.4, spijl: 2.0, plat: 1.2,
+};
+/**
+ * Stille kamer (proef voor 2.2, door de maker getest op 20 L). Zelfde buitenmaten, dak, sok en slang als de kamer; van binnen smaller, met een klein valbeen naast een stijgbuis die onderaan open is.
+ * Daardoor zit er per stoot weinig lucht in. De buizen erboven lopen van 7,2 naar 8,0 mm boring en worden dus naar boven toe wijder.
+ */
+export const STIL = {
+  ch: 15.0, trap: [23.0, 26.0],        // binnenstraal; tussen deze hoogtes gaat de wand onder 45 gr van de voetmaat naar deze maat
+  boring: 3.6, wand: 1.4,              // stijgbuis, open op de kamerrand
+  been: 3.0, x: -8.2,                  // valbeen: straal en hart
+  kruin: 31.1, door: { b: 5.0, h: 8.7 },   // doorgang aan de kant van het been; hij loopt onder 45 gr omhoog naar de buis toe
+  drempel: 47.5, raam: { x0: -2.5, x1: 2.0, hy: 1.8, plat: 1.2 },
+  buis: { onder: 3.6, midden: 3.8, boven: 4.0 },   // boring (straal) van de buizen: onder en boven in de stijgbuis, en waar die in tweeën gaat
 };
 // bovenste stuk is voor elke kubus gelijk; per 50 mm bakhoogte komt er een verlengstuk bij (10 L: 1, 20 L: 2, 30 L: 3)
 export const Z_SOK = HULS.sok - VLOER;                    // bovenkant van de stijgbuis in de sok van het bed

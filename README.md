@@ -8,7 +8,7 @@ Groeibed voor één plant op de hoek van een Dennerle Nano-Cube, met een zelfsta
 
 **Status: de eerste versie is geprint en werkt.** Sifon en geiser geven samen een bed dat vanzelf vol- en leegloopt. De versie die hier staat moet de problemen oplossen die daarbij bovenkwamen: loslatende haken bij het printen, een lawaaiige geiser, een pomp die omhoog dreef en lucht die onder de kamer uit liep. Deze versie is met de computer gecontroleerd en slicet zonder fouten, maar is **nog niet geprint**. De debieten hieronder zijn berekend (geiser ±40 %), en hoeveel stiller hij is weten we pas als hij draait.
 
-**Nieuw en in test: een [ringkamer](#proef-de-ringkamer) en een [demperkap](#proef-de-demperkap).** Allebei zijn ze geprint en ze werken. De ringkamer pompt volgens de berekening ongeveer twee keer zoveel water met dezelfde lucht, maar met het oog is geen duidelijk verschil te zien. De demperkap klinkt heel goed. Printplaat B bevat nog de gewone kamer en sproeikap. Er is ook een [kiembakje](#proef-het-kiembakje) voor aan de rand van het groeibed; dat is nog niet geprint.
+**Nieuw en in test: een [stille geiser](#proef-de-stille-geiser) en een [demperkap](#proef-de-demperkap).** Allebei zijn ze geprint en ze werken. De maker gebruikt de stille geiser nu op een bak van 20 L: helemaal stil, en er komt nog redelijk wat water boven. De eerdere [ringkamer](#proef-de-ringkamer) werkt ook. De demperkap klinkt heel goed. Printplaat B bevat nog de gewone kamer en sproeikap. Er is ook een [kiembakje](#proef-het-kiembakje) voor aan de rand van het groeibed of het glas, in drie maten die in elkaar passen. Het eerste model past goed, het tweede is nog niet geprint.
 
 ## Wil je zelf zoiets ontwerpen?
 
@@ -103,6 +103,31 @@ Stel de lucht in op ongeveer 1 L/min. Meten gaat met een omgekeerde fles van 0,5
 
 Tot 1,25 à 1,5 L/min spuit hij in stoten: bij 0,5 L/min elke vijf seconden, bij 1 L/min elke tweeënhalve seconde. Daarboven wordt het een doorlopende stroom, met drie tot vier keer zoveel water. Start de sifon niet betrouwbaar, zet de lucht dan iets hoger. Blijf bij 20 en 30 L onder 1,25 L/min: een doorlopende stroom voert meer water aan dan de sifon onderin kan afvoeren (0,55 L/min), en dan slaat hij niet meer af. Meer lucht maakt ook meer geluid. Wordt de geiser na een tijd zwakker, maak dan de sleuven in de voet schoon.
 
+## Proef: de stille geiser
+
+![Links de gewone kamer, rechts de stille kamer met een open stijgbuis en een smal valbeen](renders/geschiedenis/tidey22_stille_kamer.jpg)
+
+Een smallere kamer met buizen die naar boven toe wijder worden: 7,2 mm in de kamer en 8,0 mm in het bed. Ze passen op de voet, de slang en het bed van versie 2.1.
+
+| Bestand | Aantal | In plaats van | Printen |
+|---|---|---|---|
+| `3mf/los/StilleKamer.3mf` | 1 | kamer | 1u21, 25 g |
+| `3mf/los/VerlengstukSmal.3mf` | 10 L één, 20 L twee, 30 L drie | verlengstuk | 58 min, 6 g per stuk |
+| `3mf/los/StijgbuisOnder.3mf` | 1 | onderste helft van de stijgbuis | 1u05, 7 g |
+| `3mf/los/StijgbuisBoven.3mf` | 1 | bovenste helft van de stijgbuis | 1u01, 5 g |
+
+Print alles zoals het in het bestand staat, zonder support en met de deur open. De buizen staan rechtop en hebben een brim. Zet ze samen op één plaat, dan gaat het sneller. Steek van onder naar boven in elkaar: kamer, smalle verlengstukken, stijgbuis onder, stijgbuis boven. **De pijl op het bovenste stuk wijst omhoog.** De uiteinden daarvan zien er hetzelfde uit, maar de wijde kant hoort in het bed.
+
+| Berekende opbrengst | 0,35 L/min lucht | 0,5 L/min | 1 L/min | 1,25 L/min | 1,5 L/min |
+|---|---|---|---|---|---|
+| 10 L | 0,14 L/min | 0,18 | 0,26 | 0,44 | 0,46 |
+| 20 L | 0,20 | 0,28 | 0,48 | 0,47 | 0,51 |
+| 30 L | 0,20 | 0,32 | 0,50 | 0,53 | 0,55 |
+
+De stoten zijn klein en volgen elkaar snel op: bij 20 L en 0,35 L/min lucht elke 4 seconden ongeveer 12 ml water. Er gaat dan ongeveer 21 ml lucht mee, tegen 35 ml bij de gewone kamer en 39 ml bij de ringkamer. **Deze getallen zijn berekend en niet nagemeten** (±40 %).
+
+De maker gebruikt deze geiser op een bak van 20 L en krijgt hem helemaal stil, met nog redelijk wat water (31 december 2026). Het geluid en de opbrengst zijn niet gemeten. Bij 10 en 30 L is hij nog niet geprobeerd.
+
 ## Proef: de ringkamer
 
 ![Links de gewone kamer, rechts de ringkamer](renders/geschiedenis/tidey22_ringkamer.png)
@@ -129,19 +154,29 @@ De kap is geprint en klinkt volgens de maker heel goed. Het geluid is niet gemet
 
 ## Proef: het kiembakje
 
-![Het kiembakje aan de rand van het groeibed](renders/geschiedenis/tidey22_kiembakje.jpg)
+![Links een kiembakje aan de rand van het groeibed en een aan het glas van de bak, rechts de maten L, M en S in elkaar](renders/geschiedenis/tidey22_kiembakje_v2.jpg)
 
-Een bakje voor zaadjes, dat binnen over de rand van het groeibed hangt, aan de kant van het glas. Kies het bestand met dezelfde letter als je standpijp:
+Een bakje voor zaadjes. Het hangt binnen over de rand van het groeibed, aan de kant van het glas, of over het glas van de bak zelf.
 
-| Bestand | Bij standpijp | Printen |
-|---|---|---|
-| `3mf/los/KiembakjeS.3mf` | S, 4 cm | 1u38, 34 g |
-| `3mf/los/KiembakjeM.3mf` | M, 5 cm | 1u34, 29 g |
-| `3mf/los/KiembakjeL.3mf` | L, 6 cm | 1u31, 24 g |
+| Bestand | In het groeibed | Aan het glas | Hoogte | Printen |
+|---|---|---|---|---|
+| `3mf/los/KiembakjeS.3mf` | bij standpijp S, 4 cm | altijd nat | 60 mm | 1u16, 35 g |
+| `3mf/los/KiembakjeM.3mf` | bij standpijp M, 5 cm | om en om nat en droog | 50 mm | 1u08, 31 g |
+| `3mf/los/KiembakjeL.3mf` | bij standpijp L, 6 cm | hangt te hoog | 40 mm | 1u01, 26 g |
 
-Print het staand, zoals het in het bestand staat, zonder support en met de deur open. Hang het bakje erin vóór je de korrels erbij doet, en houd het vrij van de kap van de geiser. Er past een stuk spons van 70 × 36 mm in: een schuurspons van 110 × 70 mm in drieën. Twee steenwolpluggen van 36 mm passen ook. Bij elke vloed komt het water volgens de berekening 8 mm hoog in de spons. In het minibed past het bakje niet.
+**Opbergen.** De drie maten passen in elkaar: zet L neer, zet M erin en dan S. Samen zijn ze 76 mm hoog. Elk bakje rust met een richel op de rand van het vorige, zodat ze niet vastklemmen. Twee bakjes van dezelfde maat passen ook in elkaar.
 
-**Let op de vissen.** Het water uit het bed loopt terug in de bak. Neem een kale spons zonder schuurlaag, zeep of antibacterieel middel, of liever een stuk filterspons voor aquaria. Spoel hem eerst goed uit. Het bakje is nog niet geprint of getest.
+**Printen.** Print het zoals het in het bestand staat: met de bodem op de plaat, zonder support en met de deur open. Het schort met de letters staat ook op de plaat. Alleen het dak van de gleuf is een brug, van 8,5 mm.
+
+**In het groeibed.** Hang het bakje erin vóór je de korrels erbij doet, en houd het vrij van de kap van de geiser. Bij elke vloed komt het water volgens de berekening 8 mm hoog in de spons. In het minibed past het bakje niet.
+
+**Aan het glas.** Neem maat S. Vul de bak zoals in stap 3, tot 40 mm onder de glasrand. In een bak van 20 L staat het water dan volgens de berekening 6 tot 16 mm hoog in de spons. Hang het op een recht stuk glas, niet op een ronde hoek. Naast het groeibed is daar ruimte voor vanaf 20 L; in een bak van 10 L past het alleen naast het minibed. De gleuf is 6,5 mm breed, voor glas van 5 mm.
+
+**Spons.** Er past een stuk van 70 × 36 mm in: een schuurspons van 110 × 70 mm in drieën. Twee steenwolpluggen van 36 mm passen ook.
+
+**Let op de vissen.** Het water uit het bakje loopt terug in de bak. Neem een kale spons zonder schuurlaag, zeep of antibacterieel middel, of liever een stuk filterspons voor aquaria. Spoel hem eerst goed uit.
+
+Het eerste model is geprint en past goed op de rand van het groeibed. Dit tweede model is nog niet geprint.
 
 ## Stap 3: groeibed plaatsen
 

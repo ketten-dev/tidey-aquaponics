@@ -5,14 +5,15 @@ import * as bed from './bed.js';
 import * as kiem from './kiem.js';
 import { samenstelling } from './samenstelling.js';
 import { printstand, overhang, maat, meshOf } from './lib.js';
-import { BEDPLAAT, KUBUS, bodemZ, RING, DEMPER, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, VLOER, ZADEL, SCHOTEL, KIEM, G } from './params.js';
+import { BEDPLAAT, KUBUS, bodemZ, RING, STIL, DEMPER, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, VLOER, ZADEL, SCHOTEL, KIEM, BED, GLASRAND_Z, G } from './params.js';
 import { alleRondes, toestand, geiserstippen, stroompad, MOMENT, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
 import { box, cyl, union, at, rad } from './lib.js';
 
 // paren die elkaar licht mogen raken (klempassing), met het maximale overlapvolume in mm3
 const KLEM = [['Kapje', 'Standpijp', 25], ['Sproeikap', 'Groeibed', 40], ['Sproeikap', 'Minibed', 40], ['Stijgbuis', 'Groeibed', 60], ['Stijgbuis', 'Minibed', 60], ['Voet', 'Kamer', 80], ['Klem', 'Stijgbuis', 40], ['Verlengstuk', 'Kamer', 40],
   ['Verlengstuk', 'Stijgbuis', 40], ['Verlengstuk', 'Verlengstuk', 40], ['Stijgbuis', 'Kamer', 40],
-  ['Demperkap', 'Groeibed', 2], ['Demperkap', 'Minibed', 2], ['Ringkamer', 'Voet', 80], ['Ringkamer', 'Verlengstuk', 40], ['Ringkamer', 'Stijgbuis', 40]];
+  ['Demperkap', 'Groeibed', 2], ['Demperkap', 'Minibed', 2], ['Ringkamer', 'Voet', 80], ['Ringkamer', 'Verlengstuk', 40], ['Ringkamer', 'Stijgbuis', 40],
+  ['StilleKamer', 'Voet', 80], ['StilleKamer', 'Verlengstuk', 40], ['StilleKamer', 'Stijgbuis', 40], ['StijgbuisOnder', 'StijgbuisBoven', 40]];
 const mag = (A, B, a = A.replace(/^geiser/i, '').toLowerCase(), b = B.replace(/^geiser/i, '').toLowerCase()) => KLEM.map(([p, q, v]) => [p.toLowerCase(), q.toLowerCase(), v]).find(([p, q]) => (a.startsWith(p) && b.startsWith(q)) || (a.startsWith(q) && b.startsWith(p)))?.[2] ?? 0.5;
 let fout = 0;
 const meld = (ok, t) => { if (!ok) fout++; console.log((ok ? '  ok   ' : '  FOUT ') + t); };
@@ -66,6 +67,21 @@ meld(G.trip - G.rand > 28 && G.voet > 5, `kamer: ${(G.trip - G.rand).toFixed(0)}
   meld(door > 50 && boven > 150, `ringkamer: doorgangen ${door.toFixed(0)} mm2, over de rand ${boven.toFixed(0)} mm2`);
   meld(RING.kruin - G.rand > 18 && G.plafond - rand > 9 && G.plafond - rand < 12, `ringkamer: ${(RING.kruin - G.rand).toFixed(0)} mm water onder het ontsteekpeil, ${(G.plafond - rand).toFixed(1)} mm tussen rand en dak`);
 }
+{
+  // stille kamer met de conische buizen: past met dezelfde voet, klem en kap in elke bak, en de boring loopt nergens smaller toe
+  const { StilleKamer, Kamer, StijgbuisOnder, StijgbuisBoven, VerlengstukSmal } = geiser.delen(), mm = (s) => maat(s).map((q) => q.toFixed(2)).join(' x ');
+  meld(mm(StilleKamer.s) === mm(Kamer.s), `stille kamer: buitenmaten gelijk aan de kamer (${mm(StilleKamer.s)})`);
+  for (const l of Object.keys(KUBUS).map(Number)) for (const welk of ['groot', 'mini']) {
+    const L = samenstelling(l, 'L', true, welk, true), paren = L.flatMap((A, i) => L.slice(i + 1).filter((B) => raakt(A.s, B.s)).map((B) => [A.naam, B.naam, A.s.intersect(B.s).volume()])).filter(([, , v]) => v > 0.5);
+    const mis = paren.filter(([a, b, v]) => v > mag(a, b));
+    meld(!mis.length && paren.some(([a, b]) => /Stille/.test(a + b) && /Voet/.test(a + b)), `stille opstelling ${l} L, ${welk === 'mini' ? 'minibed' : 'groeibed'}: past${mis.map(([a, b, v]) => `, ${a} x ${b} ${v.toFixed(1)} mm3`).join('')}`);
+  }
+  // boring op een aantal hoogtes, van de kamer tot de uitstroom boven het bed
+  const G20 = [StilleKamer.s, StijgbuisOnder.s, StijgbuisBoven.s, VerlengstukSmal.s, bed.groeibed().translate([-GEISER[0], -GEISER[1], 0])], buis = (z) => 2 * Math.sqrt((Math.PI * 25 - cyl(5, 0.02, z).intersect(union(G20)).volume() / 0.02) / Math.PI);
+  const d = [bodemZ(10) + 50, -120, -100, -70, -50, -30, 5, 40, 75].map(buis);
+  meld(d.every((q, i) => !i || q > d[i - 1] - 0.03) && Math.abs(d[0] - 2 * STIL.boring) < 0.05 && Math.abs(d.at(-1) - 2 * STIJG.boring) < 0.05, `stille opstelling: boring van onder naar boven ${d.map((q) => q.toFixed(1)).join(', ')} mm`);
+  meld(STIL.kruin - G.rand > 14 && STIL.drempel > STIL.kruin + 10, `stille kamer: ${(STIL.kruin - G.rand).toFixed(0)} mm water onder het ontsteekpeil`);
+}
 for (const welk of ['groot', 'mini']) {
   // demperkap: rust op de buis, sluit om de schotel, en de lucht krijgt per trap een vrije weg
   const L = samenstelling(20, 'L', false, welk, true), S = (n) => L.find((d) => d.naam === n).s, kap = S('Demperkap'), rest = L.filter((d) => d.naam !== 'Demperkap' && raakt(kap, d.s)).map((d) => [d.naam, kap.intersect(d.s).volume()]);
@@ -86,10 +102,27 @@ for (const welk of ['groot', 'mini']) {
   };
   const marge = (l) => (grens - l.reduce((s, [m, q]) => s + m * q, 0) / l.reduce((s, [m]) => s + m, 0)) / Math.SQRT2, kaal = mp(b, 1.1), zonder = marge([kaal, mp(leca, 0.8)]), leeg0 = marge([kaal]);
   for (const m of Object.keys(CREST)) {
-    const s = kiem.kiembakje(m), los = [101, 115, 123].every((y) => { const q = kiem.inBed(s, y); return L.every((d) => !raakt(q, d.s) || q.intersect(d.s).volume() < 0.01); });
+    const s = kiem.kiembakje(m), los = [103, 115, 120].every((y) => { const q = kiem.inBed(s, y); return L.every((d) => !raakt(q, d.s) || q.intersect(d.s).volume() < 0.01); });
     const spons = kiem.kiemSpons(m), past = s.intersect(spons).volume() < 0.01, rust = kiem.inBed(s).translate([0, 0, -1.5]).intersect(b).volume() > 15;
     const zwaar = [kaal, mp(kiem.inBed(s), 1.24), mp(kiem.inBed(spons), 1.05)], vol = marge([...zwaar, mp(leca.subtract(kiem.inBed(kiem.kiemVrij(m))), 0.8)]), leeg = marge(zwaar);
     meld(los && past && rust && vol > zonder - 1 && leeg > leeg0, `kiembakje ${m}: hangt vrij, spons past; zwaartepunt ${vol.toFixed(1)} mm binnen de steunlijn (zonder bakje ${zonder.toFixed(1)}), leeg bed ${leeg.toFixed(1)} (zonder ${leeg0.toFixed(1)})`);
+    // printen: bodem en schort staan allebei op de plaat. Alleen het dak van de gleuf is een (korte) brug; de letters zijn maar 0,5 mm diep
+    const p = printstand(s), eilanden = p.slice(0.1).decompose().map((d) => d.area()).sort((q, w) => q - w), brug = KIEM.vouw.uit - KIEM.gleuf.buiten + KIEM.gleuf.binnen, o = overhang(p), hoog = maat(p)[2];
+    meld(eilanden.length === 2 && eilanden[0] > 120 && brug < 9 && o.mm2 < 2.05 * KIEM.vouw.half * brug + 5 && o.plekken.every((q) => q[0] < 3 || Math.abs(q[3] - (hoog - KIEM.dak)) < 0.2), `kiembakje ${m}: eerste laag ${eilanden.map((q) => q.toFixed(0)).join(' en ')} mm2, verder alleen een brug van ${brug.toFixed(1)} mm`);
+  }
+  // stapelen: L onder, dan M, dan S, en ook twee gelijke. Overal vrij, en het volgende bakje rust met zijn richel op de rand
+  const bak = Object.fromEntries(Object.keys(CREST).map((m) => [m, kiem.kiembakje(m)])), { in: naar, op } = kiem.STAP, hoogte = (m) => maat(bak[m])[2];
+  const raak = (o, v, n = 1, dx = 0, dy = 0, dz = 0) => bak[o].intersect(bak[v].translate([-n * naar + dx, dy, n * op + dz])).volume();
+  for (const [o, v] of [['L', 'M'], ['M', 'S'], ['S', 'S'], ['M', 'M'], ['L', 'L']]) {
+    const richel = raak(o, v, 1, 0, 0, -0.4), bodem = kiem.stapHoogte(o, v);
+    meld(raak(o, v) < 0.01 && [[-0.2, 0], [0.2, 0], [0, 0.2]].every(([dx, dy]) => raak(o, v, 1, dx, dy, 0.2) < 0.01) && richel > 3 && richel < 60 && bodem > KIEM.vloer + 1, `kiembakje ${v} past in ${o}: de bodem komt ${bodem} mm hoger, de stapel wordt ${(bodem + hoogte(v)).toFixed(0)} mm`);
+  }
+  meld(raak('L', 'S', 2) < 0.01, `kiembakjes L, M en S in elkaar: ${(kiem.stapHoogte('L', 'M') + kiem.stapHoogte('M', 'S') + hoogte('S')).toFixed(0)} mm hoog, naast elkaar samen ${(hoogte('L') + hoogte('M') + hoogte('S')).toFixed(0)} mm`);
+  // aan het glas, naast het groeibed: vanaf 20 L is daar ruimte voor
+  const g = bed.glas(20), rechts = g.boundingBox().max[0];
+  for (const m of Object.keys(CREST)) {
+    const s = kiem.kiembakje(m), vrij = [50, 110, 170].every((y) => { const q = kiem.opGlas(s, rechts, y); return q.intersect(union(g, b)).volume() < 0.01; }), rust = kiem.opGlas(s, rechts, 110).translate([0, 0, -0.6]).intersect(g).volume() > 15;
+    meld(vrij && rust, `kiembakje ${m}: hangt ook over het glas van een bak van 20 L, bodem ${(BED.h - kiem.kiemVloer(m)).toFixed(0)} mm onder de glasrand`);
   }
 }
 console.log('Waterverloop (berekend, 1 L/min lucht)');
@@ -99,6 +132,11 @@ const alle = alleRondes();
 for (const m of Object.keys(CREST)) {
   const c = alle['10' + m].cyclus, z0 = kiem.kiemVloer(m), hoogst = Math.max(...Array.from({ length: 200 }, (_, i) => toestand(c, i / 200 * DUUR, FASEN, SLAG).h));
   meld(hoogst - z0 > 5 && z0 + 20 > hoogst + 3 && z0 > 25, `kiembakje ${m}: vloed komt ${(hoogst - z0).toFixed(1)} mm hoog in de spons; bij 22 mm dikte blijft er ${(z0 + 22 - hoogst).toFixed(1)} mm boven water`);
+}
+{
+  // aan het glas: maat S blijft nat, ook als het groeibed vol staat en het bakpeil het laagst is
+  const bv = alle['20L'].cyclus.bv, diep = (m, peil) => peil - (kiem.kiemVloer(m) + GLASRAND_Z - BED.h);
+  meld(diep('S', Math.min(...bv)) > 5 && diep('S', Math.max(...bv)) < 19, `kiembakje S aan het glas: water staat ${diep('S', Math.min(...bv)).toFixed(1)} tot ${diep('S', Math.max(...bv)).toFixed(1)} mm hoog in de spons; M ${diep('M', Math.min(...bv)).toFixed(1)} tot ${diep('M', Math.max(...bv)).toFixed(1)}, L ${diep('L', Math.min(...bv)).toFixed(1)} tot ${diep('L', Math.max(...bv)).toFixed(1)}`);
 }
 for (const [naam, { ruimtes, cyclus: c }] of Object.entries(alle)) {
   const stuk = Object.entries(ruimtes).filter(([, s]) => s.status() !== 'NoError' || s.volume() < 1).map(([k]) => k);

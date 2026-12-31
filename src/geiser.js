@@ -1,7 +1,7 @@
 // Geiserpomp van de Tidey: kamer met J-buis, voet, stijgbuis, verlengstuk, huls met schotel (in het bed), sproeikap en klem.
 // Proef voor 2.2: ringkamer (in plaats van de kamer) en demperkap met deksel (in plaats van de sproeikap).
 // Alles rond de geiseras (0,0). Kamer en voet zijn in zt (hoogte boven de kombodem) getekend en gaan pas op het eind naar z.
-import { G, RING, DEMPER, STIJG, STIJG_LEN, HULS, SCHOTEL, SLANG, PERS, KUBUS, VLOER, Z_SOK, bodemZ } from './params.js';
+import { G, RING, STIL, DEMPER, STIJG, STIJG_LEN, HULS, SCHOTEL, SLANG, PERS, KUBUS, VLOER, Z_SOK, bodemZ } from './params.js';
 import { cyl, cone, box, union, diff, common, hull, poly2, prism, revolve, fin, ngon, ngonBlock, polar, textTop, textSide, printstand, SQ2 } from './lib.js';
 
 // ---------------------------------------------------------------- maten die alleen hier gelden
@@ -81,14 +81,15 @@ function pilaar() {
   return union(kraag, s(SLANG.r, PX.voet, eind - PX.voet - 0.5), haak(eind - 6.2), haak(eind - 3), hull(s(SLANG.r, eind - 0.8), s(SLANG.r - 0.4, eind - 0.01))).translate([0, 0, ZL]);
 }
 
-/** Losse delen zonder het binnenwerk: wand met vinnen, dak en slangpilaar. */
-function schil() {
-  const ro = G.ch + G.wand, zv = G.rand + VOET.klem + 2.5;
-  const huid = revolve([[0, G.rand], [ro - 0.6, G.rand], [ro, G.rand + 0.8], [ro, G.plafond + 1], [0, G.plafond + 1]]);
+/** Losse delen zonder het binnenwerk: wand met vinnen, dak en slangpilaar. smal = { ch, trap }: boven de voet een kleinere binnenstraal. */
+function schil(smal) {
+  const rv = G.ch + G.wand, ro = (smal?.ch ?? G.ch) + G.wand, zv = G.rand + VOET.klem + 2.5, [za, zb] = smal?.trap ?? [0, 0];
+  const huid = revolve([[0, G.rand], [rv - 0.6, G.rand], [rv, G.rand + 0.8], ...(smal ? [[rv, za], [ro, zb]] : []), [ro, G.plafond + 1], [0, G.plafond + 1]]);
+  const hol = smal ? revolve([[0, G.rand - 1], [G.ch, G.rand - 1], [G.ch, za], [smal.ch, zb], [smal.ch, G.plafond], [0, G.plafond]]) : cyl(G.ch, G.plafond - G.rand + 1, G.rand - 1);
   // vinnen uit de hoeken van het dak, uitlopend in de kamerwand: stijf, en houvast om de voet los te trekken
-  const boog = Array.from({ length: 9 }, (_, i) => i / 8).map((t) => [ro + 2.6 * t ** 1.7, zv + (G.plafond + TROM.cb - zv) * t]);
+  const boog = Array.from({ length: 9 }, (_, i) => i / 8).map((t) => [ro + (smal ? 4.2 * t ** 1.45 : 2.6 * t ** 1.7), zv + (G.plafond + TROM.cb - zv) * t]);
   const vinnen = polar(fin([[ro - 1, zv], ...boog, [ro - 1, G.plafond + TROM.cb]], 1.6), 6, VINHOEK);
-  return [diff(union(huid, vinnen), cyl(G.ch, G.plafond - G.rand + 1, G.rand - 1)), ngonBlock(6, TROM.af, G.plafond, G.top, TROM.cb, TROM.ct), pilaar()];
+  return [diff(union(huid, vinnen), hol), ngonBlock(6, TROM.af, G.plafond, G.top, TROM.cb, TROM.ct), pilaar()];
 }
 /** Gravures op de vlakken van het dak, met de hoek waar ze staan. */
 const dakTekst = (...paren) => {
@@ -118,6 +119,23 @@ export function ringkamer() {
     cyl(boring, ZS - onder + 1, onder - 1), polar(doorgang, doorN), sokgat(ZS + PUNT.lucht, G.top, boring), kanaal(), dakTekst(...DAKTEKST, ['RING', 240])).translate([0, 0, bodemZ(10)]);
 }
 
+// ---------------------------------------------------------------- stille kamer (proef voor 2.2)
+/** Smalle kamer met een klein valbeen naast een open stijgbuis. De doorgang daartussen loopt onder 45 gr op, zodat hij op zijn kop zonder support print en de lucht vanzelf naar de buis stijgt. */
+export function stilleKamer() {
+  const { boring, wand, been, x, kruin, door, drempel, raam } = STIL, rb = boring + wand, rl = been + wand, xl = x + been, hb = door.b / 2, onder = kruin - door.h;   // xl: wand tussen been en buis
+  const spits = (r, z) => union(cyl(r, G.plafond + 1 - z - r, z + r, x), cone(0, r, r, z, x));             // punt van 45 gr onderaan
+  // doorsnede [y, z] die vanaf xl onder 45 gr oploopt naar de buis
+  const schuif = (pts, x0, x1) => hull(...[x0, x1].map((q) => langsX(pts, q, q + 0.001).translate([0, 0, q - xl])));
+  const gat = schuif([[-hb, kruin], [hb, kruin], [hb, onder + hb], [0, onder], [-hb, onder + hb]], xl - 0.6, 0);
+  const wang = schuif([[-hb - wand, kruin + wand], [hb + wand, kruin + wand], [hb + wand, onder + 1.2], [-hb - wand, onder + 1.2]], xl - 1, -boring);
+  const z0 = onder - been - 0.4, stijl = [135, 225].map((a) => fin([[been + 0.2, G.plafond + 1], [been + 2.35, G.plafond + 1], [been + 2.35, drempel - 1], [been + 1, drempel - 2.35], [been + 0.2, drempel - 2.35]], 1.6, a).translate([x, 0, 0]));
+  const vorm = (a, b) => { const m = (b - a - raam.plat) / 2; return [[a, G.plafond], [b, G.plafond], [b, drempel + m], [b - m, drempel], [a + m, drempel], [a, drempel + m]]; };
+  const ramen = union(prism(vorm(raam.x0, raam.x1), -8, 8).rotate([90, 0, 0]).translate([x, 0, 0]), langsX(vorm(-raam.hy, raam.hy), 0.6 - STIL.ch, x - 1));   // tot vlak voor de buitenwand
+  const buis = cyl(rb, G.plafond - G.rand + 0.5, G.rand), holBeen = diff(union(spits(been, z0), ramen), box(xl, -9, 0, 9, 9, 99));
+  return diff(union(...schil(STIL), kraag(rb), buis, common(union(spits(rl, z0 - wand), wang), box(-20, -9, 0, 0, 9, G.plafond + 1)), stijl),
+    holBeen, common(gat, box(xl - 0.6, -9, 0, 0, 9, 99)), cyl(boring, ZS - G.rand + 1, G.rand - 1), sokgat(ZS + PUNT.lucht, G.top, boring), kanaal(), dakTekst(...DAKTEKST, ['STIL', 240])).translate([0, 0, bodemZ(10)]);
+}
+
 // ---------------------------------------------------------------- voet
 export function voet() {
   const { ri, ro, ring, vloer, vin, sleuf, n, zSleuf } = VOET, z0 = G.voet, z1 = G.rand + VOET.klem, kr = G.ch + G.wand, d = ring - ro;
@@ -137,11 +155,22 @@ export function stijgbuis() {
   return common(insteek(Z_STIJG, Z_SOK), insteek(-Z_SOK, -Z_STIJG).mirror([0, 0, 1])).subtract(boring);              // beide einden gelijk: hij kan niet verkeerd om
 }
 
+/** Buisdeel van z0 tot zs met bovenop een sok voor het volgende deel. Boring (straal) r0 onderaan, r1 bij de sok. */
+function buisdeel(z0, zs, r0, r1 = r0) {
+  const z1 = zs - PUNT.lucht + V_SOK;
+  const sok = common(ngonBlock(8, V_AF, zs - 3.5, z1), union(hull(plak(AF, zs - 1.3), plak(V_AF + 1, zs - 1.3 + (V_AF + 1 - AF) / 2)), prism(ngon(8, V_AF + 1), zs + 0.9, z1 + 1)));
+  return diff(union(insteek(z0, zs + 1), sok), cone(r0, r1, zs - z0, z0), cyl(r0, 1.01, z0 - 1), cyl(r1, 1, zs - 0.01), sokgat(zs, z1, r1));
+}
 /** Bovenste verlengstuk (direct onder de stijgbuis). */
-export function verlengstuk() {
-  const z0 = Z_STIJG - STIJG.deel, z1 = Z_STIJG - PUNT.lucht + V_SOK;
-  const sok = common(ngonBlock(8, V_AF, Z_STIJG - 3.5, z1), union(hull(plak(AF, Z_STIJG - 1.3), plak(V_AF + 1, Z_STIJG - 1.3 + (V_AF + 1 - AF) / 2)), prism(ngon(8, V_AF + 1), Z_STIJG + 0.9, z1 + 1)));
-  return diff(union(insteek(z0, Z_STIJG + 1), sok), cyl(G.kern, STIJG.deel + 1, z0 - 1), sokgat(Z_STIJG, z1));
+export const verlengstuk = (r = G.kern) => buisdeel(Z_STIJG - STIJG.deel, Z_STIJG, r);
+
+/** Stijgbuis in twee delen die rechtop geprint worden, met een boring die naar boven toe wijder wordt (proef voor 2.2). */
+const Z_MIDDEN = Z_SOK - STIJG_LEN / 2;
+export const stijgOnder = () => buisdeel(Z_STIJG, Z_MIDDEN, STIL.buis.onder, STIL.buis.midden);
+export function stijgBoven() {
+  const { midden, boven } = STIL.buis, l = Z_SOK - Z_MIDDEN;
+  return diff(common(insteek(Z_MIDDEN, Z_SOK), insteek(-Z_SOK, -Z_MIDDEN).mirror([0, 0, 1])), cone(midden, boven, l, Z_MIDDEN), cyl(midden, 1.01, Z_MIDDEN - 1), cyl(boven, 1.01, Z_SOK - 0.01),
+    textSide('TIDEY >', 4, HA, (Z_MIDDEN + Z_SOK) / 2, 0, 0.4, true));   // de pijl wijst omhoog: de wijde kant hoort boven
 }
 
 // ---------------------------------------------------------------- huls en schotel: vast deel in het bed
@@ -225,14 +254,19 @@ export const nVerleng = (l) => (KUBUS[l] - 200) / STIJG.deel;
 
 /** mont = plek in de bak bij 10/20/30 L. nieuw = plek in de proefopstelling voor 2.2; wat `oud` is, valt daar weg. */
 export function delen() {
-  const k = kamer(), r = ringkamer(), dk = demperkap(), dd = demperdeksel(), geen = () => [], v = voet(), s = stijgbuis(), e = verlengstuk(), p = sproeikap(), c = klem();
+  const k = kamer(), r = ringkamer(), sk = stilleKamer(), so = stijgOnder(), sb = stijgBoven(), es = verlengstuk(STIL.boring), dk = demperkap(), dd = demperdeksel(), geen = () => [], v = voet(), s = stijgbuis(), e = verlengstuk(), p = sproeikap(), c = klem();
   const diep = (x) => (l) => [x.translate([0, 0, bodemZ(l) - bodemZ(10)])];
+  const onderaan = (x) => (l) => Array.from({ length: nVerleng(l) }, (_, i) => x.translate([0, 0, -i * STIJG.deel]));
   return {
     Kamer: { s: k, om: true, mont: diep(k), oud: true },
-    Ringkamer: { s: r, om: true, mont: geen, nieuw: diep(r) },
+    Ringkamer: { s: r, om: true, mont: geen },
+    StilleKamer: { s: sk, om: true, mont: geen, nieuw: diep(sk) },
     Voet: { s: v, om: false, mont: diep(v) },
-    Stijgbuis: { s, om: (x) => printstand(x.rotate([0, -90, 0])), mont: () => [s] },          // liggend, dakje van de boring boven
-    Verlengstuk: { s: e, om: true, mont: (l) => Array.from({ length: nVerleng(l) }, (_, i) => e.translate([0, 0, -i * STIJG.deel])) },
+    Stijgbuis: { s, om: (x) => printstand(x.rotate([0, -90, 0])), mont: () => [s], oud: true },          // liggend, dakje van de boring boven
+    StijgbuisOnder: { s: so, om: true, mont: geen, nieuw: () => [so] },
+    StijgbuisBoven: { s: sb, om: false, mont: geen, nieuw: () => [sb] },
+    Verlengstuk: { s: e, om: true, mont: onderaan(e), oud: true },
+    VerlengstukSmal: { s: es, om: true, mont: geen, nieuw: onderaan(es) },
     Sproeikap: { s: p, om: true, mont: () => [p.rotate([0, 0, KAPSTAND])], oud: true },
     Demperkap: { s: dk, om: true, mont: geen, nieuw: () => [dk.rotate([0, 0, KAPSTAND])] },
     Demperdeksel: { s: dd, om: true, mont: geen, nieuw: () => [dd.rotate([0, 0, KAPSTAND])] },

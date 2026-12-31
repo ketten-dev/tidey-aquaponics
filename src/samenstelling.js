@@ -6,7 +6,7 @@ import { kiembakje, kiemSpons, inBed } from './kiem.js';
 import { CREST } from './params.js';
 import { at } from './lib.js';
 
-/** Lijst { naam, s } voor een kubus van 10/20/30 L en standpijp S/M/L, met het groeibed of het minibed. nieuw = met de ringkamer en de demperkap (proef voor 2.2), en in het groeibed het kiembakje. */
+/** Lijst { naam, s } voor een kubus van 10/20/30 L en standpijp S/M/L, met het groeibed of het minibed. nieuw = met de stille kamer, de conische buizen en de demperkap (proef voor 2.2), en in het groeibed het kiembakje. */
 export function samenstelling(liter = 10, maat = 'L', metGlas = false, welk = 'groot', nieuw = false) {
   const uit = [], { sifon: SIFON, geiser: GEISER } = bed.BEDDEN[welk];
   const D = sifon.delen();
