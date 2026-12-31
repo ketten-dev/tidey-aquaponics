@@ -98,7 +98,7 @@ canvas.bezig { cursor: grabbing; }
     <fieldset><legend>Bak</legend><div class="keuze" id="liter"></div></fieldset>
     <fieldset><legend>Standpijp</legend><div class="keuze" id="maat"></div></fieldset>
     <fieldset><legend>Geiser</legend><div class="keuze" id="geiser"></div></fieldset>
-    <p class="hulp" id="nieuwhulp" style="margin-bottom:18px" hidden>Proef voor versie 2.2. De kap met twee dempkamers is geprint en klinkt volgens de maker heel goed; het geluid is niet gemeten. De ringkamer is berekend en wordt nu getest. Daarom is hier nog geen waterverloop van.</p>
+    <p class="hulp" id="nieuwhulp" style="margin-bottom:18px" hidden>Proef voor versie 2.2, met een kiembakje aan de rand. De kap met twee dempkamers is geprint en klinkt volgens de maker heel goed; het geluid is niet gemeten. De ringkamer is berekend en wordt nu getest. Daarom is hier nog geen waterverloop van.</p>
     <section><h2><label for="uiteen">Uit elkaar</label></h2><input type="range" id="uiteen" min="0" max="100" value="0"></section>
   </div>
   <p class="hulp" id="plaatinfo" style="margin-bottom:18px" hidden></p>
@@ -147,6 +147,8 @@ const SOORT = {
   Ringkamer: ['#e08b36', 'los', 'Verzamelt lucht, net als de kamer. De lucht zakt in een ring rondom de stijgbuis. Die is onderaan open, zodat er tijdens een stoot water uit de bak nastroomt.'],
   Demperkap: ['#c8512c', 'los', 'Water en lucht komen door vier schuine sleuven draaiend tegen een kegel. Het water zakt in de schotel, de lucht gaat door gaatjes omhoog naar het deksel.'],
   Demperdeksel: ['#8b9196', 'los', 'De tweede dempkamer. Pas door de gaatjes hierin komt de lucht vrij.'],
+  Kiembakje: ['#e5cb95', 'los', 'Hangt over de rand, aan de kant van het glas. Er past een derde schuurspons in, of twee steenwolpluggen. Elke vloed maakt de onderkant nat.'],
+  Spons: ['#d8c25a', '', 'Stuk spons van 70 × 36 mm om zaadjes op te laten kiemen. Niet om te printen.'],
   Klem: ['#5f6469', 'B', 'Geleidt de luchtslang langs de stijgbuis.'],
   Glas: ['#bfe0dc', '', 'De bak zelf, niet om te printen.', 0.2],
   Water: ['#4a9cc0', '', 'Water in de bak, het bed, de sifon en de geiser. Speel de ronde af om te zien hoe het loopt.', 0.3],
@@ -156,7 +158,7 @@ const titel = (naam) => naam.replace(/^(Standpijp|Verlengstuk)(.)$/, '$1 $2');
 /** Verplaatsing in mm als alles uit elkaar staat. n = aantal verlengstukken. */
 function uiteen(naam, n) {
   const i = +(naam.match(/^Verlengstuk(\d)$/)?.[1] ?? 1);
-  return { Klok: 245, Kapje: 160, Standpijp: 130, Sproeikap: 55, Demperkap: 55, Demperdeksel: 95, Klem: -55, Stijgbuis: -100, Verlengstuk: -100 - 28 * i, Kamer: -128 - 28 * n, Ringkamer: -128 - 28 * n, Voet: -160 - 28 * n }[soort(naam)] ?? 0;
+  return { Klok: 245, Kapje: 160, Standpijp: 130, Sproeikap: 55, Demperkap: 55, Demperdeksel: 95, Kiembakje: 70, Spons: 125, Klem: -55, Stijgbuis: -100, Verlengstuk: -100 - 28 * i, Kamer: -128 - 28 * n, Ringkamer: -128 - 28 * n, Voet: -160 - 28 * n }[soort(naam)] ?? 0;
 }
 
 // ---------------------------------------------------------------- WebGL

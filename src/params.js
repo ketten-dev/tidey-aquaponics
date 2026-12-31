@@ -44,6 +44,16 @@ export const BED = { w: 182.0, wand: 1.75, h: 88.0, achter: 22.0, voor: 116.0 };
 /** Haken over het glas: een doorlopende lip per glaszijde, met ribben aan de buitenkant. Losse haakjes lieten los van de printplaat. */
 export const ZADEL = { gleuf: 5.8, lip: 4.0, rib: 2.4, steek: 18.0, van: 24.0, tot: 168.0 };
 export const NOOD_Z = 70.0;            // drempel noodoverloop in de voorwand
+/**
+ * Kiembakje voor een derde schuurspons (hele: 110 x 70 mm, dus 70 x 36) of twee steenwolpluggen van 36 mm. d = diepte naar binnen vanaf het buitenvlak van de wand.
+ * De plek is de zijwand boven het glas: daar valt het gewicht binnen de steunpunten van het bed. Aan de schuine voorwand zou een nat bakje het bed naar binnen laten kantelen.
+ */
+export const KIEM = {
+  lang: 72.0, diep: 37.5, hoek: 6.0, wand: 1.6, vloer: 1.8, top: 84.0, d0: 5.0, nat: 8.0, plek: 115.0,   // nat: zo hoog komt de vloed in de spons; plek: y in het bed
+  haak: { z45: 79.4, d45: 5.6, binnen: -1.9, buiten: -4.7, over: 88.3, lip: 84.0, dik: 2.0, top: 90.5 },
+  steun: { d: 2.1, b: 5.0, h: 10.0, uit: 18.0 },                          // twee voetjes tegen de wand, zodat het bakje recht hangt; 36 mm uit elkaar, dus ze passen ook tussen de groeven
+  sleuf: { n: 3, b: 7.0, rij: 3, dam: 4.0 },
+};
 /** Minibed: dezelfde sifon en geiser in een bakje voor in de hoek. De sifon staat op de diagonaal, net vrij van de sproeikap. */
 export const MINI = { w: 106.0, achter: 18.0, voor: 28.0, van: 20.0, tot: 103.0, sifon: [67.5, 67.5], geiser: [30.0, 30.0] };
 

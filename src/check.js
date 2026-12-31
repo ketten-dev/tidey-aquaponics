@@ -2,9 +2,10 @@
 import * as sifon from './sifon.js';
 import * as geiser from './geiser.js';
 import * as bed from './bed.js';
+import * as kiem from './kiem.js';
 import { samenstelling } from './samenstelling.js';
 import { printstand, overhang, maat, meshOf } from './lib.js';
-import { BEDPLAAT, KUBUS, bodemZ, RING, DEMPER, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, VLOER, ZADEL, SCHOTEL, G } from './params.js';
+import { BEDPLAAT, KUBUS, bodemZ, RING, DEMPER, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, VLOER, ZADEL, SCHOTEL, KIEM, G } from './params.js';
 import { alleRondes, toestand, geiserstippen, stroompad, MOMENT, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
 import { box, cyl, union, at, rad } from './lib.js';
 
@@ -17,7 +18,7 @@ let fout = 0;
 const meld = (ok, t) => { if (!ok) fout++; console.log((ok ? '  ok   ' : '  FOUT ') + t); };
 
 console.log('Delen');
-for (const [naam, d] of Object.entries({ ...sifon.delen(), ...geiser.delen(), ...bed.delen() })) {
+for (const [naam, d] of Object.entries({ ...sifon.delen(), ...geiser.delen(), ...bed.delen(), ...kiem.delen() })) {
   const p = typeof d.om === 'function' ? d.om(d.s) : printstand(d.s, d.om), m = maat(p), n = d.s.decompose().length, o = overhang(p);
   meld(d.s.status() === 'NoError' && n === 1 && Math.max(m[0], m[1]) < BEDPLAAT - 6 && m[2] < 250,
     `${naam.padEnd(13)} ${m.map((q) => q.toFixed(1)).join(' x ').padEnd(22)} ${(d.s.volume() / 1000).toFixed(1).padStart(6)} cm3  overhang ${o.mm2.toFixed(0)} mm2`);
@@ -75,10 +76,30 @@ for (const welk of ['groot', 'mini']) {
   const opp = (l) => l.reduce((s, [n]) => s + n * Math.PI * DEMPER.gat ** 2, 0), { z, b } = DEMPER.sleuf, sleuf = 4 * (b[1] * (z[1] - z[0]) + (b[1] + b[2]) * (z[2] - z[1])), buis = Math.PI * G.kern ** 2;
   meld(sleuf > 1.2 * buis && opp(DEMPER.gaten) > 25 && opp(DEMPER.deksel.gaten) > opp(DEMPER.gaten), `demperkap: sleuven ${sleuf.toFixed(0)} mm2 (buis ${buis.toFixed(0)}), gaatjes ${opp(DEMPER.gaten).toFixed(0)} en ${opp(DEMPER.deksel.gaten).toFixed(0)} mm2`);
 }
+{
+  // kiembakje: hangt vrij van alles, ook als je het verschuift, en maakt het bed niet topzwaar
+  const { tot } = bed.BEDDEN.groot, b = bed.groeibed(), grens = tot - ZADEL.gleuf / 2, leca = bed.lecaRuimte(0, 60), L = [false, true].flatMap((nieuw) => samenstelling(10, 'L', false, 'groot', nieuw)).filter((d) => !/Kiem|Spons/.test(d.naam));
+  const mp = (s, dicht) => {                                  // [gram-maat, x + y van het zwaartepunt]
+    const { v, t } = meshOf(s); let V = 0, X = 0;
+    for (let i = 0; i < t.length; i += 3) { const [p, u, r] = [0, 1, 2].map((n) => [0, 1, 2].map((m) => v[3 * t[i + n] + m])), w = (p[0] * (u[1] * r[2] - u[2] * r[1]) + p[1] * (u[2] * r[0] - u[0] * r[2]) + p[2] * (u[0] * r[1] - u[1] * r[0])) / 6; V += w; X += w * (p[0] + u[0] + r[0] + p[1] + u[1] + r[1]) / 4; }
+    return [V * dicht, X / V];
+  };
+  const marge = (l) => (grens - l.reduce((s, [m, q]) => s + m * q, 0) / l.reduce((s, [m]) => s + m, 0)) / Math.SQRT2, kaal = mp(b, 1.1), zonder = marge([kaal, mp(leca, 0.8)]), leeg0 = marge([kaal]);
+  for (const m of Object.keys(CREST)) {
+    const s = kiem.kiembakje(m), los = [101, 115, 123].every((y) => { const q = kiem.inBed(s, y); return L.every((d) => !raakt(q, d.s) || q.intersect(d.s).volume() < 0.01); });
+    const spons = kiem.kiemSpons(m), past = s.intersect(spons).volume() < 0.01, rust = kiem.inBed(s).translate([0, 0, -1.5]).intersect(b).volume() > 15;
+    const zwaar = [kaal, mp(kiem.inBed(s), 1.24), mp(kiem.inBed(spons), 1.05)], vol = marge([...zwaar, mp(leca.subtract(kiem.inBed(kiem.kiemVrij(m))), 0.8)]), leeg = marge(zwaar);
+    meld(los && past && rust && vol > zonder - 1 && leeg > leeg0, `kiembakje ${m}: hangt vrij, spons past; zwaartepunt ${vol.toFixed(1)} mm binnen de steunlijn (zonder bakje ${zonder.toFixed(1)}), leeg bed ${leeg.toFixed(1)} (zonder ${leeg0.toFixed(1)})`);
+  }
+}
 console.log('Waterverloop (berekend, 1 L/min lucht)');
 const DUUR = FASEN.reduce((s, f) => s + f[1], 0);
 meld(Math.abs(DUUR / SLAG - Math.round(DUUR / SLAG)) < 1e-9, `lus van ${DUUR.toFixed(1)} s is een heel aantal stoten van de geiser`);
 const alle = alleRondes();
+for (const m of Object.keys(CREST)) {
+  const c = alle['10' + m].cyclus, z0 = kiem.kiemVloer(m), hoogst = Math.max(...Array.from({ length: 200 }, (_, i) => toestand(c, i / 200 * DUUR, FASEN, SLAG).h));
+  meld(hoogst - z0 > 5 && z0 + 20 > hoogst + 3 && z0 > 25, `kiembakje ${m}: vloed komt ${(hoogst - z0).toFixed(1)} mm hoog in de spons; bij 22 mm dikte blijft er ${(z0 + 22 - hoogst).toFixed(1)} mm boven water`);
+}
 for (const [naam, { ruimtes, cyclus: c }] of Object.entries(alle)) {
   const stuk = Object.entries(ruimtes).filter(([, s]) => s.status() !== 'NoError' || s.volume() < 1).map(([k]) => k);
   // peilen mogen nergens verspringen, ook niet van de ene fase naar de andere of aan het eind van de lus

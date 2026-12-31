@@ -8,7 +8,7 @@ Groeibed voor één plant op de hoek van een Dennerle Nano-Cube, met een zelfsta
 
 **Status: de eerste versie is geprint en werkt.** Sifon en geiser geven samen een bed dat vanzelf vol- en leegloopt. De versie die hier staat moet de problemen oplossen die daarbij bovenkwamen: loslatende haken bij het printen, een lawaaiige geiser, een pomp die omhoog dreef en lucht die onder de kamer uit liep. Deze versie is met de computer gecontroleerd en slicet zonder fouten, maar is **nog niet geprint**. De debieten hieronder zijn berekend (geiser ±40 %), en hoeveel stiller hij is weten we pas als hij draait.
 
-**Nieuw en in test: een [ringkamer](#proef-de-ringkamer) en een [demperkap](#proef-de-demperkap).** De ringkamer pompt volgens de berekening ongeveer twee keer zoveel water met dezelfde lucht, maar is nog niet getest. De demperkap is geprint en klinkt heel goed. Printplaat B bevat nog de gewone kamer en sproeikap.
+**Nieuw en in test: een [ringkamer](#proef-de-ringkamer) en een [demperkap](#proef-de-demperkap).** De ringkamer pompt volgens de berekening ongeveer twee keer zoveel water met dezelfde lucht, maar is nog niet getest. De demperkap is geprint en klinkt heel goed. Printplaat B bevat nog de gewone kamer en sproeikap. Er is ook een [kiembakje](#proef-het-kiembakje) voor aan de rand van het groeibed; dat is nog niet geprint.
 
 ## Wil je zelf zoiets ontwerpen?
 
@@ -124,6 +124,22 @@ Hij heeft dus minder lucht nodig. Begin met het kraantje bijna dicht en draai op
 `3mf/los/Demperkap.3mf` (1u24, 32 g) en `3mf/los/Demperdeksel.3mf` (45 min, 12 g) passen samen in plaats van de sproeikap. Print ze zoals ze in het bestand staan, zonder support en met de deur open. Schuif de kap over de buis tot hij niet verder kan: de rand valt dan om de schotel. Druk het deksel erbovenop. Het geheel is 3,7 cm hoger dan de gewone sproeikap. Komt er water uit de gaatjes bovenin, geef dan minder lucht en kijk of de vier gaatjes in de schotel open zijn.
 
 De kap is geprint en klinkt volgens de maker heel goed. Het geluid is niet gemeten.
+
+## Proef: het kiembakje
+
+![Het kiembakje aan de rand van het groeibed](renders/geschiedenis/tidey22_kiembakje.jpg)
+
+Een bakje voor zaadjes, dat binnen over de rand van het groeibed hangt, aan de kant van het glas. Kies het bestand met dezelfde letter als je standpijp:
+
+| Bestand | Bij standpijp | Printen |
+|---|---|---|
+| `3mf/los/KiembakjeS.3mf` | S, 4 cm | 1u38, 34 g |
+| `3mf/los/KiembakjeM.3mf` | M, 5 cm | 1u34, 29 g |
+| `3mf/los/KiembakjeL.3mf` | L, 6 cm | 1u31, 24 g |
+
+Print het staand, zoals het in het bestand staat, zonder support en met de deur open. Hang het bakje erin vóór je de korrels erbij doet, en houd het vrij van de kap van de geiser. Er past een stuk spons van 70 × 36 mm in: een schuurspons van 110 × 70 mm in drieën. Twee steenwolpluggen van 36 mm passen ook. Bij elke vloed komt het water volgens de berekening 8 mm hoog in de spons. In het minibed past het bakje niet.
+
+**Let op de vissen.** Het water uit het bed loopt terug in de bak. Neem een kale spons zonder schuurlaag, zeep of antibacterieel middel, of liever een stuk filterspons voor aquaria. Spoel hem eerst goed uit. Het bakje is nog niet geprint of getest.
 
 ## Stap 3: groeibed plaatsen
 

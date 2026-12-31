@@ -8,7 +8,7 @@ Bij elke les staat hoe zeker hij is:
 - **Berekend**: volgt uit een rekenmodel, niet nagemeten.
 - **Geschat**: grove schatting.
 
-**Stand op 31 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen; daar is nog geen testuitslag van vastgelegd. Voor 2.2 zijn er twee losse onderdelen. De demperkap is geprint en klinkt goed. De ringkamer is berekend en wordt nu geprint en getest. Van de versies vóór 2.0 is geen watertest vastgelegd.
+**Stand op 31 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen; daar is nog geen testuitslag van vastgelegd. Voor 2.2 zijn er twee losse onderdelen. De demperkap is geprint en klinkt goed. De ringkamer is berekend en wordt nu geprint en getest. Het kiembakje is ontworpen en nog niet geprint. Van de versies vóór 2.0 is geen watertest vastgelegd.
 
 **Naam.** Tidey heette tot 27 december 2026 Pico 2. De versienummers zijn gelijk gebleven: Tidey 1 heette toen Pico 1 en Tidey 2.0 heette Pico 2. Op de eerste print staat dus nog PICO 2.
 
@@ -169,6 +169,12 @@ Bij elke les staat hoe zeker hij is:
 - **Wat nu is gedaan:** de demperkap (2.2) sluit met 0,2 mm speling om de schotel. Water en lucht komen door vier schuine sleuven draaiend tegen een kegel, in plaats van recht tegen het dak. Het water zakt in de schotel. De lucht moet eerst door 16 gaatjes van 1,6 mm (samen 32 mm²) naar een tweede kamer, en dan door 28 gaatjes (56 mm²) naar buiten.
 - **Zekerheid:** geprint en in gebruik. Volgens de maker klinkt hij heel goed (gehoord). Het geluid is niet gemeten, dus welk deel van het ontwerp het meeste helpt is niet bekend.
 
+### 24. Hang een nat bakje boven het glas, niet aan de voorkant
+
+- **Fout:** het eerste ontwerp van het kiembakje hing aan de schuine voorwand, met een halve schuurspons erin. Zonder korrels in het bed kwam het zwaartepunt daardoor 3 tot 4 mm buiten de steunlijn. Het bed kan dan van het glas kantelen.
+- **Wat nu is gedaan:** het bakje hangt aan de zijwand boven het glas, met een derde spons. Het zwaartepunt blijft met korrels bijna 8 mm binnen de steunlijn, en zonder korrels bijna 16 mm. Dat is iets beter dan zonder bakje. `check.js` rekent dit na.
+- **Zekerheid:** berekend. Het bakje is nog niet geprint.
+
 ## Versies, oudste eerst
 
 ### Versie 1: klok-sifon met waterslot (31 oktober 2026)
@@ -250,7 +256,7 @@ De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 
 ![Doorsnede van Tidey 2.1 in een bak van 10 liter](renders/geschiedenis/tidey21_doorsnede.jpg)
 
-### Tidey 2.2, in test: ringkamer en demperkap (31 december 2026)
+### Tidey 2.2, in test: ringkamer, demperkap en kiembakje (31 december 2026)
 
 **Ringkamer.** Een nieuwe geiserkamer die past in plaats van die van 2.1. De voet, de verlengstukken, de stijgbuis en de slang blijven gelijk.
 
@@ -276,7 +282,11 @@ De ringvorm zelf voegt volgens de berekening weinig toe. De winst komt van de op
 
 ![Doorsnede van de demperkap op de buis en de schotel, met het deksel als tweede kamer erbovenop](renders/geschiedenis/tidey22_demperkap.jpg)
 
-Beide delen zijn in de 3D-kijker te zien onder Geiser, "Nieuw, in test". Werkt de ringkamer in het echt ook, dan komen ze op printplaat B. Tot die tijd staan daar de kamer en de kap van 2.1.
+**Kiembakje.** Een bakje voor zaadjes dat binnen over de rand van het groeibed hangt. Er past een stuk spons van 70 × 36 mm in (een schuurspons van 110 × 70 mm in drieën) of twee steenwolpluggen van 36 mm. Er zijn drie hoogtes, een per standpijp. De bodem ligt 8 mm onder de overlooprand, dus elke vloed maakt de onderkant van de spons nat en de bovenkant blijft boven water. Het hangt boven het glas en niet aan de voorkant (les 24).
+
+![Het kiembakje met spons aan de zijwand van het groeibed](renders/geschiedenis/tidey22_kiembakje.jpg)
+
+De ringkamer, de demperkap en het kiembakje zijn in de 3D-kijker te zien onder Geiser, "Nieuw, in test". Werkt de ringkamer in het echt ook, dan komen de ringkamer en de demperkap op printplaat B. Tot die tijd staan daar de kamer en de kap van 2.1.
 
 ## Wat we nog niet weten
 
@@ -284,6 +294,7 @@ Beide delen zijn in de 3D-kijker te zien onder Geiser, "Nieuw, in test". Werkt d
 - Hoeveel stiller de sproeikap van 2.1 en de demperkap echt zijn, in decibel.
 - Of de langere kamer het lekken van lucht helemaal oplost.
 - De werkelijke opbrengst en de start- en stopgrens van de sifon. Alle debieten zijn berekend, met een onzekerheid van ongeveer 40 % voor de geiser.
+- Hoe goed zaadjes in het kiembakje kiemen, en of een gewone schuurspons veilig is voor de vissen. Sommige sponzen bevatten een antibacterieel middel.
 - Hoe het systeem zich na maanden houdt, met algen en aanslag in de smalle keel.
 
 ## Summary in English
@@ -302,6 +313,7 @@ Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow b
 10. Leave the riser of the geyser pump open at the bottom, so tank water keeps flowing in behind the first slug. Calculated to give about twice the water at a low air flow, not yet tested.
 11. Keep the rim of the down leg close to the roof of the chamber. Air above the highest water level never takes part (calculated).
 12. Silence the outlet in two stages: let the air escape through small holes into a second chamber and through small holes again (heard, not measured).
+13. Hang a wet seed tray over the glass, not on the front wall of the bed. On the front wall it can tip an empty bed off the glass (calculated).
 
 ## Bronnen
 

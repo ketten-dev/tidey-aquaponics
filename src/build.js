@@ -7,11 +7,12 @@ import { fileURLToPath } from 'node:url';
 import * as sifon from './sifon.js';
 import * as geiser from './geiser.js';
 import * as bed from './bed.js';
+import * as kiem from './kiem.js';
 import { printstand } from './lib.js';
 import { schrijf3mf, slice, MASSIEVE_VLOER, BRIM } from './orca.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), UIT = path.join(ROOT, '3mf');
-const D = { ...sifon.delen(), ...geiser.delen(), ...bed.delen() };
+const D = { ...sifon.delen(), ...geiser.delen(), ...bed.delen(), ...kiem.delen() };
 const klaar = Object.fromEntries(Object.entries(D).map(([n, d]) => [n, typeof d.om === 'function' ? d.om(d.s) : printstand(d.s, d.om)]));
 
 // instellingen per deel. Bed: 2 lussen vullen de wand van 1,75 al met 4 lijnen; meer lussen kost alleen tijd. De brim verbindt de haken in de
@@ -19,6 +20,7 @@ const klaar = Object.fromEntries(Object.entries(D).map(([n, d]) => [n, typeof d.
 const PER = {
   Groeibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Minibed: { ...MASSIEVE_VLOER, ...BRIM, wall_loops: 2 }, Sproeikap: { wall_loops: 6 }, Demperkap: { wall_loops: 6 }, Demperdeksel: { wall_loops: 6 },
   StandpijpS: BRIM, StandpijpM: BRIM, StandpijpL: BRIM, Verlengstuk: BRIM, Klok: { wall_loops: 3 }, Stijgbuis: BRIM,
+  KiembakjeS: BRIM, KiembakjeM: BRIM, KiembakjeL: BRIM,
 };
 const item = (deel, x, y, rot = 0, naam = deel) => ({ naam, solid: klaar[deel], x, y, rot, perObject: PER[deel] ?? {} });
 
