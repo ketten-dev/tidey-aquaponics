@@ -764,7 +764,7 @@ function wissel(pasBeeld) {
   if (pasBeeld) snedeStart();
   snedeUI(); if (pasBeeld) stand(st.snede === 'geen' ? 'schuin' : st.snede); else teken();
 }
-keuze('beeld', { bak: 'In de bak', A: 'Plaat A', B: 'Plaat B', C: 'Plaat C', D: 'Plaat D', E: 'Plaat E', K: 'Kiembakjes' }, 'beeld', () => { st.uit.clear(); st.uiteen = st.beeld === 'K' ? 1 : 0; $('uiteen').value = st.uiteen * 100; wissel(true); });
+keuze('beeld', { bak: 'In de bak', A: 'Plaat A', B: 'Plaat B', C: 'Plaat C', D: 'Plaat D', E: 'Plaat E', K: 'Kiembakjes' }, 'beeld', () => { kies('snede', 'snede', 'geen'); st.uit.clear(); st.uiteen = st.beeld === 'K' ? 1 : 0; $('uiteen').value = st.uiteen * 100; wissel(true); });
 keuze('bed', { '': 'Groeibed', m: 'Minibed' }, 'bed', () => { houdPlek(); st.kiem ? kiemKeuze() : wissel(true); });
 keuze('liter', { 10: '10 L', 20: '20 L', 30: '30 L' }, 'liter', () => { houdPlek(); wissel(false); st.dicht ? dichtbij() : pas(); });
 keuze('maat', { S: 'S, 4 cm', M: 'M, 5 cm', L: 'L, 6 cm' }, 'maat', () => { houdPlek(); wissel(false); });
