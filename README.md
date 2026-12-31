@@ -8,9 +8,11 @@ Groeibed voor één plant op de hoek van een Dennerle Nano-Cube, met een zelfsta
 
 **Status: de eerste versie is geprint en werkt.** Sifon en geiser geven samen een bed dat vanzelf vol- en leegloopt. De versie die hier staat moet de problemen oplossen die daarbij bovenkwamen: loslatende haken bij het printen, een lawaaiige geiser, een pomp die omhoog dreef en lucht die onder de kamer uit liep. Deze versie is met de computer gecontroleerd en slicet zonder fouten, maar is **nog niet geprint**. De debieten hieronder zijn berekend (geiser ±40 %), en hoeveel stiller hij is weten we pas als hij draait.
 
+**Nieuw en in test: de [ringkamer](#proef-de-ringkamer).** Die pompt volgens de berekening ongeveer twee keer zoveel water met dezelfde lucht. Hij is nog niet getest, dus printplaat B bevat nog de gewone kamer.
+
 ## Wil je zelf zoiets ontwerpen?
 
-Lees dan eerst [CHANGELOG.md](CHANGELOG.md). Daarin staan de negen versies tot nu toe, met per fout de oorzaak, wat wel werkt en of dat gezien of alleen berekend is.
+Lees dan eerst [CHANGELOG.md](CHANGELOG.md). Daarin staan alle versies tot nu toe, met per fout de oorzaak, wat wel werkt en of dat gezien of alleen berekend is.
 
 ## Waarom een startsifon?
 
@@ -100,6 +102,20 @@ Stel de lucht in op ongeveer 1 L/min. Meten gaat met een omgekeerde fles van 0,5
 | 30 L | 0,13 | 0,25 | 0,28 | 0,86, doorlopend |
 
 Tot 1,25 à 1,5 L/min spuit hij in stoten: bij 0,5 L/min elke vijf seconden, bij 1 L/min elke tweeënhalve seconde. Daarboven wordt het een doorlopende stroom, met drie tot vier keer zoveel water. Start de sifon niet betrouwbaar, zet de lucht dan iets hoger. Blijf bij 20 en 30 L onder 1,25 L/min: een doorlopende stroom voert meer water aan dan de sifon onderin kan afvoeren (0,55 L/min), en dan slaat hij niet meer af. Meer lucht maakt ook meer geluid. Wordt de geiser na een tijd zwakker, maak dan de sleuven in de voet schoon.
+
+## Proef: de ringkamer
+
+![Links de gewone kamer, rechts de ringkamer](renders/geschiedenis/tidey22_ringkamer.png)
+
+`3mf/los/Ringkamer.3mf` past in plaats van de gewone kamer (1u22, 30 g, zonder support, deur open). Voet, verlengstukken, stijgbuis en slang blijven gelijk. De lucht zakt in een ring rondom de stijgbuis, en die buis is onderaan open. Zo stroomt er tijdens een stoot bakwater na.
+
+| Berekende opbrengst | 0,35 L/min lucht | 0,5 L/min | 1 L/min | 1,25 L/min | 1,5 L/min |
+|---|---|---|---|---|---|
+| 10 L | 0,14 L/min | 0,20 | 0,30 | 0,38 | 0,40 |
+| 20 L | 0,18 | 0,21 | 0,37 | 0,42 | 0,45 |
+| 30 L | 0,18 | 0,25 | 0,47 | 0,45 | 0,47 |
+
+Hij heeft dus minder lucht nodig. Begin met het kraantje bijna dicht en draai open tot er elke 5 tot 10 seconden een stoot komt. Stuur de rest van de lucht met een T-stuk naar een bruissteen. Start de sifon niet, geef dan iets meer lucht; slaat hij niet meer af, geef dan minder. **Deze getallen zijn berekend en nog niet nagemeten** (±40 %).
 
 ## Stap 3: groeibed plaatsen
 

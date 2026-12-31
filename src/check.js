@@ -4,7 +4,7 @@ import * as geiser from './geiser.js';
 import * as bed from './bed.js';
 import { samenstelling } from './samenstelling.js';
 import { printstand, overhang, maat, meshOf } from './lib.js';
-import { BEDPLAAT, KUBUS, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, VLOER, ZADEL, SCHOTEL, G } from './params.js';
+import { BEDPLAAT, KUBUS, bodemZ, RING, CREST, NOOD_Z, KLOK, UITLOOP_Z, SIFON, STIJG, GEISER, VLOER, ZADEL, SCHOTEL, G } from './params.js';
 import { alleRondes, toestand, geiserstippen, stroompad, MOMENT, FASEN, SLAG, SLEUVEN, ROND, sifonDebiet, LAAG } from './water.js';
 import { box, cyl, union, at, rad } from './lib.js';
 
@@ -50,6 +50,20 @@ for (const welk of ['groot', 'mini']) {
   meld(lucht > 100 && lucht < 160, `${naam}: luchtspleet van de sproeikap ${lucht.toFixed(0)} mm2`);
 }
 meld(G.trip - G.rand > 28 && G.voet > 5, `kamer: ${(G.trip - G.rand).toFixed(0)} mm water onder het ontsteekpeil, voet ${G.voet.toFixed(0)} mm boven de bodem`);
+{
+  // ringkamer: moet overal passen waar de kamer past, en de lucht moet een vrije weg hebben
+  const { Ringkamer, Kamer } = geiser.delen(), r = Ringkamer.s, z0 = bodemZ(10), mm = (s) => maat(s).map((q) => q.toFixed(2)).join(' x ');
+  meld(mm(r) === mm(Kamer.s), `ringkamer: buitenmaten gelijk aan de kamer (${mm(r)})`);
+  for (const l of Object.keys(KUBUS).map(Number)) {
+    const s = at(r.translate([0, 0, bodemZ(l) - z0]), GEISER), raak = samenstelling(l, 'L').filter((d) => d.naam !== 'Kamer' && raakt(s, d.s)).map((d) => [d.naam, s.intersect(d.s).volume()]).filter(([, v]) => v > 0.5);
+    meld(raak.some(([n]) => n === 'Voet') && raak.every(([n, v]) => v <= mag('Kamer', n)), `ringkamer ${l} L: klemt net als de kamer (${raak.map(([n, v]) => `${n} ${v.toFixed(1)} mm3`).join(', ')})`);
+  }
+  // open oppervlak op een cilinder met straal q tussen twee hoogtes boven de kombodem
+  const open = (q, a, b) => cyl(q + 0.02, b - a, z0 + a).subtract(cyl(q, b - a + 2, z0 + a - 1)).subtract(r).volume() / 0.02, rand = RING.kruin + RING.H;
+  const door = open(RING.boring + RING.wand / 2, RING.kruin - 8, RING.kruin), boven = open(RING.ri + RING.beker / 2, rand, rand + 8);
+  meld(door > 50 && boven > 150, `ringkamer: doorgangen ${door.toFixed(0)} mm2, over de rand ${boven.toFixed(0)} mm2`);
+  meld(RING.kruin - G.rand > 18 && G.plafond - rand > 9 && G.plafond - rand < 12, `ringkamer: ${(RING.kruin - G.rand).toFixed(0)} mm water onder het ontsteekpeil, ${(G.plafond - rand).toFixed(1)} mm tussen rand en dak`);
+}
 console.log('Waterverloop (berekend, 1 L/min lucht)');
 const DUUR = FASEN.reduce((s, f) => s + f[1], 0);
 meld(Math.abs(DUUR / SLAG - Math.round(DUUR / SLAG)) < 1e-9, `lus van ${DUUR.toFixed(1)} s is een heel aantal stoten van de geiser`);

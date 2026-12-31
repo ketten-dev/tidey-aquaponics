@@ -1,6 +1,6 @@
 # Changelog: hoe Tidey is ontstaan
 
-Tidey is een 3D-geprint groeibed dat vanzelf vol- en leegloopt: een sifon leegt het bed en een geiserpomp op lucht vult het weer. Tussen 31 oktober en 27 december 2026 zijn er negen versies gemaakt. Dit document legt uit wat er per versie misging en waarom de volgende anders is. Het is bedoeld voor iedereen die iets vergelijkbaars wil bouwen, en voor AI-assistenten die daarbij helpen.
+Tidey is een 3D-geprint groeibed dat vanzelf vol- en leegloopt: een sifon leegt het bed en een geiserpomp op lucht vult het weer. Tussen 31 oktober en 27 december 2026 zijn er negen versies gemaakt. De tiende, met een nieuwe geiserkamer, wordt nu getest. Dit document legt uit wat er per versie misging en waarom de volgende anders is. Het is bedoeld voor iedereen die iets vergelijkbaars wil bouwen, en voor AI-assistenten die daarbij helpen.
 
 Bij elke les staat hoe zeker hij is:
 
@@ -8,7 +8,7 @@ Bij elke les staat hoe zeker hij is:
 - **Berekend**: volgt uit een rekenmodel, niet nagemeten.
 - **Geschat**: grove schatting.
 
-**Stand op 27 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen, maar is nog niet geprint. Van de versies vóór 2.0 is geen watertest vastgelegd.
+**Stand op 31 december 2026.** Tidey 2.0 is geprint en werkt. Tidey 2.1 moet de problemen van 2.0 oplossen; daar is nog geen testuitslag van vastgelegd. Voor 2.2 is er een ringkamer als los onderdeel. Die is berekend en wordt nu geprint en getest. Van de versies vóór 2.0 is geen watertest vastgelegd.
 
 **Naam.** Tidey heette tot 27 december 2026 Pico 2. De versienummers zijn gelijk gebleven: Tidey 1 heette toen Pico 1 en Tidey 2.0 heette Pico 2. Op de eerste print staat dus nog PICO 2.
 
@@ -135,6 +135,34 @@ Bij elke les staat hoe zeker hij is:
 - **Wat nu is gedaan:** de naam is Tidey, van *tide* (getij) en *tidy* (netjes). Het versienummer staat niet meer in de gravure, zodat een nieuwe versie daar niet opnieuw voor geprint hoeft te worden.
 - **Zekerheid:** gezien in zoekresultaten.
 
+### 19. Laat de stijgbuis onderaan open
+
+- **Fout:** in Tidey 2.0 en 2.1 is de stijgbuis onderaan dicht. Hij vult zich alleen via het valbeen.
+- **Oorzaak:** na de eerste prop water komt er geen water meer bij, dus daarna gaat er alleen nog lucht omhoog.
+- **Wat nu is gedaan:** de buis van de ringkamer (2.2) loopt door tot onder in de kamer en is daar open. Tijdens een stoot stroomt er bakwater na. Bij 20 L en 0,35 L/min lucht komt er zo ongeveer 0,18 L/min water boven, tegen 0,09 bij 2.1.
+- **Extra voordeel:** in een open buis blijft het water op de hoogte van het bakpeil staan. De pomp gaat dus af zodra het water in de kamer tot de bovenkant van de doorgangen is gezakt, hoe wijd het valbeen ook is.
+- **Zekerheid:** berekend.
+
+### 20. Maak het valbeen niet wijd als de stijgbuis onderaan dicht is
+
+- **Fout:** een tussenversie met een ring van 135 mm² als valbeen rond een dichte stijgbuis van 50 mm².
+- **Oorzaak:** elke millimeter die het water in de ring zakt, stijgt het in de buis 2,7 mm. Daardoor moet de kamer bijna leeg voordat de pomp afgaat: tot 18 mm boven de bakbodem, terwijl de kamerrand op 15 mm zit. In de berekening ontsnapt dan 77 tot 92 % van de lucht onder de rand.
+- **Wat nu is gedaan:** dezelfde ring, maar met een open buis (les 19). Er blijft 21 mm water boven de kamerrand staan bij het afgaan.
+- **Zekerheid:** berekend. Deze tussenversie is niet getest.
+
+### 21. Laat geen dode lucht boven de rand van het valbeen staan
+
+- **Fout:** in het eerste ontwerp van de ringkamer lag de rand 26 mm onder het dak.
+- **Oorzaak:** na een stoot klimt het water maar 7 tot 9 mm boven de rand uit. De lucht daarboven blijft altijd staan en doet niet mee.
+- **Wat nu is gedaan:** de rand ligt 16 mm hoger, 10,5 mm onder het dak. Bij weinig lucht zijn de stoten daardoor groter en komen ze minder vaak: bij 0,35 L/min elke 7 in plaats van elke 5 seconden. Nog hoger kan niet, want 6 mm onder het dak slaat het water ertegenaan. De prijs: bij 0,8 L/min lucht pompt hij 0,25 in plaats van 0,35 L/min.
+- **Zekerheid:** berekend.
+
+### 22. Geef de geiser alleen de lucht die hij nodig heeft
+
+- **Fout:** alle lucht van de pomp door de kamer sturen. Dan volgen de stoten elkaar snel op en wordt het onrustig.
+- **Wat nu is gedaan:** een T-stuk met twee kraantjes. Eén deel gaat naar de kamer, de rest naar een losse bruissteen in de bak.
+- **Zekerheid:** in gebruik genomen; het effect is nog niet gemeten.
+
 ## Versies, oudste eerst
 
 ### Versie 1: klok-sifon met waterslot (31 oktober 2026)
@@ -216,7 +244,27 @@ De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 
 ![Doorsnede van Tidey 2.1 in een bak van 10 liter](renders/geschiedenis/tidey21_doorsnede.jpg)
 
+### Tidey 2.2, in test: ringkamer (31 december 2026)
+
+Een nieuwe geiserkamer die past in plaats van die van 2.1. De voet, de verlengstukken, de stijgbuis en de slang blijven gelijk.
+
+| Onderdeel | Was (2.1) | Is (ringkamer) | Waarom |
+|---|---|---|---|
+| Valbeen | ronde buis naast de stijgbuis | ring rondom de stijgbuis, met zes doorgangen | lucht en water van alle kanten |
+| Onderkant stijgbuis | dicht | open | les 19 |
+| Boring in de kamer | 8 mm | 7,2 mm | minder lucht die langs het water glipt |
+| Lucht boven de rand | 15 mm | 10,5 mm | les 21 |
+| Valhoogte | 8 mm | 28 mm | grotere stoten, minder vaak |
+
+De ringvorm zelf voegt volgens de berekening weinig toe. De winst komt van de open onderkant.
+
+![Doorsnede op het moment van afgaan: links de kamer van 2.1 met een dichte stijgbuis, rechts de ringkamer met een open stijgbuis](renders/geschiedenis/tidey22_ringkamer.png)
+
+Werkt hij in het echt ook, dan komt hij op printplaat B en in de 3D-kijker. Tot die tijd staat daar de kamer van 2.1.
+
 ## Wat we nog niet weten
+
+- Of de ringkamer in het echt doet wat de berekening zegt: hoeveel water er per stoot komt, hoeveel tijd ertussen zit en of het rustiger is.
 
 - Hoeveel stiller de nieuwe sproeikap echt is.
 - Of de langere kamer het lekken van lucht helemaal oplost.
@@ -225,7 +273,7 @@ De klok, het kapje, de voet, de verlengstukken en de klem zijn gelijk gebleven.
 
 ## Summary in English
 
-Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems but has not been printed yet. Main lessons from nine iterations:
+Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow bed for one plant on a nano aquarium, with a self-starting siphon and an air-driven geyser pump. Version 2.0 has been printed and works. Version 2.1 is meant to fix its problems; no test result has been recorded yet. A new ring-shaped geyser chamber for version 2.2 has been calculated and is now being tested. Main lessons so far:
 
 1. A standpipe with an 11 mm bore or wider does not start on the trickle from a small air pump. Use a 6 mm bore with a 4.8 mm throat just below the rim.
 2. A primer cup with a mini siphon does not remove air from the bell. With a narrow bore you do not need a water trap either.
@@ -236,6 +284,8 @@ Tidey, called Pico 2 until 27 December 2026, is a 3D-printed ebb-and-flow grow b
 7. Small isolated islands on the first layer come loose. Make them continuous and add a brim.
 8. A CAD model without collisions is not proof. Print cheaply and test with water early.
 9. Search for your product name before engraving it. Pico 2 is also a Raspberry Pi board that is used in plant projects.
+10. Leave the riser of the geyser pump open at the bottom, so tank water keeps flowing in behind the first slug. Calculated to give about twice the water at a low air flow, not yet tested.
+11. Keep the rim of the down leg close to the roof of the chamber. Air above the highest water level never takes part (calculated).
 
 ## Bronnen
 

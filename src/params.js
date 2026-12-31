@@ -67,6 +67,15 @@ export const G = (() => {
   return { ch, wand, been, kern, H, K, voet, rand, trip, drempel, kruin, plafond, dak, top: plafond + dak,
            doorH: 6.0, doorB: 6.2, tussen: 1.5, jwand: 1.4, sok: 10.0 };
 })();
+/** Ringkamer (proef voor 2.2): valbeen als ring om een stijgbuis die onderaan open is. Hij past in plaats van de kamer; dak, sok en slang zijn gelijk. */
+export const RING = {
+  boring: 3.6, wand: 1.6,              // stijgbuis in de kamer
+  onder: 16.0,                         // open onderkant, 1 mm boven de kamerrand: tijdens een stoot stroomt hier bakwater na
+  ri: 8.5, beker: 1.6,                 // binnenstraal en wand van de ring
+  kruin: 36.0,                         // bovenkant doorgangen = kamerpeil bij ontsteken, want in een open buis blijft het peil gelijk aan dat van de bak
+  H: 28.0,                             // valhoogte. De rand komt zo 10,5 mm onder het plafond; het water klimt er 7 tot 9 mm bovenuit, dus er blijft bijna geen dode lucht staan
+  doorN: 6, doorB: 2.4, doorH: 4.4, spijl: 2.0, plat: 1.2,
+};
 // bovenste stuk is voor elke kubus gelijk; per 50 mm bakhoogte komt er een verlengstuk bij (10 L: 1, 20 L: 2, 30 L: 3)
 export const Z_SOK = HULS.sok - VLOER;                    // bovenkant van de stijgbuis in de sok van het bed
 export const STIJG_LEN = Z_SOK - (bodemZ(10) + G.top - G.sok + 0.3) - STIJG.deel;
